@@ -1,0 +1,42 @@
+{
+ "data_date": "2026-12-01",
+ "note": "시험용 가짜 자료",
+ "kindergartens": [
+  {
+   "ctpv": "경기도",
+   "sgg": "하남시",
+   "name": "시험영통초병설유치원",
+   "kind": "공립(병설)",
+   "address": "경기도 하남시 대청로 1",
+   "phone": "031-000-1001",
+   "capacity": 40,
+   "current": 35,
+   "bus": "N",
+   "homepage": ""
+  },
+  {
+   "ctpv": "경기도",
+   "sgg": "하남시",
+   "name": "시험하남사립유치원",
+   "kind": "사립(사인)",
+   "address": "경기도 하남시 신장로 2",
+   "phone": "031-000-1002",
+   "capacity": 150,
+   "current": 140,
+   "bus": "Y",
+   "homepage": ""
+  },
+  {
+   "ctpv": "서울특별시",
+   "sgg": "중랑구",
+   "name": "시험중랑단설유치원",
+   "kind": "공립(단설)",
+   "address": "서울특별시 중랑구 면목로 3",
+   "phone": "02-000-1003",
+   "capacity": 100,
+   "current": 90,
+   "bus": "Y",
+   "homepage": ""
+  }
+ ]
+}

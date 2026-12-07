@@ -1,0 +1,258 @@
+{
+ "data_date": "2026-12-01",
+ "note": "시험용 가짜 자료입니다. 실제 서비스가 아닙니다.",
+ "national": [
+  {
+   "id": "N0001",
+   "name": "시험 부모급여",
+   "dept": "보건복지부",
+   "summary": "시험용",
+   "life": [
+    "영유아"
+   ],
+   "theme": [],
+   "how": "온라인",
+   "kind": "현금",
+   "link": "https://example.test/n1"
+  },
+  {
+   "id": "N0002",
+   "name": "시험 첫만남이용권",
+   "dept": "보건복지부",
+   "summary": "시험용",
+   "life": [
+    "임신·출산"
+   ],
+   "theme": [],
+   "how": "",
+   "kind": "바우처",
+   "link": ""
+  },
+  {
+   "id": "N0003",
+   "name": "시험 초등돌봄",
+   "dept": "교육부",
+   "summary": "시험용",
+   "life": [
+    "아동"
+   ],
+   "theme": [],
+   "how": "",
+   "kind": "",
+   "link": ""
+  }
+ ],
+ "local": [
+  {
+   "id": "T0001",
+   "name": "하남 시험 출산축하금",
+   "ctpv": "경기도",
+   "sgg": "하남시",
+   "summary": "시험용 요약",
+   "life": [
+    "임신·출산"
+   ],
+   "theme": [],
+   "how": "방문",
+   "kind": "현금",
+   "dept": "하남시 담당부서",
+   "link": "https://example.test/1"
+  },
+  {
+   "id": "T0002",
+   "name": "하남 시험 영유아 장난감 대여",
+   "ctpv": "경기도",
+   "sgg": "하남시",
+   "summary": "시험용 요약",
+   "life": [
+    "영유아"
+   ],
+   "theme": [],
+   "how": "방문",
+   "kind": "서비스",
+   "dept": "하남시 담당부서",
+   "link": "https://example.test/2"
+  },
+  {
+   "id": "T0003",
+   "name": "경기 시험 산후조리비",
+   "ctpv": "경기도",
+   "sgg": "",
+   "summary": "시험용 요약",
+   "life": [
+    "임신·출산"
+   ],
+   "theme": [],
+   "how": "방문",
+   "kind": "현금",
+   "dept": "경기도 담당부서",
+   "link": "https://example.test/3"
+  },
+  {
+   "id": "T0004",
+   "name": "경기 시험 아동 돌봄",
+   "ctpv": "경기도",
+   "sgg": "",
+   "summary": "시험용 요약",
+   "life": [
+    "아동"
+   ],
+   "theme": [],
+   "how": "방문",
+   "kind": "현금",
+   "dept": "경기도 담당부서",
+   "link": "https://example.test/4"
+  },
+  {
+   "id": "T0005",
+   "name": "중랑 시험 출산지원금",
+   "ctpv": "서울특별시",
+   "sgg": "중랑구",
+   "summary": "시험용 요약",
+   "life": [
+    "임신·출산",
+    "영유아"
+   ],
+   "theme": [],
+   "how": "방문",
+   "kind": "현금",
+   "dept": "중랑구 담당부서",
+   "link": "https://example.test/5"
+  },
+  {
+   "id": "T0006",
+   "name": "서울 중구 시험 육아지원",
+   "ctpv": "서울특별시",
+   "sgg": "중구",
+   "summary": "시험용 요약",
+   "life": [
+    "영유아"
+   ],
+   "theme": [],
+   "how": "방문",
+   "kind": "현금",
+   "dept": "중구 담당부서",
+   "link": "https://example.test/6"
+  },
+  {
+   "id": "T0007",
+   "name": "부산 중구 시험 육아지원",
+   "ctpv": "부산광역시",
+   "sgg": "중구",
+   "summary": "시험용 요약",
+   "life": [
+    "영유아"
+   ],
+   "theme": [],
+   "how": "방문",
+   "kind": "현금",
+   "dept": "중구 담당부서",
+   "link": "https://example.test/7"
+  },
+  {
+   "id": "T0008",
+   "name": "부산진 시험 육아지원",
+   "ctpv": "부산광역시",
+   "sgg": "부산진구",
+   "summary": "시험용 요약",
+   "life": [
+    "영유아"
+   ],
+   "theme": [],
+   "how": "방문",
+   "kind": "현금",
+   "dept": "부산진구 담당부서",
+   "link": "https://example.test/8"
+  },
+  {
+   "id": "T0009",
+   "name": "세종 시험 출산장려금",
+   "ctpv": "세종특별자치시",
+   "sgg": "",
+   "summary": "시험용 요약",
+   "life": [
+    "임신·출산"
+   ],
+   "theme": [],
+   "how": "방문",
+   "kind": "현금",
+   "dept": "세종특별자치시 담당부서",
+   "link": "https://example.test/9"
+  },
+  {
+   "id": "T0010",
+   "name": "수원 시험 육아지원",
+   "ctpv": "경기도",
+   "sgg": "수원시",
+   "summary": "시험용 요약",
+   "life": [
+    "영유아"
+   ],
+   "theme": [],
+   "how": "방문",
+   "kind": "현금",
+   "dept": "수원시 담당부서",
+   "link": "https://example.test/10"
+  },
+  {
+   "id": "T0011",
+   "name": "경기 광주 시험 육아지원",
+   "ctpv": "경기도",
+   "sgg": "광주시",
+   "summary": "시험용 요약",
+   "life": [
+    "영유아"
+   ],
+   "theme": [],
+   "how": "방문",
+   "kind": "현금",
+   "dept": "광주시 담당부서",
+   "link": "https://example.test/11"
+  },
+  {
+   "id": "T0012",
+   "name": "광주 북구 시험 육아지원",
+   "ctpv": "광주광역시",
+   "sgg": "북구",
+   "summary": "시험용 요약",
+   "life": [
+    "영유아"
+   ],
+   "theme": [],
+   "how": "방문",
+   "kind": "현금",
+   "dept": "북구 담당부서",
+   "link": "https://example.test/12"
+  },
+  {
+   "id": "T0013",
+   "name": "제주시 시험 육아지원",
+   "ctpv": "제주특별자치도",
+   "sgg": "제주시",
+   "summary": "시험용 요약",
+   "life": [
+    "영유아"
+   ],
+   "theme": [],
+   "how": "방문",
+   "kind": "현금",
+   "dept": "제주시 담당부서",
+   "link": "https://example.test/13"
+  },
+  {
+   "id": "T0014",
+   "name": "중랑 시험 어린이집 지원",
+   "ctpv": "서울특별시",
+   "sgg": "중랑구",
+   "summary": "어린이집 다니는 아이 지원",
+   "life": [
+    "영유아"
+   ],
+   "theme": [],
+   "how": "방문",
+   "kind": "현금",
+   "dept": "중랑구 담당부서",
+   "link": "https://example.test/14"
+  }
+ ]
+}

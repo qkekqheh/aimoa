@@ -1,0 +1,97 @@
+{
+ "data_date": "2026-12-01",
+ "note": "시험용 가짜 자료",
+ "centers": [
+  {
+   "ctpv": "경기도",
+   "sgg": "하남시",
+   "name": "시험꿈나무가정어린이집",
+   "kind": "가정",
+   "status": "정상",
+   "address": "경기도 하남시 신장동 3-3",
+   "phone": "031-000-0003",
+   "capacity": 20,
+   "current": 18,
+   "bus": "미운영",
+   "homepage": ""
+  },
+  {
+   "ctpv": "경기도",
+   "sgg": "하남시",
+   "name": "시험폐지어린이집",
+   "kind": "민간",
+   "status": "폐지",
+   "address": "경기도 하남시 덕풍동 4-4",
+   "phone": "",
+   "capacity": 30,
+   "current": 0,
+   "bus": "미운영",
+   "homepage": ""
+  },
+  {
+   "ctpv": "경기도",
+   "sgg": "하남시",
+   "name": "시험하남시립어린이집",
+   "kind": "국공립",
+   "status": "정상",
+   "address": "경기도 하남시 덕풍동 2-2",
+   "phone": "031-000-0002",
+   "capacity": 60,
+   "current": 58,
+   "bus": "미운영",
+   "homepage": ""
+  },
+  {
+   "ctpv": "경기도",
+   "sgg": "하남시",
+   "name": "시험햇살어린이집",
+   "kind": "민간",
+   "status": "정상",
+   "address": "경기도 하남시 덕풍동 1-1",
+   "phone": "031-000-0001",
+   "capacity": 49,
+   "current": 45,
+   "bus": "운영",
+   "homepage": ""
+  },
+  {
+   "ctpv": "부산광역시",
+   "sgg": "중구",
+   "name": "시험부산중구어린이집",
+   "kind": "민간",
+   "status": "정상",
+   "address": "부산광역시 중구 6-6",
+   "phone": "",
+   "capacity": 30,
+   "current": 20,
+   "bus": "미운영",
+   "homepage": ""
+  },
+  {
+   "ctpv": "서울특별시",
+   "sgg": "중구",
+   "name": "시험서울중구어린이집",
+   "kind": "국공립",
+   "status": "정상",
+   "address": "서울특별시 중구 7-7",
+   "phone": "",
+   "capacity": 30,
+   "current": 20,
+   "bus": "미운영",
+   "homepage": ""
+  },
+  {
+   "ctpv": "서울특별시",
+   "sgg": "중랑구",
+   "name": "시험중랑구립어린이집",
+   "kind": "국공립",
+   "status": "정상",
+   "address": "서울특별시 중랑구 면목동 5-5",
+   "phone": "02-000-0005",
+   "capacity": 80,
+   "current": 80,
+   "bus": "운영",
+   "homepage": ""
+  }
+ ]
+}

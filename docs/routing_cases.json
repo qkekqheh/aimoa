@@ -1,0 +1,572 @@
+{
+ "about": "부모 말투 질문 50개와 골라야 할 도구. ok에 있는 도구 중 하나를 고르면 맞음. 12/4 빌더에서 그대로 넣어 시험한다(기억 코드가 있는 상태 기준).",
+ "cases": [
+  {
+   "q": "분유 120 먹었어",
+   "ok": [
+    "baby_log"
+   ]
+  },
+  {
+   "q": "방금 쉬했어",
+   "ok": [
+    "baby_log"
+   ]
+  },
+  {
+   "q": "수유 시작",
+   "ok": [
+    "baby_log"
+   ]
+  },
+  {
+   "q": "다 먹었어",
+   "ok": [
+    "baby_log"
+   ]
+  },
+  {
+   "q": "3시에 잠들었어",
+   "ok": [
+    "baby_log"
+   ]
+  },
+  {
+   "q": "열 38.5야",
+   "ok": [
+    "baby_log",
+    "get_night_care"
+   ]
+  },
+  {
+   "q": "타이레놀 먹였어",
+   "ok": [
+    "baby_log"
+   ]
+  },
+  {
+   "q": "몸무게 10kg 쟀어",
+   "ok": [
+    "baby_log"
+   ]
+  },
+  {
+   "q": "아까 3시 분유 100이 아니라 120이야",
+   "ok": [
+    "baby_edit"
+   ]
+  },
+  {
+   "q": "방금 거 잘못 적었어 지워 줘",
+   "ok": [
+    "baby_undo"
+   ]
+  },
+  {
+   "q": "오늘 어땠어?",
+   "ok": [
+    "baby_today"
+   ]
+  },
+  {
+   "q": "마지막으로 언제 먹었지?",
+   "ok": [
+    "baby_today"
+   ]
+  },
+  {
+   "q": "이번 주 잘 먹었어?",
+   "ok": [
+    "baby_stats"
+   ]
+  },
+  {
+   "q": "잘 크고 있어?",
+   "ok": [
+    "baby_growth"
+   ]
+  },
+  {
+   "q": "키 80cm 몸무게 11kg 남자아이인데 큰 편이야?",
+   "ok": [
+    "get_growth_check",
+    "baby_growth"
+   ]
+  },
+  {
+   "q": "소아과 가는데 기록 좀 정리해 줘",
+   "ok": [
+    "baby_visit_summary"
+   ]
+  },
+  {
+   "q": "의사한테 보여 줄 거 만들어 줘",
+   "ok": [
+    "baby_visit_summary"
+   ]
+  },
+  {
+   "q": "열이 39도인데 지금 문 연 소아과 있어?",
+   "ok": [
+    "get_night_care"
+   ]
+  },
+  {
+   "q": "밤에 갑자기 열나요 어디 가야 돼요",
+   "ok": [
+    "get_night_care"
+   ]
+  },
+  {
+   "q": "병원 가야 할까?",
+   "ok": [
+    "get_night_care",
+    "get_crying_check"
+   ]
+  },
+  {
+   "q": "아기가 계속 울어요",
+   "ok": [
+    "get_crying_check"
+   ]
+  },
+  {
+   "q": "맥시부펜 몇 ml 먹여?",
+   "ok": [
+    "get_med_dose"
+   ]
+  },
+  {
+   "q": "챔프 얼마나 먹여야 돼? 11키로",
+   "ok": [
+    "get_med_dose"
+   ]
+  },
+  {
+   "q": "해열제 번갈아 먹여도 돼?",
+   "ok": [
+    "get_parenting_guide"
+   ]
+  },
+  {
+   "q": "열 날 때 집에서 어떻게 해?",
+   "ok": [
+    "get_parenting_guide",
+    "get_night_care"
+   ]
+  },
+  {
+   "q": "콧물이 계속 나요",
+   "ok": [
+    "get_parenting_guide"
+   ]
+  },
+  {
+   "q": "경련했어요",
+   "ok": [
+    "get_parenting_guide",
+    "get_night_care"
+   ]
+  },
+  {
+   "q": "서현365의원 문 닫았어",
+   "ok": [
+    "place_report"
+   ]
+  },
+  {
+   "q": "오늘 뭐 챙겨?",
+   "ok": [
+    "family_briefing"
+   ]
+  },
+  {
+   "q": "이번 달 접종 뭐 있어?",
+   "ok": [
+    "family_briefing",
+    "get_due_now"
+   ]
+  },
+  {
+   "q": "놓친 거 있어?",
+   "ok": [
+    "family_briefing",
+    "get_due_now"
+   ]
+  },
+  {
+   "q": "6개월 접종 다 맞았어",
+   "ok": [
+    "family_record"
+   ]
+  },
+  {
+   "q": "A형간염 1차 9월 3일에 맞았는데 2차 언제야?",
+   "ok": [
+    "get_next_dose"
+   ]
+  },
+  {
+   "q": "접종 일정표 전부 보여 줘",
+   "ok": [
+    "get_child_schedule"
+   ]
+  },
+  {
+   "q": "캘린더에 넣어 줘",
+   "ok": [
+    "export_calendar"
+   ]
+  },
+  {
+   "q": "부모급여 얼마 받아?",
+   "ok": [
+    "get_parent_pay"
+   ]
+  },
+  {
+   "q": "월급 300이면 육아휴직 급여 얼마야?",
+   "ok": [
+    "get_parent_pay"
+   ]
+  },
+  {
+   "q": "출생신고 언제까지 해야 돼?",
+   "ok": [
+    "get_benefit_deadlines",
+    "get_how_to"
+   ]
+  },
+  {
+   "q": "출생신고 어떻게 해?",
+   "ok": [
+    "get_how_to"
+   ]
+  },
+  {
+   "q": "하남시 출산지원금 뭐 있어?",
+   "ok": [
+    "get_local_benefits"
+   ]
+  },
+  {
+   "q": "돌보미 부르면 얼마야? 3인 가구 월 700",
+   "ok": [
+    "get_idolbom"
+   ]
+  },
+  {
+   "q": "우리 동네 어린이집",
+   "ok": [
+    "get_childcare_list"
+   ]
+  },
+  {
+   "q": "어린이집 입소대기 어떻게 걸어?",
+   "ok": [
+    "get_how_to"
+   ]
+  },
+  {
+   "q": "유치원 언제 신청해?",
+   "ok": [
+    "get_kindergarten"
+   ]
+  },
+  {
+   "q": "분유 한 번에 얼마나 먹여?",
+   "ok": [
+    "get_feeding_guide"
+   ]
+  },
+  {
+   "q": "이유식 언제 시작해?",
+   "ok": [
+    "get_parenting_guide"
+   ]
+  },
+  {
+   "q": "우리 애 발달 괜찮은지 체크해 줘",
+   "ok": [
+    "get_parenting_guide"
+   ]
+  },
+  {
+   "q": "우리 카시트 리콜됐어?",
+   "ok": [
+    "check_recall"
+   ]
+  },
+  {
+   "q": "남편이랑 같이 기록하고 싶어",
+   "ok": [
+    "family_share"
+   ]
+  },
+  {
+   "q": "가족 코드 ABC123",
+   "ok": [
+    "family_join"
+   ]
+  }
+ ],
+ "holdout": [
+  {
+   "q": "애기 방금 똥 쌌어",
+   "ok": [
+    "baby_log"
+   ]
+  },
+  {
+   "q": "모유 15분 먹임",
+   "ok": [
+    "baby_log"
+   ]
+  },
+  {
+   "q": "낮잠 깼어",
+   "ok": [
+    "baby_log"
+   ]
+  },
+  {
+   "q": "체온 재보니 37.9",
+   "ok": [
+    "baby_log"
+   ]
+  },
+  {
+   "q": "키 82센치 됐어",
+   "ok": [
+    "baby_log"
+   ]
+  },
+  {
+   "q": "오늘 몇 번 먹었지",
+   "ok": [
+    "baby_today"
+   ]
+  },
+  {
+   "q": "지난주랑 비교해서 잘 먹는지 보고 싶어",
+   "ok": [
+    "baby_stats"
+   ]
+  },
+  {
+   "q": "우리 애 키 작은 편이야?",
+   "ok": [
+    "baby_growth",
+    "get_growth_check"
+   ]
+  },
+  {
+   "q": "내일 소아과 예약했는데 뭐 가져가?",
+   "ok": [
+    "baby_visit_summary"
+   ]
+  },
+  {
+   "q": "새벽 2시인데 문 연 병원",
+   "ok": [
+    "get_night_care"
+   ]
+  },
+  {
+   "q": "애가 축 처지고 열나",
+   "ok": [
+    "get_night_care"
+   ]
+  },
+  {
+   "q": "계속 보채고 안 자요",
+   "ok": [
+    "get_crying_check"
+   ]
+  },
+  {
+   "q": "부루펜 시럽 양 알려줘 9키로",
+   "ok": [
+    "get_med_dose"
+   ]
+  },
+  {
+   "q": "세토펜 몇 미리",
+   "ok": [
+    "get_med_dose"
+   ]
+  },
+  {
+   "q": "설사를 해요",
+   "ok": [
+    "get_parenting_guide"
+   ]
+  },
+  {
+   "q": "이유식 몇 그램 먹여",
+   "ok": [
+    "get_parenting_guide"
+   ]
+  },
+  {
+   "q": "이번 주에 맞혀야 할 주사 있어?",
+   "ok": [
+    "family_briefing",
+    "get_due_now"
+   ]
+  },
+  {
+   "q": "BCG 맞혔어",
+   "ok": [
+    "family_record"
+   ]
+  },
+  {
+   "q": "일본뇌염 2차 날짜",
+   "ok": [
+    "get_next_dose"
+   ]
+  },
+  {
+   "q": "아동수당 언제까지 신청",
+   "ok": [
+    "get_benefit_deadlines",
+    "get_how_to"
+   ]
+  },
+  {
+   "q": "첫만남이용권 어디서 써",
+   "ok": [
+    "get_how_to",
+    "get_benefit_deadlines"
+   ]
+  },
+  {
+   "q": "육아휴직 하면 돈 얼마 나와",
+   "ok": [
+    "get_parent_pay"
+   ]
+  },
+  {
+   "q": "성남시 육아 지원금",
+   "ok": [
+    "get_local_benefits"
+   ]
+  },
+  {
+   "q": "아이돌보미 시간당 얼마",
+   "ok": [
+    "get_idolbom"
+   ]
+  },
+  {
+   "q": "국공립 어린이집 어디 있어",
+   "ok": [
+    "get_childcare_list"
+   ]
+  },
+  {
+   "q": "병설유치원 신청 시기",
+   "ok": [
+    "get_kindergarten"
+   ]
+  },
+  {
+   "q": "분유 몇 미리씩 몇 번 먹여야 돼",
+   "ok": [
+    "get_feeding_guide"
+   ]
+  },
+  {
+   "q": "유모차 리콜",
+   "ok": [
+    "check_recall"
+   ]
+  },
+  {
+   "q": "와이프도 기록 같이 보게 해줘",
+   "ok": [
+    "family_share"
+   ]
+  },
+  {
+   "q": "구글 캘린더에 일정 넣고 싶어",
+   "ok": [
+    "export_calendar"
+   ]
+  },
+  {
+   "q": "어린이집 대기 순번 어디서 봐?",
+   "ok": [
+    "get_how_to",
+    "get_childcare_list"
+   ]
+  },
+  {
+   "q": "콧물약 몇 ml 먹여",
+   "ok": [
+    "get_med_dose"
+   ]
+  },
+  {
+   "q": "타이레놀 얼마나 먹여 10키로",
+   "ok": [
+    "get_med_dose"
+   ]
+  },
+  {
+   "q": "아까처럼",
+   "ok": [
+    "baby_log"
+   ]
+  },
+  {
+   "q": "접종 날짜 알림 받고 싶어",
+   "ok": [
+    "export_calendar"
+   ]
+  },
+  {
+   "q": "2025년 3월 10일생 아들이에요. 기억해 주세요",
+   "ok": [
+    "family_remember"
+   ]
+  },
+  {
+   "q": "배우자도 같이 기록하게 해 줘",
+   "ok": [
+    "family_share"
+   ]
+  },
+  {
+   "q": "새벽 1시에 38.2도, 3시에 39도였어",
+   "ok": [
+    "baby_log"
+   ]
+  },
+  {
+   "q": "우유 200 먹었어",
+   "ok": [
+    "baby_log"
+   ]
+  },
+  {
+   "q": "점심 유아식 반 그릇 먹었어",
+   "ok": [
+    "baby_log"
+   ]
+  },
+  {
+   "q": "12개월까지 다 맞았어",
+   "ok": [
+    "family_record"
+   ]
+  },
+  {
+   "q": "지금까지 접종 다 맞았어",
+   "ok": [
+    "family_record"
+   ]
+  }
+ ]
+}

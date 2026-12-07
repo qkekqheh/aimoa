@@ -1,0 +1,2745 @@
+<!DOCTYPE html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>아이모아 체험판</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+/* 배치: 좁은 화면은 입력 → 결과 한 줄, 넓은 화면은 왼쪽에 붙어 있는 입력판과 오른쪽 결과지.
+   색은 접종 확인 도장의 남색 잉크와 기한을 알리는 붉은 도장에서 가져왔다. */
+:root {
+  --bg: #eef2f4; --surface: #ffffff; --sunken: #e2e9ec;
+  --ink: #15232b; --muted: #54656e; --line: #cdd8dd;
+  --accent: #2748a8; --accent-ink: #ffffff;
+  --due: #b3261e; --due-soft: #fbe5e2;
+  --now: #1a7046; --now-soft: #dcf0e4;
+  --soon: #2748a8; --soon-soft: #e2e8fb;
+  --past: #5c6a71; --past-soft: #e4e9ec;
+  --font-display: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "D2Coding", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f171c; --surface: #172229; --sunken: #111b21;
+    --ink: #e7eef2; --muted: #9fb0ba; --line: #2b3a43;
+    --accent: #9db6ff; --accent-ink: #0d1730;
+    --due: #ff9a8f; --due-soft: #40201d;
+    --now: #7fd8a8; --now-soft: #173527;
+    --soon: #9db6ff; --soon-soft: #1d2a4d;
+    --past: #a3b0b7; --past-soft: #232f36;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f171c; --surface: #172229; --sunken: #111b21;
+  --ink: #e7eef2; --muted: #9fb0ba; --line: #2b3a43;
+  --accent: #9db6ff; --accent-ink: #0d1730;
+  --due: #ff9a8f; --due-soft: #40201d;
+  --now: #7fd8a8; --now-soft: #173527;
+  --soon: #9db6ff; --soon-soft: #1d2a4d;
+  --past: #a3b0b7; --past-soft: #232f36;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 15px; line-height: 1.65;
+  -webkit-text-size-adjust: 100%;
+  word-break: keep-all; overflow-wrap: break-word;
+}
+.wrap {
+  max-width: 1120px; margin: 0 auto;
+  padding-block: 22px 44px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 20px;
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 머리말 */
+.top { display: flex; flex-direction: column; gap: 6px; }
+.brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+h1 { font-family: var(--font-display); font-size: 1.9rem; line-height: 1.2; margin: 0; font-weight: 400; text-wrap: balance; }
+.stamp {
+  font-size: .78rem; font-weight: 600; color: var(--accent);
+  border: 1.5px solid var(--accent); border-radius: 4px; padding: 0 7px; line-height: 1.7;
+  transform: rotate(-3deg);
+}
+.lede { margin: 0; font-size: 1rem; max-width: 44em; }
+.fine { margin: 0; color: var(--muted); font-size: .86rem; max-width: 56em; }
+
+.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (min-width: 900px) {
+  .grid { grid-template-columns: 320px minmax(0, 1fr); }
+  .panel { position: sticky; top: 16px; }
+}
+
+/* 입력판 */
+.panel {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 16px; display: flex; flex-direction: column; gap: 14px; min-width: 0;
+}
+[hidden] { display: none !important; }
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; border: 0; padding: 0; margin: 0; }
+.field > label, .field > legend, .lab { font-size: .82rem; font-weight: 600; color: var(--muted); padding: 0; }
+.field > legend { margin-bottom: 5px; }
+.hint { font-size: .8rem; color: var(--muted); margin: 0; }
+input[type="date"], input[type="text"], select {
+  font: inherit; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px; min-height: 42px; width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.inline { display: flex; gap: 6px; align-items: stretch; }
+.inline > input { flex: 1 1 auto; min-width: 0; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg label { position: relative; }
+.seg input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.seg span {
+  display: block; padding: 6px 12px; border: 1px solid var(--line); border-radius: 7px;
+  background: var(--bg); font-size: .9rem; white-space: nowrap;
+}
+.seg input:checked + span { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn {
+  font: inherit; font-size: .86rem; padding: 6px 12px; border-radius: 7px; white-space: nowrap;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer;
+}
+.btn:hover { border-color: var(--muted); }
+details.more { border-top: 1px solid var(--line); padding-top: 12px; }
+details.more > summary { cursor: pointer; font-size: .86rem; font-weight: 600; color: var(--muted); }
+details.more > .stack { display: flex; flex-direction: column; gap: 14px; margin-top: 12px; }
+.examples { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 12px; }
+.examples .row { display: flex; flex-wrap: wrap; gap: 6px; }
+.ex {
+  font: inherit; font-size: .84rem; padding: 4px 10px; border-radius: 7px; cursor: pointer;
+  border: 1px dashed var(--muted); background: transparent; color: var(--ink);
+}
+.ex b { font-weight: 600; color: var(--accent); margin-right: 4px; font-variant-numeric: tabular-nums; }
+.ex[aria-pressed="true"] { border-style: solid; border-color: var(--accent); background: var(--soon-soft); }
+
+/* 결과 쪽 */
+.out { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tabs button {
+  font: inherit; font-weight: 500; padding: 7px 14px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+}
+.tabs button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.opts { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: flex-end; }
+.opts .field { flex: 0 1 auto; }
+.opts select, .opts input[type="date"] { width: auto; min-width: 150px; }
+
+.ask { background: var(--sunken); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ask .k { font-size: .78rem; font-weight: 600; color: var(--muted); margin: 0; }
+.ask .q { margin: 0; font-size: 1rem; }
+.ask code { font-family: var(--font-mono); font-size: .82rem; overflow-wrap: anywhere; color: var(--accent); }
+.ask .pair { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ask .exnote { margin: 0; font-size: .82rem; color: var(--muted); }
+
+.sheet { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; min-width: 0; }
+.sheet-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.said { font-size: .82rem; color: var(--muted); }
+.empty { margin: 0; color: var(--muted); }
+.fail { border-left: 3px solid var(--due); padding-left: 12px; }
+.fail p { margin: 0 0 4px; max-width: 60ch; }
+
+/* 도구가 돌려준 글 */
+.md h2 { font-family: var(--font-display); font-weight: 400; font-size: 1.4rem; line-height: 1.3; margin: 0 0 8px; text-wrap: balance; }
+.md h3 { font-size: 1rem; line-height: 1.4; margin: 24px 0 8px; display: flex; align-items: baseline; gap: 8px; text-wrap: balance; }
+.md h3::before { content: ""; width: 9px; height: 9px; border-radius: 2px; background: var(--mark, var(--line)); flex: none; }
+.md h3.due { --mark: var(--due); }
+.md h3.now { --mark: var(--now); }
+.md h3.soon { --mark: var(--soon); }
+.md h3.past { --mark: var(--past); }
+.md ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+.md li { position: relative; padding-left: 14px; max-width: 76ch; overflow-wrap: anywhere; }
+.md li::before { content: ""; position: absolute; left: 2px; top: .72em; width: 5px; height: 5px; border-radius: 50%; background: var(--muted); opacity: .55; }
+.md ul.facts { gap: 1px; color: var(--muted); font-size: .92rem; font-variant-numeric: tabular-nums; }
+.md ul.facts li { padding-left: 0; }
+.md ul.facts li::before, .md li.row::before, .md li.ev::before { content: none; }
+.md li.row { padding: 9px 12px; background: var(--bg); border-radius: 8px; display: flex; flex-direction: column; gap: 1px; max-width: none; }
+.md li.row .t { font-weight: 600; }
+.md li.row .m { color: var(--muted); font-size: .92rem; font-variant-numeric: tabular-nums; }
+.md li.ev { padding: 7px 0; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; max-width: none; }
+.md li.ev .d { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.md ul.srcs { font-size: .82rem; color: var(--muted); gap: 3px; }
+.md p { margin: 14px 0 0; max-width: 72ch; overflow-wrap: anywhere; }
+.md p.note { color: var(--muted); font-size: .88rem; }
+.nw { white-space: nowrap; }
+.md p.lead { margin: 12px 0 0; padding: 10px 12px; max-width: none; border-radius: 8px; background: var(--bg); border-left: 3px solid var(--due); }
+.md ul.asks { gap: 8px; }
+.md ul.asks li { padding-left: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.md ul.asks li::before { content: none; }
+.md ul.asks .m { color: var(--muted); font-size: .9rem; }
+.ask-btn {
+  font: inherit; font-size: .9rem; padding: 4px 10px; border-radius: 7px; cursor: pointer;
+  border: 1px solid var(--accent); background: var(--soon-soft); color: var(--ink);
+}
+.ask-btn:hover { background: var(--surface); }
+.md p.src { color: var(--muted); font-size: .82rem; }
+.md a { color: var(--accent); }
+.chip {
+  display: inline-block; font-size: .78rem; font-weight: 600; border-radius: 4px; padding: 0 6px;
+  line-height: 1.65; white-space: nowrap; font-variant-numeric: tabular-nums;
+  color: var(--past); background: var(--past-soft);
+}
+.chip.due { color: var(--due); background: var(--due-soft); }
+.chip.now { color: var(--now); background: var(--now-soft); }
+.chip.soon { color: var(--soon); background: var(--soon-soft); }
+.tbl { overflow-x: auto; margin-top: 6px; }
+.md table { border-collapse: collapse; width: 100%; font-size: .92rem; font-variant-numeric: tabular-nums; }
+.md th { text-align: left; font-size: .78rem; font-weight: 600; color: var(--muted); padding: 6px 10px 6px 0; border-bottom: 1.5px solid var(--ink); white-space: nowrap; }
+.md td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.md td.d { white-space: nowrap; }
+.md tr.past td { color: var(--muted); }
+@media (max-width: 640px) {
+  .md table, .md tbody, .md tr, .md td { display: block; }
+  .md thead { display: none; }
+  .md tr { padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .md td { border: 0; padding: 1px 0; white-space: normal; }
+  .md td.d { white-space: normal; }
+  .md td::before { content: attr(data-label); color: var(--muted); font-size: .78rem; font-weight: 600; margin-right: 8px; }
+  .md td:first-child { font-weight: 600; }
+  .md td:first-child::before { content: none; }
+  .sheet { padding: 16px; }
+  h1 { font-size: 1.6rem; }
+}
+pre.raw {
+  margin: 0; font-family: var(--font-mono); font-size: .8rem; line-height: 1.55;
+  white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink);
+  background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px; max-height: 340px; overflow: auto;
+}
+.ics { display: flex; flex-direction: column; gap: 8px; margin-top: 20px; }
+.ics h3 { margin: 0; font-size: 1rem; }
+.ics p { margin: 0; color: var(--muted); font-size: .88rem; max-width: 68ch; }
+.foot { color: var(--muted); font-size: .8rem; margin: 0; max-width: 76ch; }
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .tabs button, .ex, .seg span { transition: background-color .12s, border-color .12s, color .12s; }
+}
+
+.badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.badges span { font-size: .8rem; padding: 3px 10px; border-radius: 999px; background: var(--now-soft); color: var(--now); font-weight: 600; }
+.story { margin: 18px 0 22px; }
+.story-title, .try-it > summary { font-family: var(--font-display); font-size: 1.25rem; margin: 0 0 10px; }
+.scene { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 14px 10px; margin-bottom: 14px; }
+.scene-label { font-size: .78rem; font-weight: 600; color: var(--muted); margin: 0 0 8px; }
+.bubble { border-radius: 14px; padding: 10px 12px; margin: 0 0 8px; max-width: 92%; }
+.bubble.user { margin-left: auto; background: #fee500; color: #191919; border-bottom-right-radius: 4px; }
+.bubble.bot { background: var(--sunken); border-bottom-left-radius: 4px; }
+.bubble.bot .lead { font-weight: 600; margin: 0 0 6px; }
+.bubble.bot ul { margin: 0; padding-left: 18px; }
+.bubble.bot li { margin: 2px 0; }
+.scene details > summary, .more-scenes > summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: .9rem; padding: 4px 0; }
+.scene details .md { margin-top: 8px; }
+.more-scenes { margin-top: 4px; }
+.try-it { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+.try-it > summary { cursor: pointer; color: var(--accent); }
+
+.compare { margin: 18px 0 6px; }
+.compare table { width: 100%; border-collapse: collapse; font-size: .88rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.compare th, .compare td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.compare thead th { background: var(--sunken); font-weight: 600; }
+.compare tbody th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+.compare td:last-child { color: var(--now); font-weight: 600; }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>아이모아</h1>
+      <span class="stamp">미리보기</span>
+    </div>
+    <p class="lede"><b>아이가 태어나고 60일 안에 부모급여·아동수당을 신청하지 않으면 두 달 치, 220만원을 못 받을 수 있습니다.</b> 아이모아는 이런 날짜를 생년월일 하나로 대신 챙겨 주고 캘린더에 넣어 주는 카카오 육아 비서입니다.</p>
+    <div class="badges"><span>공식기관 기준만</span><span>물을 때마다 같은 답</span><span>개인정보 저장 안 함</span></div>
+  </header>
+
+  <section class="story" aria-label="이렇게 도와줘요">
+    <h2 class="story-title">이렇게 도와줘요</h2>
+    <div id="scenes"></div>
+    <details class="more-scenes">
+      <summary>이것도 물어볼 수 있어요 (육아휴직 급여, 성장, 분유량, 이유식…)</summary>
+      <div id="scenes-more"></div>
+    </details>
+  </section>
+
+  <section class="compare" aria-label="이미 있는 서비스와 무엇이 다른가">
+    <h2 class="story-title">이미 있는 서비스와 무엇이 다른가</h2>
+    <table>
+      <thead><tr><th scope="col"></th><th scope="col">혜택알리미·국민비서</th><th scope="col">아이모아</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">시작</th><td>정부24·은행 앱 가입, 본인 인증</td><td>카톡에서 생년월일만 말하면 끝</td></tr>
+        <tr><th scope="row">알려 주는 것</th><td>받을 수 있는 혜택 알림</td><td>우리 아이 날짜를 계산(접종·검진 기간, 신청 마감, 놓치면 잃는 금액)</td></tr>
+        <tr><th scope="row">되물을 때</th><td>알림을 보고 각 누리집을 찾아감</td><td>"밤에 열나요", "분유 얼마나?"까지 대화로 이어서 답</td></tr>
+        <tr><th scope="row">근거</th><td>서비스 안내 페이지</td><td>답마다 고시·법령·질병관리청 원문 주소, 물을 때마다 같은 답</td></tr>
+      </tbody>
+    </table>
+    <p class="hint">함께 쓰면 좋습니다. 혜택 알림은 혜택알리미로 받고, 아이모아에서 "그래서 우리 아이는 언제까지 뭘 해야 하는지"를 물어보세요.</p>
+  </section>
+
+  <details class="try-it">
+    <summary>직접 날짜를 넣어 계산해 보기</summary>
+  <div class="grid">
+    <form class="panel" id="inputs" novalidate autocomplete="off">
+      <div class="field">
+        <label for="birth">생년월일 또는 출산 예정일</label>
+        <input type="date" id="birth" name="birth" min="1900-01-01" max="2200-12-31">
+      </div>
+      <div class="field">
+        <label for="asof">기준일</label>
+        <div class="inline">
+          <input type="date" id="asof" name="asof" min="1900-01-01" max="2200-12-31">
+          <button type="button" class="btn" id="asof-today">오늘로</button>
+        </div>
+        <p class="hint" id="asof-hint"></p>
+      </div>
+      <fieldset class="field">
+        <legend>출생 순위</legend>
+        <div class="seg">
+          <label><input type="radio" name="order" id="order-1" value="1" checked><span>첫째</span></label>
+          <label><input type="radio" name="order" id="order-2" value="2"><span>둘째 이후</span></label>
+        </div>
+      </fieldset>
+      <div class="field">
+        <label for="done">이미 맞은 접종·받은 검진 (선택)</label>
+        <input type="text" id="done" name="done" list="done-list" placeholder="예: 생후 12개월까지, DTaP 3차">
+        <datalist id="done-list">
+          <option value="생후 2개월까지"></option>
+          <option value="생후 6개월까지"></option>
+          <option value="생후 12개월까지"></option>
+          <option value="B형간염, BCG"></option>
+          <option value="DTaP 3차"></option>
+          <option value="건강검진 2차"></option>
+        </datalist>
+        <p class="hint">쉼표로 이어 적습니다. 맞은 것은 빼고 보여 줍니다(지금 챙길 일·전체 일정표·캘린더). 헷갈리는 말은 빼지 않고 알려 줍니다.</p>
+      </div>
+      <details class="more" id="more">
+        <summary>백신 종류를 알면 (선택)</summary>
+        <div class="stack">
+          <fieldset class="field">
+            <legend>일본뇌염 백신</legend>
+            <div class="seg">
+              <label><input type="radio" name="je" id="je-inactivated" value="inactivated" checked><span>불활성화</span></label>
+              <label><input type="radio" name="je" id="je-live" value="live"><span>생백신</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="field">
+            <legend>로타바이러스 백신</legend>
+            <div class="seg">
+              <label><input type="radio" name="rota" id="rota-0" value="0" checked><span>모름</span></label>
+              <label><input type="radio" name="rota" id="rota-2" value="2"><span>2회짜리</span></label>
+              <label><input type="radio" name="rota" id="rota-3" value="3"><span>3회짜리</span></label>
+            </div>
+          </fieldset>
+        </div>
+      </details>
+      <div class="examples">
+        <span class="lab">기획서의 테스트 시나리오 불러오기</span>
+        <div class="row" id="examples"></div>
+        <p class="hint">시나리오는 기준일을 2026-12-15로 고정합니다. 기획서의 기대 결과와 같은 글이 나옵니다.</p>
+      </div>
+    </form>
+
+    <main class="out">
+      <nav class="tabs" id="tabs" aria-label="무엇을 볼까요"></nav>
+
+      <div class="opts" id="opts">
+        <div class="field" data-for="get_due_now">
+          <label for="days">앞으로 볼 기간</label>
+          <select id="days" name="days">
+            <option value="30">한 달(30일)</option>
+            <option value="60">다음 달까지(60일)</option>
+            <option value="90" selected>석 달(90일)</option>
+            <option value="180">반년(180일)</option>
+            <option value="365">1년(365일)</option>
+          </select>
+        </div>
+        <div class="field" data-for="get_child_schedule">
+          <label for="scope">범위</label>
+          <select id="scope" name="scope">
+            <option value="preschool" selected>취학 전(만 6세)까지</option>
+            <option value="all">만 12세까지</option>
+          </select>
+        </div>
+        <div class="field" data-for="get_due_now get_child_schedule">
+          <label for="category">분야</label>
+          <select id="category" name="category">
+            <option value="all" selected>전체</option>
+            <option value="vaccine">접종만</option>
+            <option value="checkup">검진만</option>
+            <option value="benefit">지원금만</option>
+          </select>
+        </div>
+        <div class="field" data-for="get_due_now get_child_schedule">
+          <label for="detail">답 길이</label>
+          <select id="detail" name="detail">
+            <option value="full" selected>모두</option>
+            <option value="short">짧게(지금 할 일만)</option>
+          </select>
+        </div>
+        <div class="field" data-for="get_next_dose">
+          <label for="vaccine">1차를 맞은 백신</label>
+          <select id="vaccine" name="vaccine">
+            <option value="hepa" selected>A형간염</option>
+            <option value="je_inactivated">일본뇌염(불활성화)</option>
+            <option value="je_live">일본뇌염(생백신)</option>
+            <option value="flu">인플루엔자</option>
+          </select>
+        </div>
+        <div class="field" data-for="get_next_dose">
+          <label for="first">1차 접종일</label>
+          <input type="date" id="first" name="first" min="1900-01-01" max="2200-12-31">
+        </div>
+        <div class="field" data-for="export_calendar">
+          <label for="months">캘린더에 담을 기간</label>
+          <select id="months" name="months">
+            <option value="6">6개월</option>
+            <option value="12" selected>1년</option>
+            <option value="24">2년</option>
+            <option value="36">3년</option>
+          </select>
+        </div>
+      </div>
+
+      <section class="ask" id="ask" aria-label="에이전트에게 묻는 법">
+        <p class="exnote" id="exnote" hidden></p>
+        <div class="pair">
+          <p class="k">에이전트에게는 이렇게 묻습니다</p>
+          <p class="q" id="question"></p>
+        </div>
+        <div class="pair">
+          <p class="k">그러면 에이전트가 이 도구를 부릅니다</p>
+          <code id="call"></code>
+        </div>
+      </section>
+
+      <section class="sheet" aria-live="polite" aria-label="결과">
+        <div class="md" id="result"></div>
+        <pre class="raw" id="raw" hidden tabindex="0"></pre>
+        <div class="ics" id="ics-box" hidden>
+          <h3>캘린더 파일(.ics) 내용</h3>
+          <p>이 화면에서는 파일을 바로 내려받을 수 없습니다. 내용을 복사해 메모장에 붙여 넣고 <b>아이일정.ics</b>라는 이름으로 저장한 뒤 열면 캘린더 앱에 일정이 한꺼번에 들어갑니다. 배포한 에이전트는 내려받기 링크를 줍니다.</p>
+          <pre class="raw" id="ics" tabindex="0"></pre>
+          <div><button type="button" class="btn" id="copy-ics">캘린더 파일 내용 복사</button></div>
+        </div>
+        <div class="sheet-bar" id="bar" hidden>
+          <button type="button" class="btn" id="copy">결과 글 복사</button>
+          <button type="button" class="btn" id="toggle-raw" aria-pressed="false">도구가 돌려준 글 그대로 보기</button>
+          <span class="said" id="said" role="status"></span>
+        </div>
+      </section>
+
+      <p class="foot" id="foot"></p>
+    </main>
+  </div>
+  </details>
+</div>
+
+<script type="application/json" id="rules-data">{"DATA_VERSION":"2026-11-28","SOURCES":{"NIP_STD":{"short":"「예방접종의 실시기준 및 방법」 별표1(질병관리청고시 제2026-13호)","title":"「예방접종의 실시기준 및 방법」 별표1 국가예방접종 대상 및 표준접종시기 (질병관리청고시 제2026-13호, 2026.10.1. 시행)","org":"질병관리청","url":"https://www.kdca.go.kr/bbs/kdca/55/310147/download.do"},"NIP_GUIDE":{"short":"2026년 국가예방접종 지침(질병관리청)","title":"2026년 국가예방접종 지침(의료기관용) — 접종 시기 기준, 접종 권장시기 표, 로타바이러스 접종 연령 제한, 지연 접종 안내 (2026.10.2. 수정본)","org":"질병관리청","url":"https://www.kdca.go.kr/bbs/kdca/55/310147/download.do"},"NIP_INTRO":{"short":"예방접종도우미 국가예방접종사업 소개(질병관리청)","title":"예방접종도우미 '국가예방접종사업 소개' — 지원 백신과 지원 연령 (최종검토 2026.7.14.)","org":"질병관리청","url":"https://nip.kdca.go.kr/irhp/infm/goVcntInfo.do?menuLv=1&menuCd=131"},"FLU_2026":{"short":"2026-2027절기 인플루엔자 국가예방접종 보도자료(질병관리청)","title":"2026-2027절기 인플루엔자 국가예방접종 보도자료 (2026.8.25.)","org":"질병관리청","url":"https://www.kdca.go.kr/bbs/kdca/42/312308/artclView.do"},"CHECKUP_RULE":{"short":"「건강검진 실시기준」 제8조(보건복지부고시 제2026-6호)","title":"「건강검진 실시기준」 제8조제2항 영유아건강검진·영유아구강검진 실시 시기 (보건복지부고시 제2026-6호, 2026.1.7. 시행)","org":"보건복지부","url":"https://www.law.go.kr/admRulInfoP.do?admRulSeq=2100000272270"},"CHECKUP_PORTAL":{"short":"국가건강정보포털 '영유아 건강검진'","title":"국가건강정보포털 '영유아 건강검진'","org":"질병관리청 국가건강정보포털","url":"https://health.kdca.go.kr/healthinfo/biz/health/ntcnInfo/healthSourc/thtimtCntnts/thtimtCntntsView.do?thtimt_cntnts_sn=131"},"CHILD_ACT":{"short":"「아동수당법」 제4조·제10조·제10조의2","title":"「아동수당법」 제4조·제10조·제10조의2, 부칙(법률 제21489호) 제2조 (2026.9.10. 시행)","org":"보건복지부","url":"https://www.law.go.kr/법령/아동수당법"},"CHILD_DECREE":{"short":"「아동수당법 시행령」 제2조·제9조·제10조의3","title":"「아동수당법 시행령」 제2조·제9조·제10조의3 (2026.9.10. 시행)","org":"보건복지부","url":"https://www.law.go.kr/법령/아동수당법시행령"},"FAMILY_ACT":{"short":"「가족관계의 등록 등에 관한 법률」 제37조·제44조","title":"「가족관계의 등록 등에 관한 법률」 제37조제1항(신고기간의 기산점)·제44조제1항(출생신고)","org":"법원행정처","url":"https://www.law.go.kr/법령/가족관계의등록등에관한법률"},"CHILD_ACT_2027":{"short":"「아동수당법」 일부개정(법률 제22101호, 2027.1.21. 시행)","title":"「아동수당법」 일부개정 제10조·제10조의2, 부칙 제2조 (법률 제22101호, 2026.10.20. 공포, 2027.1.21. 시행)","org":"보건복지부","url":"https://www.law.go.kr/법령/아동수당법"},"BOKJIRO_PARENT":{"short":"복지로 2026년 부모급여 지원 안내","title":"복지로 '2026년 부모급여 지원 안내' (2026.1.13.)","org":"보건복지부","url":"https://www.bokjiro.go.kr/ssis-tbu/cms/pc/customer/notice/1309189_1141.html"}},"WHERE":{"접종":"보건소 또는 국가예방접종 위탁의료기관에서 무료로 맞습니다. 가까운 위탁의료기관은 예방접종도우미(https://nip.kdca.go.kr)에서 찾을 수 있어요.","검진":"영유아 검진기관으로 지정된 병·의원에서 받습니다. 검진기관과 아이의 정확한 검진 가능 기간은 국민건강보험공단(https://www.nhis.or.kr, The건강보험 앱)에서 확인할 수 있어요.","지원금":"부모급여는 전국 읍·면·동 행정복지센터(출생신고와 함께 신청 가능)나 복지로(https://www.bokjiro.go.kr)·정부24(https://www.gov.kr)에서 신청합니다. 아동수당·첫만남이용권 신청 방법은 행정복지센터나 보건복지상담센터(129)에 확인하세요."},"DISCLAIMER":"이 일정은 공식 기준으로 계산한 안내이며 진단이나 처방이 아닙니다. 아이의 건강 상태에 따라 일정이 달라질 수 있으니, 접종이 늦어졌거나 궁금한 점이 있으면 의료기관·보건소 또는 질병관리청 콜센터(1339)와 상담하세요.","NOT_COVERED_NOTE":"표의 접종은 국가예방접종(무료) 기준입니다. BCG 경피용, 일부 일본뇌염 생백신, HPV 9가처럼 국가예방접종에 포함되지 않은 백신은 본인 부담입니다.","NO_RECORD_NOTE":"이 표는 접종 기록을 반영하지 않습니다. 이미 맞은 접종은 넘어가세요.","NEW_LAW_NOTE":"2027-01-21 이후에 태어난 아이는 60일 신청 기한 없이 태어난 달 치부터 받습니다(개정 아동수당법). 절차는 출생신고 때 행정복지센터에서 확인하세요.","NEW_LAW_FIRST_MEET_NOTE":" 2027-01-21부터 지급 절차가 바뀌며, 금액과 기한은 현행 시행령 기준입니다.","RECORD_GROUPS":{"hepb":["B형간염",["hepb"]],"bcg":["BCG",["bcg"]],"dtap":["DTaP",["dtap","tdap"]],"ipv":["폴리오",["ipv"]],"hib":["Hib",["hib"]],"pcv":["폐렴구균",["pcv"]],"rv":["로타바이러스",["rv"]],"mmr":["MMR",["mmr"]],"var":["수두",["var"]],"hepa":["A형간염",["hepa"]],"je":["일본뇌염",["ijev","ljev"]],"flu":["인플루엔자",["flu"]],"hpv":["HPV",["hpv"]],"chk":["영유아 건강검진",["chk"]],"oral":["영유아 구강검진",["oral"]]},"RECORD_ALIASES":{"b형간염":["hepb"],"비형간염":["hepb"],"hepb":["hepb"],"b형":["hepb"],"hepatitisb":["hepb"],"bcg":["bcg"],"결핵":["bcg"],"비씨지":["bcg"],"dtap":["dtap"],"dpt":["dtap"],"디티에이피":["dtap"],"디프테리아":["dtap"],"파상풍":["dtap"],"백일해":["dtap"],"tdap":["dtap"],"폴리오":["ipv"],"ipv":["ipv"],"소아마비":["ipv"],"hib":["hib"],"히브":["hib"],"b형헤모필루스인플루엔자":["hib"],"헤모필루스":["hib"],"폐렴구균":["pcv"],"폐구균":["pcv"],"pcv":["pcv"],"프리베나":["pcv"],"신플로릭스":["pcv"],"로타바이러스":["rv"],"로타":["rv"],"rv":["rv"],"로타릭스":["rv"],"로타텍":["rv"],"mmr":["mmr"],"엠엠알":["mmr"],"홍역":["mmr"],"볼거리":["mmr"],"유행성이하선염":["mmr"],"풍진":["mmr"],"수두":["var"],"var":["var"],"a형간염":["hepa"],"에이형간염":["hepa"],"hepa":["hepa"],"a형":["hepa"],"hepatitisa":["hepa"],"하브릭스":["hepa"],"박타":["hepa"],"일본뇌염":["je"],"je":["je"],"ijev":["je"],"ljev":["je"],"인플루엔자":["flu"],"독감":["flu"],"flu":["flu"],"hpv":["hpv"],"자궁경부암":["hpv"],"사람유두종바이러스":["hpv"],"가다실":["hpv"],"서바릭스":["hpv"],"건강검진":["chk"],"영유아건강검진":["chk"],"영유아검진":["chk"],"검진":["chk"],"구강검진":["oral"],"영유아구강검진":["oral"],"dtap-ipv":["dtap","ipv"],"테트락심":["dtap","ipv"],"dtap-ipv/hib":["dtap","ipv","hib"],"펜탁심":["dtap","ipv","hib"],"5가":["dtap","ipv","hib"]},"RECORD_COMBO_MAX_DOSE":3,"RECORD_NOISE":["다맞았어요","맞았어요","맞았음","다맞음","맞음","받았어요","받았음","받음","했어요","했음","완료","생후","까지","모두","전부","접종","백신","예방","혼합"],"RECORD_TAILS":["은","는","이","가","을","를","도","만","랑","이랑","하고","와","과","주사","예방주사","생","사","불활성화","약독화생"],"RECORD_NEGATION":["안맞","못맞","안받","못받","안했","못했","안함","아직","미접종","빼고","제외","말고","없"],"RECORD_BIRTHDAY":{"돌전":11,"돌이전":11,"돌전에":11,"돌":12,"첫돌":12,"돌때":12},"RECORD_MAX_MONTHS":156,"RECORD_MAX_DOSE":9,"RECORD_MONTHS_GRACE":4,"NO_RECORD_PARTIAL_NOTE":"알려 주신 기록 말고는 접종 기록을 반영하지 않습니다. 그 밖에 이미 맞은 접종은 넘어가세요.","FOLLOW_UPS":{"hepa":["\"A형간염 1차를 ○월 ○일에 맞았어요\"","2차를 맞을 날을 정확히 계산해요"],"due":["\"지금 챙길 일 알려 줘\"","기한이 가까운 일부터 골라 줘요"],"schedule":["\"전체 일정표 보여 줘\"","접종·검진·지원금 전체 일정을 한 표로 보여 줘요"],"calendar":["\"캘린더에 넣어 줘\"","앞으로 1년 일정을 캘린더에 한꺼번에 넣을 수 있게 만들어요"],"done":["\"○개월 접종까지 다 맞았어요\"","맞은 접종을 빼고 다시 보여 줘요"],"detail_due":["\"자세히 보여 줘\"","지원금, 지난 일, 알아둘 점까지 모두 보여 줘요"],"detail_schedule":["\"자세히 보여 줘\"","지난 항목과 알아둘 점까지 모두 보여 줘요"],"local":["\"○○시에 살아요\"","사는 지역의 국가·지자체 육아 지원을 한 번에 보여 줘요"],"local_keyword":["\"출산지원금만 보여 줘\"","찾는 말이 들어간 지원만 골라 줘요"],"guide_sleep":["\"안전하게 재우는 법 알려 줘\"","돌 전 안전한 잠자리를 알려 줘요"],"guide_more":["\"육아대백과에 뭐가 있어?\"","볼 수 있는 다른 주제를 알려 줘요"],"crying":["\"아기가 계속 울어요\"","확인할 순서와 바로 연락할 신호를 보여 줘요"],"howto_birth":["\"출생신고 어떻게 해?\"","준비물과 순서, 지원금까지 한 번에 신청하는 법을 알려 줘요"],"howto_more":["\"검진은 어떻게 받아?\"","예방접종·건강검진·첫만남이용권도 끝내는 법을 알려 줘요"],"howto_daycare":["\"어린이집 입소대기 어떻게 해?\"","대기 신청 순서와 우선 대상, 보육료 신청까지 알려 줘요"],"howto_leave":["\"육아휴직 신청은 어떻게 해?\"","아빠 출산휴가 기한, 회사 신청, 고용24 급여 신청 순서를 알려 줘요"],"leave":["\"월급 300만원이고 배우자도 6개월 쉬면?\"","육아휴직 급여를 개월별로, 6+6 특례와 견줘 계산해요"],"night":["\"밤에 아이가 아파요\"","지금 갈 수 있는 곳을 찾는 공식 경로를 알려 줘요"],"guide_fever":["\"열 날 때 어떻게 해?\"","질병관리청 발열 대처법을 아이 나이에 맞게 보여 줘요"],"crying_temp":["\"체온이 38.2도예요\"","체온을 넣어 위험 신호를 다시 확인해요"],"feeding":["\"분유 얼마나 먹여요? 5kg이에요\"","몸무게로 하루·한 번 분유량을 계산해요"],"feeding_record":["\"오늘 120mL씩 6번, 소변 5번이에요\"","오늘 기록을 기준과 견주어 봐요"],"childcare_kind":["\"국공립만 보여 줘\"","유형이나 동 이름으로 어린이집을 좁혀 줘요"],"childcare":["\"우리 동네 어린이집 보여 줘\"","국공립부터 정원·현원·통학차량을 함께 보여 줘요"],"detail_local":["\"자세히 보여 줘\"","지원마다 요약, 신청 방법, 원문 링크까지 보여 줘요"]},"DELAY_GUIDE":"권장 기간이 지난 접종은 처음부터 다시 맞지 않고, 늦어진 차수부터 가능한 한 빨리 이어서 맞습니다. 세부 일정은 의료기관에서 상담하세요. 다만 로타바이러스 백신은 예외로, 1차는 생후 14주 6일까지만 시작할 수 있고 생후 8개월 0일이 지나면 맞지 않습니다.","YEAR_RANGE_END_INCLUSIVE":false,"YEAR_RANGE_NOTE":"'만 4~6세', '만 11~12세' 기간은 질병관리청 지침의 계산 방식대로 앞 나이의 생일부터 뒤 나이의 생일 전날까지로 계산했습니다. 기간이 지났다면 의료기관과 상의해 가능한 한 빨리 맞히세요.","VACCINES":[{"id":"hepb1","disease":"B형간염","vaccine":"HepB","dose":"1차","timing":["m",0,0],"label":"출생 직후","stage":"preschool","notes":["B형간염 1차는 태어났을 때 맞습니다."]},{"id":"bcg","disease":"결핵","vaccine":"BCG(피내용)","dose":"1회","timing":["w",4],"label":"생후 4주 이내","stage":"preschool"},{"id":"hepb2","disease":"B형간염","vaccine":"HepB","dose":"2차","timing":["m",1,1],"label":"생후 1개월","stage":"preschool"},{"id":"dtap1","disease":"디프테리아·파상풍·백일해","vaccine":"DTaP","dose":"1차","timing":["m",2,2],"label":"생후 2개월","stage":"preschool"},{"id":"ipv1","disease":"폴리오","vaccine":"IPV","dose":"1차","timing":["m",2,2],"label":"생후 2개월","stage":"preschool"},{"id":"hib1","disease":"b형헤모필루스인플루엔자","vaccine":"Hib","dose":"1차","timing":["m",2,2],"label":"생후 2개월","stage":"preschool"},{"id":"pcv1","disease":"폐렴구균","vaccine":"PCV","dose":"1차","timing":["m",2,2],"label":"생후 2개월","stage":"preschool"},{"id":"rv1","disease":"로타바이러스","vaccine":"RV","dose":"1차","timing":["m",2,2],"label":"생후 2개월","stage":"preschool"},{"id":"dtap2","disease":"디프테리아·파상풍·백일해","vaccine":"DTaP","dose":"2차","timing":["m",4,4],"label":"생후 4개월","stage":"preschool"},{"id":"ipv2","disease":"폴리오","vaccine":"IPV","dose":"2차","timing":["m",4,4],"label":"생후 4개월","stage":"preschool"},{"id":"hib2","disease":"b형헤모필루스인플루엔자","vaccine":"Hib","dose":"2차","timing":["m",4,4],"label":"생후 4개월","stage":"preschool"},{"id":"pcv2","disease":"폐렴구균","vaccine":"PCV","dose":"2차","timing":["m",4,4],"label":"생후 4개월","stage":"preschool"},{"id":"rv2","disease":"로타바이러스","vaccine":"RV","dose":"2차","timing":["m",4,4],"label":"생후 4개월","stage":"preschool"},{"id":"hepb3","disease":"B형간염","vaccine":"HepB","dose":"3차","timing":["m",6,6],"label":"생후 6개월","stage":"preschool"},{"id":"dtap3","disease":"디프테리아·파상풍·백일해","vaccine":"DTaP","dose":"3차","timing":["m",6,6],"label":"생후 6개월","stage":"preschool"},{"id":"hib3","disease":"b형헤모필루스인플루엔자","vaccine":"Hib","dose":"3차","timing":["m",6,6],"label":"생후 6개월","stage":"preschool"},{"id":"pcv3","disease":"폐렴구균","vaccine":"PCV","dose":"3차","timing":["m",6,6],"label":"생후 6개월","stage":"preschool"},{"id":"rv3","disease":"로타바이러스","vaccine":"RV","dose":"3차","timing":["m",6,6],"label":"생후 6개월","stage":"preschool","only":{"rota":3},"notes":["로타바이러스 3차는 3회 접종 백신(사람-소 재배열 백신)만 해당합니다. 2회 접종 백신은 2차로 끝납니다."]},{"id":"ipv3","disease":"폴리오","vaccine":"IPV","dose":"3차","timing":["m",6,18],"label":"생후 6~18개월","stage":"preschool"},{"id":"flu","disease":"인플루엔자","vaccine":"IIV","dose":"매년","timing":["from_m",6],"label":"생후 6개월부터 매년","stage":"preschool","notes":["인플루엔자는 매년 가을 절기에 맞습니다. 처음 맞는 해에는 4주 간격으로 2회 맞습니다(9세 미만)."]},{"id":"mmr1","disease":"홍역·유행성이하선염·풍진","vaccine":"MMR","dose":"1차","timing":["m",12,15],"label":"생후 12~15개월","stage":"preschool"},{"id":"var1","disease":"수두","vaccine":"VAR","dose":"1회","timing":["m",12,15],"label":"생후 12~15개월","stage":"preschool"},{"id":"hib4","disease":"b형헤모필루스인플루엔자","vaccine":"Hib","dose":"4차(추가)","timing":["m",12,15],"label":"생후 12~15개월","stage":"preschool"},{"id":"pcv4","disease":"폐렴구균","vaccine":"PCV","dose":"4차(추가)","timing":["m",12,15],"label":"생후 12~15개월","stage":"preschool"},{"id":"hepa1","disease":"A형간염","vaccine":"HepA","dose":"1차","timing":["m",12,23],"label":"생후 12~23개월","stage":"preschool"},{"id":"ijev1","disease":"일본뇌염","vaccine":"불활성화 백신","dose":"1차","timing":["m",12,23],"label":"생후 12~23개월","stage":"preschool","only":{"je":"inactivated"}},{"id":"ljev1","disease":"일본뇌염","vaccine":"약독화 생백신","dose":"1차","timing":["m",12,23],"label":"생후 12~23개월","stage":"preschool","only":{"je":"live"}},{"id":"ijev2","disease":"일본뇌염","vaccine":"불활성화 백신","dose":"2차","timing":["m",13,23],"label":"생후 13~23개월","stage":"preschool","only":{"je":"inactivated"},"notes":["일본뇌염(불활성화) 2차는 1차를 맞고 1개월 뒤에 맞습니다."]},{"id":"dtap4","disease":"디프테리아·파상풍·백일해","vaccine":"DTaP","dose":"4차(추가)","timing":["m",15,18],"label":"생후 15~18개월","stage":"preschool"},{"id":"hepa2","disease":"A형간염","vaccine":"HepA","dose":"2차","timing":["m",18,41],"label":"1차 접종 6개월 뒤부터","stage":"preschool","approx":true,"notes":["A형간염 2차는 1차를 맞고 6~12개월(백신에 따라 6~18개월) 뒤에 맞습니다. 표의 날짜는 1차를 생후 12개월에 맞았을 때 가장 이른 날입니다."]},{"id":"ijev3","disease":"일본뇌염","vaccine":"불활성화 백신","dose":"3차(추가)","timing":["m",24,35],"label":"생후 24~35개월","stage":"preschool","only":{"je":"inactivated"},"notes":["일본뇌염(불활성화) 3차는 1차를 맞고 1년 뒤에 맞습니다."]},{"id":"ljev2","disease":"일본뇌염","vaccine":"약독화 생백신","dose":"2차","timing":["m",24,35],"label":"생후 24~35개월","stage":"preschool","only":{"je":"live"},"notes":["일본뇌염(생백신) 2차는 1차를 맞고 12개월 뒤에 맞습니다."]},{"id":"dtap5","disease":"디프테리아·파상풍·백일해","vaccine":"DTaP","dose":"5차(추가)","timing":["y",4,6],"label":"만 4~6세","stage":"preschool"},{"id":"ipv4","disease":"폴리오","vaccine":"IPV","dose":"4차(추가)","timing":["y",4,6],"label":"만 4~6세","stage":"preschool"},{"id":"mmr2","disease":"홍역·유행성이하선염·풍진","vaccine":"MMR","dose":"2차","timing":["y",4,6],"label":"만 4~6세","stage":"preschool"},{"id":"ijev4","disease":"일본뇌염","vaccine":"불활성화 백신","dose":"4차(추가)","timing":["y",6,6],"label":"만 6세","stage":"preschool","only":{"je":"inactivated"}},{"id":"tdap6","disease":"디프테리아·파상풍·백일해","vaccine":"Tdap","dose":"6차(추가)","timing":["y",11,12],"label":"만 11~12세","stage":"school"},{"id":"ijev5","disease":"일본뇌염","vaccine":"불활성화 백신","dose":"5차(추가)","timing":["y",12,12],"label":"만 12세","stage":"school","only":{"je":"inactivated"}},{"id":"hpv","disease":"사람유두종바이러스","vaccine":"HPV","dose":"1·2차","timing":["cohort_year",12],"label":"만 12세가 되는 해부터(출생연도 기준)","stage":"school","notes":["HPV는 6개월 간격으로 2회 맞습니다. 2026년 기준 지원 대상은 12~17세 여성 청소년과 12세 남성 청소년(출생연도 기준)이며, 대상은 해마다 공지됩니다."]}],"DISPLAY_NAME":{"HepB":"B형간염","BCG(피내용)":"BCG(결핵)","DTaP":"DTaP","IPV":"폴리오","Hib":"Hib","PCV":"폐렴구균","RV":"로타바이러스","IIV":"인플루엔자","MMR":"MMR","VAR":"수두","HepA":"A형간염","불활성화 백신":"일본뇌염(불활성화)","약독화 생백신":"일본뇌염(생백신)","Tdap":"Tdap","HPV":"HPV"},"VACCINE_SOURCES":["NIP_STD","NIP_GUIDE"],"VACCINE_SECTION_SOURCES":["NIP_STD","NIP_GUIDE","NIP_INTRO"],"ROTA_FIRST_DOSE_MIN_DAYS":42,"ROTA_FIRST_DOSE_MAX_DAYS":104,"ROTA_COMPLETE_BY_MONTHS":8,"FLU_SEASONS":[{"name":"2026-2027절기","start":"2026-09-21","end":"2027-04-30","born_from":"2012-01-01","born_to":"2026-08-31","text":"2026-2027절기 어린이 인플루엔자 무료 접종 기간은 2027-04-30까지입니다(2회 접종 대상은 2026-09-21부터, 1회 접종 대상은 2026-09-28부터).","source":"FLU_2026"}],"NEXT_DOSE":{"hepa":{"name":"A형간염","first_min_months":12,"standard_first":null,"max_first_age_years":null,"doses":[["A형간염 2차",6,"1차 뒤 6개월",[6,12,18],null]],"notes":["A형간염 2차 권장 시기는 백신에 따라 다릅니다. 하브릭스·보령 A형간염백신은 1차 뒤 6~12개월, 박타는 1차 뒤 6~18개월입니다."]},"je_inactivated":{"name":"일본뇌염(불활성화)","first_min_months":12,"standard_first":[12,23],"max_first_age_years":null,"doses":[["일본뇌염(불활성화) 2차",1,"1차 뒤 1개월",null,[13,23]],["일본뇌염(불활성화) 3차(추가)",12,"1차 뒤 1년",null,[24,35]]],"notes":["일본뇌염(불활성화) 4차는 만 6세, 5차는 만 12세에 맞습니다."]},"je_live":{"name":"일본뇌염(생백신)","first_min_months":12,"standard_first":[12,23],"max_first_age_years":null,"doses":[["일본뇌염(생백신) 2차",12,"1차 뒤 12개월",null,[24,35]]],"notes":[]},"flu":{"name":"인플루엔자","first_min_months":6,"standard_first":null,"max_first_age_years":9,"doses":[["인플루엔자 2차","4w","1차 뒤 4주",null,null]],"notes":["인플루엔자를 2회 맞는 것은 처음 맞는 해(9세 미만)뿐입니다. 다음 해부터는 해마다 1회 맞습니다."]}},"NEXT_DOSE_ALIASES":{"hepa":"hepa","a형간염":"hepa","hepatitisa":"hepa","je_inactivated":"je_inactivated","ijev":"je_inactivated","일본뇌염":"je_inactivated","일본뇌염불활성화":"je_inactivated","일본뇌염(불활성화)":"je_inactivated","일본뇌염사백신":"je_inactivated","je_live":"je_live","ljev":"je_live","일본뇌염생백신":"je_live","일본뇌염(생백신)":"je_live","flu":"flu","iiv":"flu","인플루엔자":"flu","독감":"flu"},"NEXT_DOSE_NOT_SUPPORTED":"다음 접종일은 A형간염, 일본뇌염, 인플루엔자만 계산합니다. DTaP·폴리오·Hib·폐렴구균은 늦어지면 접종 횟수와 간격이 달라지므로 의료기관에서 확인해야 합니다.","NEXT_DOSE_SOURCES":["NIP_STD","NIP_GUIDE"],"CHECKUPS":[{"id":"chk1","kind":"건강검진","round":"1차","timing":["d",14,35],"label":"생후 14~35일"},{"id":"chk2","kind":"건강검진","round":"2차","timing":["m",4,6],"label":"생후 4~6개월"},{"id":"chk3","kind":"건강검진","round":"3차","timing":["m",9,12],"label":"생후 9~12개월"},{"id":"chk4","kind":"건강검진","round":"4차","timing":["m",18,24],"label":"생후 18~24개월"},{"id":"chk5","kind":"건강검진","round":"5차","timing":["m",30,36],"label":"생후 30~36개월"},{"id":"chk6","kind":"건강검진","round":"6차","timing":["m",42,48],"label":"생후 42~48개월"},{"id":"chk7","kind":"건강검진","round":"7차","timing":["m",54,60],"label":"생후 54~60개월"},{"id":"chk8","kind":"건강검진","round":"8차","timing":["m",66,71],"label":"생후 66~71개월"},{"id":"oral1","kind":"구강검진","round":"1차","timing":["m",18,29],"label":"생후 18~29개월"},{"id":"oral2","kind":"구강검진","round":"2차","timing":["m",30,41],"label":"생후 30~41개월"},{"id":"oral3","kind":"구강검진","round":"3차","timing":["m",42,53],"label":"생후 42~53개월"},{"id":"oral4","kind":"구강검진","round":"4차","timing":["m",54,65],"label":"생후 54~65개월"}],"CHECKUP_SOURCES":["CHECKUP_RULE","CHECKUP_PORTAL"],"CHECKUP_NOTE":"영유아 건강검진은 기간 안에 받으면 본인 부담이 없고, 기간이 지나면 그 차수 검진은 받을 수 없으니 끝나는 날 전에 예약하세요. (예방접종은 다릅니다: 늦어져도 지원 나이 안이면 이어서 맞습니다.)","BENEFIT":{"retro_apply_days":60,"birth_report_months":1,"parent_pay_0":1000000,"parent_pay_1":500000,"child_allowance":100000,"child_allowance_until_age":13,"child_allowance_first_birth_year":2017,"first_meet_first":2000000,"first_meet_later":3000000,"first_meet_use_years":2,"pay_day":25,"birth_benefits_from":"2024-01-01","new_law_from":"2027-01-21","deadline_keep_days":365},"version":"1.0.0","dates":{"MIN_YEAR":1900,"MAX_YEAR":2200},"engine":{"MAX_AGE_YEARS":13,"MAX_FUTURE_DAYS":300,"ROTA_IDS":["rv1","rv2","rv3"]},"render":{"RECENT_PAST_DAYS":180,"PROMOTE_PAST_DAYS":730,"FIRST_LINE_DEADLINE_DAYS":90},"ics":{"PRODID":"-//aittaemachum//child schedule//KO"},"tools":{"JE_ALIASES":{"inactivated":"inactivated","불활성화":"inactivated","불활성화백신":"inactivated","사백신":"inactivated","ijev":"inactivated","live":"live","생백신":"live","약독화생백신":"live","ljev":"live"},"SCOPE_ALIASES":{"preschool":"preschool","취학전":"preschool","all":"all","전체":"all","12세":"all"},"CATEGORY_ALIASES":{"all":["접종","검진","지원금"],"전체":["접종","검진","지원금"],"":["접종","검진","지원금"],"vaccine":["접종"],"접종":["접종"],"예방접종":["접종"],"checkup":["검진"],"검진":["검진"],"건강검진":["검진"],"benefit":["지원금"],"지원금":["지원금"]},"DETAIL_ALIASES":{"full":"full","":"full","자세히":"full","전체":"full","short":"short","짧게":"short","간단히":"short","요약":"short"}},"dispatch":{"REQUIRED":{"birth_date":["생년월일","아이 생년월일을 2025-06-15 같은 형식으로 알려 주세요."],"vaccine":["백신 이름","A형간염, 일본뇌염(불활성화·생백신), 인플루엔자 중 어느 백신인지 알려 주세요."],"first_dose_date":["1차 접종일","1차를 맞은 날을 2026-08-03 같은 형식으로 알려 주세요."],"region":["사는 지역","사는 시·군·구를 알려 주세요. 예: 하남시, 서울 중랑구"],"sex":["성별","남아인지 여아인지 알려 주세요."],"user_key":["이용자 식별값","빌더가 주는 사용자 식별값을 user_key로 넣어 부르세요. 없으면 기억 없이 대화로 도와 드립니다."],"done":["맞은 접종·검진","맞은 접종이나 받은 검진을 '6개월 접종 다 맞았어요'처럼 알려 주세요."]},"TOOL_ARGS":{"get_due_now":{"allowed":["birth_date","as_of","days_ahead","je_vaccine","rota_doses","birth_order","category","done","detail"],"required":["birth_date"]},"get_child_schedule":{"allowed":["birth_date","as_of","scope","je_vaccine","rota_doses","birth_order","category","done","detail"],"required":["birth_date"]},"get_benefit_deadlines":{"allowed":["birth_date","as_of","birth_order"],"required":["birth_date"]},"get_next_dose":{"allowed":["birth_date","vaccine","first_dose_date","as_of"],"required":["birth_date","vaccine","first_dose_date"]},"export_calendar":{"allowed":["birth_date","as_of","months_ahead","je_vaccine","rota_doses","birth_order","done"],"required":["birth_date"]},"get_local_benefits":{"allowed":["birth_date","region","as_of","keyword","detail"],"required":["birth_date","region"]},"get_childcare_list":{"allowed":["birth_date","region","keyword","kind","as_of"],"required":["birth_date","region"]},"get_kindergarten":{"allowed":["birth_date","region","keyword","kind","as_of"],"required":["birth_date"]},"get_feeding_guide":{"allowed":["birth_date","weight_kg","feeds_today","ml_today","max_feed_ml","wet_diapers_today","stools_today","hours_since_wet","as_of"],"required":["birth_date"]},"get_crying_check":{"allowed":["birth_date","temperature_c","signs","as_of"],"required":["birth_date"]},"get_parenting_guide":{"allowed":["birth_date","topic","as_of"],"required":["birth_date"]},"get_briefing":{"allowed":["birth_date","region","as_of"],"required":["birth_date"]},"get_growth_check":{"allowed":["birth_date","sex","height_cm","weight_kg","as_of"],"required":["birth_date","sex"]},"get_parent_pay":{"allowed":["birth_date","daycare","monthly_wage","leave_months","partner_leave_months","single_parent","public_servant","as_of"],"required":["birth_date"]},"get_night_care":{"allowed":["region","birth_date","signs","temperature_c","as_of","at","location","lat","lon"],"required":[]},"get_how_to":{"allowed":["task","birth_date","birth_order","as_of"],"required":[]},"family_remember":{"allowed":["user_key","birth_date","child","birth_order","region","consent","done"],"required":["user_key","birth_date"]},"family_record":{"allowed":["user_key","done","child"],"required":["user_key","done"]},"family_briefing":{"allowed":["user_key","as_of","days","child"],"required":["user_key"]},"family_alerts":{"allowed":["user_key","as_of","days"],"required":["user_key"]},"family_show":{"allowed":["user_key"],"required":["user_key"]},"family_forget":{"allowed":["user_key","child"],"required":["user_key"]}}}}</script>
+<script type="application/json" id="samples-data">[{"id":"18","label":"생년월일 하나로","ask":"11월 20일에 태어났어요. 우리 아이 챙길 거 한 번에 정리해 줘","main":true,"lead":"BCG(결핵) 1회 — 2026-12-17까지(2일 남음), 그다음 출생신고 · B형간염 1차 — 2026-12-19까지(4일 남음).","points":["놓치면 손해: 아동수당·부모급여는 표의 날짜까지 신청하면 태어난 달 치부터 받습니다. 넘기면 신청한 달 치부터 받습니다. 기한 다음 날(2027-01-19) 신청하면 2026-11·2026-12분 부모급여 200만원과 아동수당 20만원, 모두 220만원을 받지 못합니다(기본 금액 기준)."],"markdown":"## 한눈에 보기\n- 생년월일: 2026-11-20\n- 기준일: 2026-12-15 (생후 25일)\n\n**먼저 챙길 일**: BCG(결핵) 1회 — 2026-12-17까지(2일 남음), 그다음 출생신고 · B형간염 1차 — 2026-12-19까지(4일 남음). 접종은 이미 맞혔다면 넘어가세요.\n\n**놓치면 손해**: 아동수당·부모급여는 표의 날짜까지 신청하면 태어난 달 치부터 받습니다. 넘기면 신청한 달 치부터 받습니다. 기한 다음 날(2027-01-19) 신청하면 2026-11·2026-12분 부모급여 200만원과 아동수당 20만원, 모두 220만원을 받지 못합니다(기본 금액 기준).\n\n### 기한이 가까운 일 (앞으로 90일 안에 끝나요)\n- **출생신고** — 2026-12-19까지 (4일 남음) · 출생 후 1개월 이내\n- **영유아 건강검진 1차** — 2026-12-25까지 (10일 남음) · 생후 14~35일\n- 그 밖에 2건 — '지금 챙길 일 알려 줘'로 모두 볼 수 있어요\n\n### 지금 권장 기간인 접종·검진 (이미 했다면 넘어가세요)\n- **B형간염 1차** — 출생 직후 · 2026-11-20 ~ 2026-12-19 · 지금 · 4일 남음\n- **BCG(결핵) 1회** — 생후 4주 이내 · 2026-11-20 ~ 2026-12-17 · 지금 · 2일 남음\n\n### 앞으로 90일 안에 시작하는 일\n- **B형간염 2차** — 2026-12-20부터 (D-5) · 생후 1개월\n- **DTaP 1차 · 폴리오 1차 · Hib 1차 · 폐렴구균 1차 · 로타바이러스 1차** — 2027-01-20부터 (D-36) · 생후 2개월\n\n### 지금 받을 수 있는 지원금\n- 부모급여 월 100만원 — 2027-10분까지 (0~11개월)\n- 아동수당 월 10만원 — 2039-10분까지 (만 13세 생일이 속한 달의 전달까지)\n- 그 밖에 1건 — '지금 챙길 일 알려 줘'로 모두 볼 수 있어요\n\n### 돈\n- 부모급여 지금 월 100만원, 남은 기간 모두 1,800만원\n- 육아휴직 급여는 '월급 300만원이면 육아휴직 급여 얼마야?'처럼 물어보세요\n\n### 유치원\n- 만 3세반은 2030학년도, 신청은 2029년 11월 무렵(유보통합포털)\n\n### 이 시기 육아\n- \"안전하게 재우는 법\" — 돌 전 잠자리(질병관리청)\n- \"키 60cm 몸무게 6kg 남아\" — 성장 백분위\n- \"발달 어떤지\" — 이 시기 발달과 상담이 필요한 신호\n\n사는 시·군·구를 알려 주시면 우리 지역 지원과 어린이집도 함께 보여 드립니다.\n\n### 이어서 물어볼 수 있어요\n- \"캘린더에 넣어 줘\" — 앞으로 1년 일정을 캘린더에 한꺼번에 넣을 수 있게 만들어요\n- \"자세히 보여 줘\" — 지원금, 지난 일, 알아둘 점까지 모두 보여 줘요\n- \"밤에 아이가 아파요\" — 지금 갈 수 있는 곳을 찾는 공식 경로를 알려 줘요\n\n**근거**\n- 각 항목은 이 서비스의 개별 도구(질병관리청·보건복지부·교육부·고용노동부 기준) 결과를 모은 것입니다. 자세한 근거는 항목별로 물어보면 함께 보여 드립니다."},{"id":"22","label":"할 일을 끝까지","ask":"출생신고는 어디서, 뭘 들고 가야 해요?","main":true,"lead":"출생신고 2026-12-19까지(4일 남음) · 아동수당·부모급여 신청(태어난 달부터 받는 기한) 2027-01-18까지(34일 남음).","points":["의사나 조산사가 작성한 출생증명서(병원에서 받음)","신청하는 사람의 신분증(방문할 때)","온라인이면 간편인증이나 공동인증서(본인인증)"],"markdown":"## 이렇게 하면 끝나요: 출생신고 + 지원금 한 번에(행복출산)\n- 생년월일: 2026-11-20\n- 기준일: 2026-12-15 (생후 25일)\n\n**먼저 볼 것**: 출생신고 2026-12-19까지(4일 남음) · 아동수당·부모급여 신청(태어난 달부터 받는 기한) 2027-01-18까지(34일 남음).\n\n- 출생신고는 출생 후 1개월 안에 해야 하고, 정당한 사유 없이 늦으면 5만원 이하의 과태료가 붙을 수 있습니다.\n- 출생신고와 함께 '행복출산'을 신청하면 부모급여·아동수당·첫만남이용권 등을 한 번에 신청합니다. 부모급여·아동수당은 출생 후 60일까지 신청해야 태어난 달 치부터 받습니다.\n\n### 준비물\n- 의사나 조산사가 작성한 출생증명서(병원에서 받음)\n- 신청하는 사람의 신분증(방문할 때)\n- 온라인이면 간편인증이나 공동인증서(본인인증)\n- 할머니·할아버지가 대신 갈 때: 대리인 신분증, 산모 신분증 사본(시부모면 가족관계증명서도)\n\n### 이렇게 하세요\n1. **방문**: 아기 주민등록 주소지 읍·면·동 주민센터에서 출생신고서를 내면서 '행복출산 통합신청서'도 함께 냅니다. 공공요금 감면을 받으려면 전기·가스 고객번호를 챙겨 가세요.\n2. **출생신고 온라인**: 대법원 전자가족관계등록시스템(https://efamily.scourt.go.kr)에서도 출생신고를 할 수 있습니다. 2024년 7월부터는 병원이 출생 사실을 시·읍·면에 알리는 출생통보제가 시행되지만, 부모의 출생신고 의무는 그대로입니다.\n3. **온라인**: 출생신고를 마친 뒤 정부24 '행복출산 원스톱 서비스'에서 신청합니다: 신청하기 → 인증서 로그인 → 신청서 작성 → 주민센터 확인·접수. 온라인은 산모 본인이나 배우자만 할 수 있습니다.\n\n### 하고 나서\n- 부모급여·아동수당·첫만남이용권은 처리에 30일 정도 걸립니다(정부24 안내).\n- 첫만남이용권은 국민행복카드 포인트로 들어옵니다. 국민행복카드가 없으면 먼저 발급받으세요.\n- 신고의무자는 혼인 중 출생자는 부 또는 모, 혼인 외 출생자는 모입니다.\n- 비용: 수수료 없음\n\n### 바로가기\n- 정부24 행복출산: https://www.gov.kr/portal/onestopSvc/happyBirth\n\n### 이어서 물어볼 수 있어요\n- \"지금 챙길 일 알려 줘\" — 기한이 가까운 일부터 골라 줘요\n- \"캘린더에 넣어 줘\" — 앞으로 1년 일정을 캘린더에 한꺼번에 넣을 수 있게 만들어요\n- \"검진은 어떻게 받아?\" — 예방접종·건강검진·첫만남이용권도 끝내는 법을 알려 줘요\n\n**근거**\n- 국가법령정보센터 「가족관계의 등록 등에 관한 법률 제44조(출생신고 기한·출생증명서), 제46조(신고의무자)」(2026-10-02 수정, 2026-11-29 원문 확인) https://www.law.go.kr/법령/가족관계의등록등에관한법률/제44조\n- 국가법령정보센터 「가족관계의 등록 등에 관한 법률 제122조(과태료)」(2026-10-02 수정, 2026-11-29 원문 확인) https://www.law.go.kr/법령/가족관계의등록등에관한법률/제122조\n- 정부24 「출산 관련 서비스 통합처리 신청(행복출산)」(2026-11-29 검색 색인 원문 확인) https://www.gov.kr/portal/service/serviceInfo/174000000029\n- 정부24 「행복출산 원스톱 서비스 신청」(2026-11-29 검색 색인 원문 확인) https://www.gov.kr/portal/onestopSvc/happyBirth\n- 국가법령정보센터 「아동수당법(법률 제22101호, 2027-01-21 시행) 제5조·제9조·제10조, 제6조 삭제」(2026-10-20 수정, 2026-11-29 원문 확인) https://www.law.go.kr/법령/아동수당법\n- 기관 안내가 바뀔 수 있으니 신청 전에 바로가기 화면에서 한 번 더 확인하세요."},{"id":"5","label":"캘린더에 한 번에 넣기","ask":"앞으로 1년 일정을 캘린더에 넣어 줘","main":true,"lead":"일정 16건 (모두 종일 일정, 전날 오전 9시 알림)","points":["2026-12-17 [접종 권장 기간 끝] BCG(결핵) 1회","2026-12-19 [기한] 출생신고","2026-12-19 [접종 권장 기간 끝] B형간염 1차"],"markdown":"## 캘린더에 넣을 일정\n- 생년월일: 2026-11-20 · 기준일: 2026-12-15 · 앞으로 12개월\n- 일정 16건 (모두 종일 일정, 전날 오전 9시 알림)\n\n- 2026-12-17 [접종 권장 기간 끝] BCG(결핵) 1회\n- 2026-12-19 [기한] 출생신고\n- 2026-12-19 [접종 권장 기간 끝] B형간염 1차\n- 2026-12-20 [접종 시작] B형간염 2차\n- 2026-12-25 [검진 마감] 영유아 건강검진 1차 마지막 날\n- 2027-01-18 [기한] 아동수당·부모급여 신청(태어난 달부터 받는 기한)\n- 2027-01-20 [접종 시작] DTaP 1차 · 폴리오 1차 · Hib 1차 · 폐렴구균 1차 · 로타바이러스 1차\n- 2027-03-04 [기한] 로타바이러스 1차를 시작할 수 있는 마지막 날\n- 2027-03-20 [검진 시작] 영유아 건강검진 2차\n- 2027-03-20 [접종 시작] DTaP 2차 · 폴리오 2차 · Hib 2차 · 폐렴구균 2차 · 로타바이러스 2차\n- 2027-05-20 [접종 시작] B형간염 3차 · DTaP 3차 · Hib 3차 · 폐렴구균 3차 · 로타바이러스 3차\n- 2027-05-20 [접종 시작] 폴리오 3차\n- 2027-06-19 [검진 마감] 영유아 건강검진 2차 마지막 날\n- 2027-08-20 [검진 시작] 영유아 건강검진 3차\n- 2027-11-20 [접종 시작] A형간염 1차 · 일본뇌염(불활성화) 1차\n- 2027-11-20 [접종 시작] MMR 1차 · 수두 1회 · Hib 4차(추가) · 폐렴구균 4차(추가)\n\n캘린더 파일(.ics)이 필요하면 말씀해 주세요. 파일 내용을 드립니다."},{"id":"21","label":"밤 11시, 아기가 열이 나요","ask":"하남시예요. 밤 11시인데 생후 한 달 된 아기가 38.2도예요. 어디로 가야 해요?","main":true,"lead":"생후 3개월 미만인데 체온 38.2℃입니다. 질병관리청은 생후 3개월 미만 아기가 38℃ 이상이면 컨디션과 상관없이 즉시 응급실 진료를 받으라고 안내합니다.","points":[],"markdown":"## 아이가 아플 때 갈 곳\n\n### 지금 바로 119에 연락하거나 응급실에 가세요\n- 생후 3개월 미만인데 체온 38.2℃입니다. 질병관리청은 생후 3개월 미만 아기가 38℃ 이상이면 컨디션과 상관없이 즉시 응급실 진료를 받으라고 안내합니다.\n\n**먼저 챙길 일**: 위 신호가 있으니 병원을 찾기보다 119가 먼저입니다.\n\n### 가까운 응급실\n| 응급실 | 종류 | 거리 | 남은 병상(실시간) | 전화 | 길찾기 |\n|---|---|---|---|---|---|\n| 강동경희대학교병원 | 지역응급의료센터 | 3.3km | 전화로 확인 | 02-440-7114 | [길찾기](https://map.kakao.com/link/to/%EA%B0%95%EB%8F%99%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90%EB%B3%91%EC%9B%90,37.552046,127.157085) |\n| 한국보훈복지의료공단중앙보훈병원 | 지역응급의료기관 | 4.2km | 전화로 확인 | 02-2225-1111 | [길찾기](https://map.kakao.com/link/to/%ED%95%9C%EA%B5%AD%EB%B3%B4%ED%9B%88%EB%B3%B5%EC%A7%80%EC%9D%98%EB%A3%8C%EA%B3%B5%EB%8B%A8%EC%A4%91%EC%95%99%EB%B3%B4%ED%9B%88%EB%B3%91%EC%9B%90,37.530365,127.14797) |\n| 성심의료재단강동성심병원 | 지역응급의료센터 | 5.1km | 전화로 확인 | 02-2224-2114 | [길찾기](https://map.kakao.com/link/to/%EC%84%B1%EC%8B%AC%EC%9D%98%EB%A3%8C%EC%9E%AC%EB%8B%A8%EA%B0%95%EB%8F%99%EC%84%B1%EC%8B%AC%EB%B3%91%EC%9B%90,37.535984,127.135264) |\n- 남은 병상은 병원이 입력한 값이라 실제와 다를 수 있습니다. 가기 전에 전화하거나 119에 물어보세요(국립중앙의료원 응급의료정보).\n\n### 바로 119 신호 (질병관리청)\n- 창백하거나 입술·손톱이 푸르스름함 · 처지거나 잘 깨지 않음 · 숨이 가쁘거나 끙끙거림\n- 눌러도 사라지지 않는 발진 · 5분 이상 이어지는 경련 · 생후 3개월 미만인데 38℃ 이상\n\n### 문 연 곳 찾기 (실시간)\n- **응급의료포털 E-Gen** https://www.e-gen.or.kr: 응급실·문 여는 병의원과 약국을 찾습니다(중앙응급의료센터).\n\n- 위 신호가 있을 때는 동네 병원이 아니라 응급실(권역·지역응급의료센터)로 가야 합니다. 가까운 응급실은 위 표나 119에 물어보세요.\n\n- 급하면 119, 상담은 질병관리청 1339(24시간) 또는 소아청소년과에 문의하세요. 밤·휴일에 문 연 병원은 '지금 진료하는 병원 알려 줘'로 찾아 드려요.\n\n### 이어서 물어볼 수 있어요\n- \"아기가 계속 울어요\" — 확인할 순서와 바로 연락할 신호를 보여 줘요\n- \"열 날 때 어떻게 해?\" — 질병관리청 발열 대처법을 아이 나이에 맞게 보여 줘요\n\n**근거**\n- 질병관리청 국가건강정보포털 「소아 발열 대처법」(2026-09-29 수정, 2026-11-29 원문 확인) https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=6951\n- 보건복지부(대한민국 정책브리핑) 「응급실 이용 전, 응급의료정보 이젠(E-Gen) 앱 먼저 활용 권고」(2026-11-29 검색 색인 원문 확인) https://m.korea.kr/briefing/pressReleaseView.do?newsId=156592446"},{"id":"20","label":"육아휴직, 얼마 받을까","ask":"월급 300만원이고 부부가 6개월씩 육아휴직하면 얼마 받아요?","main":false,"lead":"월 통상임금 300만원, 6개월 쉬면 모두 1,350만원","points":["6+6 부모육아휴직제(아이 생후 18개월 안에 부모가 모두 휴직): 두 사람이 함께 쓴 6개월에 높은 상한이 붙어 모두 1,700만원, 일반보다 350만원 더 받습니다(배우자 몫은 배우자 통상임금으로 따로 계산)."],"markdown":"## 부모급여·육아휴직 급여\n- 생년월일: 2026-06-10\n- 기준일: 2026-12-15 (생후 6개월 5일, 만 0세)\n\n**먼저 볼 것**: 지금 만 0세(생후 6개월)라 부모급여는 월 100만원입니다 — 현금 100만원. 이번 달부터 받을 수 있는 남은 부모급여는 18개월 동안 모두 1,200만원입니다(만 2세 생일이 속한 달 전까지 기준).\n\n| 구분 | 가정에서 키울 때 | 어린이집을 다닐 때 |\n|---|---|---|\n| 만 0세(0~11개월) | 현금 100만원 | 바우처 58만 4천원 + 현금 41만 6천원 |\n| 만 1세(12~23개월) | 현금 50만원 | 1세반 바우처 51만 5천원(현금 없음) · 0세반이면 바우처 58만 4천원 |\n\n### 육아휴직 급여(고용보험, 세전)\n- 월 통상임금 300만원, 6개월 쉬면 모두 **1,350만원**\n\n| 몇 개월째 | 월 지급액 | 6+6 부모 함께 |\n|---|---|---|\n| 1개월째 | 250만원 | 250만원 |\n| 2개월째 | 250만원 | 250만원 |\n| 3개월째 | 250만원 | 300만원 |\n| 4개월째 | 200만원 | 300만원 |\n| 5개월째 | 200만원 | 300만원 |\n| 6개월째 | 200만원 | 300만원 |\n\n- 6+6 부모육아휴직제(아이 생후 18개월 안에 부모가 모두 휴직): 두 사람이 함께 쓴 6개월에 높은 상한이 붙어 모두 1,700만원, 일반보다 350만원 더 받습니다(배우자 몫은 배우자 통상임금으로 따로 계산).\n- 1~3개월 통상임금 100%(상한 250만원), 4~6개월 100%(상한 200만원), 7개월째부터 80%(상한 160만원), 하한 70만원입니다.\n- 고용보험에 가입한 근로자 기준입니다. 공무원이면 '공무원이에요'라고 말해 주세요(육아휴직수당으로 계산).\n- 정확한 금액과 신청은 고용24 또는 고용센터에서 확인하세요(휴직 시작 1개월 뒤부터 끝난 뒤 12개월 안에 신청).\n\n### 이어서 물어볼 수 있어요\n- \"월급 300만원이고 배우자도 6개월 쉬면?\" — 육아휴직 급여를 개월별로, 6+6 특례와 견줘 계산해요\n- \"육아휴직 신청은 어떻게 해?\" — 아빠 출산휴가 기한, 회사 신청, 고용24 급여 신청 순서를 알려 줘요\n- \"지금 챙길 일 알려 줘\" — 기한이 가까운 일부터 골라 줘요\n\n**근거**\n- 보건복지부 복지로 「2026년 부모급여 지원 안내」(2026-11-29 검색 색인 원문 확인) https://www.bokjiro.go.kr/ssis-tbu/cms/pc/customer/notice/1309189_1141.html\n- 국가법령정보센터 「고용보험법 시행령 제95조(육아휴직 급여), 2026-09-18 시행」(2026-09-18 수정, 2026-11-29 원문 확인) https://www.law.go.kr/법령/고용보험법시행령/제95조\n- 국가법령정보센터 「고용보험법 시행령 제95조의3(출생 후 18개월 이내 자녀 육아휴직 급여 특례)」(2026-09-18 수정, 2026-11-29 원문 확인) https://www.law.go.kr/법령/고용보험법시행령/제95조의3\n- 일반 정보이며, 실제 지급액은 신청한 기관에서 확정합니다."},{"id":"19","label":"잘 크고 있나요","ask":"18개월 남아, 키 81cm 몸무게 11kg인데 잘 크고 있어요?","main":false,"lead":"키(신장) 81cm는 같은 성별·월령 100명 중 작은 쪽에서 약 32번째 · 몸무게 11kg는 같은 성별·월령 100명 중 작은 쪽에서 약 52번째 (생후 18개월 기준).","points":[],"markdown":"## 성장 백분위\n- 생년월일: 2025-06-15\n- 기준일: 2026-12-15 (생후 18개월 0일, 만 1세)\n- 성별: 남아\n\n**먼저 볼 것**: 키(신장) 81cm는 같은 성별·월령 100명 중 작은 쪽에서 약 32번째 · 몸무게 11kg는 같은 성별·월령 100명 중 작은 쪽에서 약 52번째 (생후 18개월 기준).\n\n| 항목 | 우리 아이 | 백분위 | 3백분위 | 50백분위(중앙) | 97백분위 |\n|---|---|---|---|---|---|\n| 키(신장) | 81cm | 32 | 77.2cm | 82.3cm | 87.3cm |\n| 몸무게 | 11kg | 52 | 8.9kg | 10.9kg | 13.5kg |\n\n- 백분위는 같은 성별·월령 아이 100명을 줄 세웠을 때의 위치입니다. 판정이 아니라 참고 값입니다.\n- 질병관리청은 키가 같은 성별·연령 표준치의 3백분위수 미만이면 저신장으로, 키 백분위 곡선을 두 개 이상 가로질러 내려가면 성장장애로 정의합니다. 한 번 잰 값보다 영유아 건강검진에서 꾸준히 재며 흐름을 보는 것이 중요합니다.\n- 생후 24개월 전은 누워서 잰 키(신장), 24개월부터는 서서 잰 키 기준입니다.\n\n### 이어서 물어볼 수 있어요\n- \"지금 챙길 일 알려 줘\" — 기한이 가까운 일부터 골라 줘요\n- \"분유 얼마나 먹여요? 5kg이에요\" — 몸무게로 하루·한 번 분유량을 계산해요\n- \"육아대백과에 뭐가 있어?\" — 볼 수 있는 다른 주제를 알려 줘요\n\n**근거**\n- 질병관리청 「소아청소년 성장도표(2017 성장도표: 3세 미만 WHO Growth Standards 도입)」(2026-11-29 원문 확인) https://kdca.go.kr/kdca/5458/subview.do\n- 세계보건기구(WHO) 「Child Growth Standards: weight-for-age, length/height-for-age (LMS 표)」(2026-11-29 원문 확인) https://www.who.int/tools/child-growth-standards/standards\n- 질병관리청 국가건강정보포털 「성장 장애」(2026-11-29 검색 색인 원문 확인) https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=5725\n- 질병관리청 「2017 소아청소년 성장도표」는 3세 미만에 WHO 아동 성장 표준을 쓰므로 그 LMS 값으로 계산했습니다(월령은 만 개월)."},{"id":"14","label":"분유량","ask":"5kg인데 오늘 120mL씩 6번 먹고 소변 5번 봤어요. 괜찮아요?","main":false,"lead":"생후 1~4개월: 한 번에 100~200mL, 하루 4~10회, 2~4시간마다 · 체중 기준 하루 750~900mL.","points":["오늘 소변 5회: 생후 2개월 이후 기준(하루 5~6회) 안팎입니다.","오늘 먹은 양 720mL: 체중 기준 하루 750~900mL보다 30mL 적습니다."],"markdown":"## 분유량\n- 생년월일: 2026-10-01\n- 기준일: 2026-12-15 (생후 2개월 14일, 만 0세)\n- 몸무게: 5kg\n\n**먼저 볼 것**: 생후 1~4개월: 한 번에 100~200mL, 하루 4~10회, 2~4시간마다 · 체중 기준 하루 750~900mL.\n\n| 항목 | 기준 |\n|---|---|\n| 시기 | 생후 1~4개월 |\n| 한 번에 | 100~200mL |\n| 횟수 | 하루 4~10회 |\n| 간격 | 2~4시간마다 |\n| 체중 기준 하루 | 750~900mL (체중 5kg × 1kg당 150~180mL) |\n| 하루 6번 먹으면 | 한 번에 125~150mL |\n\n- '한 번에' 칸은 이 시기 아기 전체의 폭이고, '하루 ○번 먹으면' 칸은 이 아기 몸무게로 계산한 값입니다. 두 값이 다르면 몸무게로 계산한 값을 먼저 참고하세요.\n- 수유 횟수와 양이 차츰 규칙적으로 되도록 합니다.\n- 일부 아기(특히 조산아)는 체중 1kg당 200mL까지 필요할 수 있습니다.\n- 숫자는 평균이고 출발점입니다. 아기마다 먹는 양이 다르니 배고파할 때 먹이고, 젖은 기저귀 수와 체중이 느는지를 함께 보세요.\n- 배고프다는 신호는 입과 혀의 움직임, 젖 찾기, 손 빨기 등입니다.\n- 분유는 제품에 표기된 방법(물과 분유 비율)에 따라 타고, 타고 난 뒤 바로 먹이며 남은 분유는 다시 먹이지 않습니다.\n\n### 오늘 기록과 견주어 보면\n- 오늘 소변 5회: 생후 2개월 이후 기준(하루 5~6회) 안팎입니다.\n- 오늘 먹은 양 720mL: 체중 기준 하루 750~900mL보다 30mL 적습니다.\n\n### 진료를 받을 신호 (질병관리청)\n- 잘 마시지 않거나 소변량이 평소의 절반 이하로 줄었을 때(기저귀가 6시간 이상 젖지 않음)\n- 입안이 마르고 눈물 없이 울거나 평소보다 처질 때\n- 처지거나 숨이 가쁘면 바로 119·응급실\n- 급하면 119, 상담은 질병관리청 1339(24시간) 또는 소아청소년과에 문의하세요. 밤·휴일에 문 연 병원은 '지금 진료하는 병원 알려 줘'로 찾아 드려요.\n\n### 이어서 물어볼 수 있어요\n- \"아기가 계속 울어요\" — 확인할 순서와 바로 연락할 신호를 보여 줘요\n- \"오늘 120mL씩 6번, 소변 5번이에요\" — 오늘 기록을 기준과 견주어 봐요\n- \"지금 챙길 일 알려 줘\" — 기한이 가까운 일부터 골라 줘요\n\n**근거**\n- 보건복지부 임신육아종합포털 아이사랑 「4~6개월 > 수유」(2026-11-29 검색 색인 원문 확인) https://www.childcare.go.kr/?menuno=437\n- 보건복지부 임신육아종합포털 아이사랑 「1~3개월 > 수유」(2026-11-29 검색 색인 원문 확인) https://www.childcare.go.kr/?menuno=429\n- 보건복지부 임신육아종합포털 아이사랑 「신생아 > 수유」(2026-11-29 검색 색인 원문 확인) https://www.childcare.go.kr/?menuno=422\n- 질병관리청 국가건강정보포털 「소아 발열 대처법」(2026-09-29 수정, 2026-11-29 원문 확인) https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=6951\n- 질병관리청 국가건강정보포털 「식이영양(영유아)」(2026-07-07 수정, 2026-11-29 원문 확인) https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=5212\n- 2026-11-29 공식기관 원문으로 정리. 일반 정보이며 진단이 아닙니다. 아기 상태가 걱정되면 의료진과 상담하세요."},{"id":"15","label":"아기가 계속 울 때","ask":"생후 한 달 아기가 계속 울고 38.2도예요","main":false,"lead":"생후 3개월 미만인데 체온 38.2℃입니다. 질병관리청은 생후 3개월 미만 아기가 38℃ 이상이면 컨디션과 상관없이 즉시 응급실 진료를 받으라고 안내합니다.","points":["배고픔 → 기저귀 → 안아 주기 → 너무 덥지 않은지 → 열·아픈 곳"],"markdown":"## 아기가 울 때\n- 생년월일: 2026-11-01\n- 기준일: 2026-12-15 (생후 1개월 14일, 만 0세)\n- 체온: 38.2℃\n\n### 지금 바로 연락하세요\n- 생후 3개월 미만인데 체온 38.2℃입니다. 질병관리청은 생후 3개월 미만 아기가 38℃ 이상이면 컨디션과 상관없이 즉시 응급실 진료를 받으라고 안내합니다.\n- 급하면 119, 상담은 질병관리청 1339(24시간) 또는 소아청소년과에 문의하세요. 밤·휴일에 문 연 병원은 '지금 진료하는 병원 알려 줘'로 찾아 드려요.\n\n**먼저 챙길 일**: 위 신호가 있으니 아래 확인보다 연락이 먼저입니다.\n\n### 바로 연락할 신호 (하나라도 있으면 119·응급실, 질병관리청)\n- 피부가 창백하거나 얼룩덜룩함, 입술·손톱이 푸르스름함\n- 처지거나 늘어짐, 잘 깨지 않거나 깨워도 반응이 약함\n- 숨이 가쁘거나 끙끙거림, 호흡이 매우 빠름(영아는 분당 60회 이상)\n- 눌러도 사라지지 않는 점 모양 발진 · 5분 이상 이어지는 경련\n- 생후 3개월 미만인데 38℃ 이상(컨디션과 상관없이)\n\n### 차례로 확인할 것\n| 확인할 것 | 어떻게 |\n|---|---|\n| 배고픔 | 마지막으로 먹은 지 얼마나 됐는지 보세요. 배고프다는 신호는 입과 혀의 움직임, 젖 찾기, 손 빨기 등입니다. |\n| 기저귀 | 젖었거나 대변이 묻었는지 보세요. |\n| 안아 주기 | 안아서 달래 주세요. 필요한 것(수유, 기저귀, 안아주기)을 바로 챙겨 주면 진정되기도 합니다. |\n| 너무 덥지 않은지 | 옷이나 이불이 두껍지 않은지 보세요. 실내 온도는 22~24도 정도가 좋습니다. |\n| 열·아픈 곳 | 체온을 재 보고, 위 '바로 연락할 신호'가 있는지 보세요. |\n\n### 달래는 방법 (아이사랑)\n- 부드러운 음악 들려주기\n- 등을 쓰다듬으면서 달래기\n- 반복되는 소리 들려주기(나지막한 소음, 세탁기 돌아가는 소리처럼)\n- 아기와 같이 걷기\n- 팔에 안거나 흔들침대에 눕혀 부드럽게 흔들어 주기(세게 흔들지 않기)\n\n### 영아산통\n- 생후 첫 3개월 동안 아기는 개인차가 있지만 하루 1~3시간 웁니다. 하루 3시간 이상 울면 산통이 있다고 보는데, 실제 몸에 이상이 있어서인 경우는 드뭅니다. 다만 원인이 무엇이든 심하게 우는 아이는 의사의 진찰을 받아야 합니다.\n\n### 꼭 지켜 주세요\n- 아무리 화가 나더라도 절대로 아기를 흔들지 마세요. 너무 지치면 아기를 안전한 곳에 눕히고 다른 방에서 잠깐 쉬었다가 돌아오세요. 아기를 맡길 때도 흔들지 말라고 꼭 알려 주세요.\n- 아무리 달래도 달래지지 않으면 진료를 받으세요.\n- 급하면 119, 상담은 질병관리청 1339(24시간) 또는 소아청소년과에 문의하세요. 밤·휴일에 문 연 병원은 '지금 진료하는 병원 알려 줘'로 찾아 드려요.\n\n### 이어서 물어볼 수 있어요\n- \"밤에 아이가 아파요\" — 지금 갈 수 있는 곳을 찾는 공식 경로를 알려 줘요\n- \"체온이 38.2도예요\" — 체온을 넣어 위험 신호를 다시 확인해요\n- \"분유 얼마나 먹여요? 5kg이에요\" — 몸무게로 하루·한 번 분유량을 계산해요\n\n**근거**\n- 질병관리청 국가건강정보포털 「소아 발열 대처법」(2026-09-29 수정, 2026-11-29 원문 확인) https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=6951\n- 질병관리청 국가건강정보포털 「정상소아의 성장(발달)」(2026-06-01 수정, 2026-11-29 원문 확인) https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=6485\n- 질병관리청 국가건강정보포털 「식이영양(영유아)」(2026-07-07 수정, 2026-11-29 원문 확인) https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=5212\n- 질병관리청 국가건강정보포털 「영아돌연사증후군」(2026-05-12 수정, 2026-11-29 원문 확인) https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=5467\n- 보건복지부 임신육아종합포털 아이사랑 「1~3개월 > 행동(아기의 울음)」(2026-11-29 검색 색인 원문 확인) https://www.childcare.go.kr/?menuno=427\n- 서울특별시 서울아기 건강첫걸음(보건소) 「아기가 많이 울어요!」(2026-11-29 원문 확인) http://ourbaby.seoul.kr/_skin/kor/file/10_crying_baby.pdf\n- 2026-11-29 공식기관 원문으로 정리. 일반 정보이며 진단이 아닙니다. 아기 상태가 걱정되면 의료진과 상담하세요."},{"id":"17","label":"이유식","ask":"6개월 됐는데 이유식은 어떻게 시작해요?","main":false,"lead":"모유 수유 아기는 생후 6개월 이후에, 분유를 먹는 아기는 4~6개월에 시작하며, 모유 수유는 2세까지 지속하는 것이 좋습니다.","points":["이 즈음에 아이는 어른이 먹을 때 입을 오물거리고, 음식에 호기심을 보이고, 입으로 가져가려고 합니다.","보통 생후 약 6개월에 아이의 발달 준비 상태를 보고 시작합니다.","하루 1회, 한두 숟가락 정도의 소량부터 시작합니다."],"markdown":"## 육아대백과: 이유식\n- 생년월일: 2026-06-10\n- 기준일: 2026-12-15 (생후 6개월 5일, 만 0세)\n\n**먼저 챙길 일**: 모유 수유 아기는 생후 6개월 이후에, 분유를 먹는 아기는 4~6개월에 시작하며, 모유 수유는 2세까지 지속하는 것이 좋습니다.\n\n### 꼭 알아 둘 것\n- 꿀에는 열처리에도 줄지 않는 클로스트리디움 보툴리눔이 있어 보툴리누스중독증을 일으킬 수 있으므로, 1세 미만 영아는 절대로 먹여서는 안됩니다.\n- 이유기보충식은 한번에 한가지 음식을 추가하고, 새로운 음식을 시작한 뒤에는 약 3~7일간 주의 깊게 관찰하여 알레르기 반응 등이 나타나는지 살펴봐야 합니다.\n- 특별한 이유 없이 알레르기 예방을 위해 특정 식품을 늦출 필요는 없습니다.\n- 생우유는 12개월 이전 주된 음료로 사용하지 않습니다.\n- 식품 본연의 맛에 익숙해지도록 특별한 이유가 없으면 간을 하지 않습니다.\n- 기도를 막아 질식을 일으킬 수 있는 고형식(땅콩, 포도알, 익히지 않은 당근)은 피하는 게 좋습니다.\n\n### 지금 시기: 시작기(생후 약 6개월 전후)\n- 이 즈음에 아이는 어른이 먹을 때 입을 오물거리고, 음식에 호기심을 보이고, 입으로 가져가려고 합니다.\n- 보통 생후 약 6개월에 아이의 발달 준비 상태를 보고 시작합니다.\n- 하루 1회, 한두 숟가락 정도의 소량부터 시작합니다.\n- 부드럽고 삼키기 쉬운 형태로 제공합니다.\n- 첫 단계 이유기보충식으로는 소화되기 쉽고 알레르기도 일으키지 않는 쌀 미음이 권장되며 초기부터 철분 강화 곡분이나 육류 등으로 철분을 공급해야 합니다.\n- 국내에는 시판되는 철분 강화 곡분이 없으며 육류 중에는 쇠고기가 철분공급원으로 가장 적합합니다.\n\n### 지금 시기: 만들고 보관하기\n- 조리한 재료나 이유식은 가능한 빨리 먹이고, 냉장 보관 시 24시간 이내, 냉동 보관 시 1주일 이내에 먹는 것이 좋습니다.\n- 한번 해동한 재료나 이유식은 다시 냉동하지 않으며, 먹고 남은 이유식은 재사용하지 않습니다.\n- 설탕과 주스나 가당 액상 요구르트 등 단 음료는 다른 영양가 있는 음식에 대한 식욕을 떨어뜨릴 수 있으므로 피하도록 하며 커피, 차 등도 철분 흡수를 방해하기 때문에 먹이지 않는 편이 좋습니다.\n\n### 다음 시기: 적응기(7~8개월 무렵) (생후 7개월부터)\n- 하루 1~2회로 늘릴 수 있습니다.\n- 곡류, 채소, 과일, 단백질 식품을 다양하게 경험하도록 합니다.\n- 아이가 혀와 잇몸으로 으깰 수 있는 부드러운 질감으로 제공합니다.\n- 6~9개월이 되면 컵 사용을 연습하기 시작하고, 분유병은 가능한 12개월 직후 늦어도 18개월 이전에 끊어야 합니다.\n\n- 걱정되는 점은 영유아 건강검진이나 소아청소년과에서 상담하세요. 급하면 119, 상담은 질병관리청 1339(24시간) 또는 소아청소년과에 문의하세요. 밤·휴일에 문 연 병원은 '지금 진료하는 병원 알려 줘'로 찾아 드려요.\n\n### 이어서 물어볼 수 있어요\n- \"육아대백과에 뭐가 있어?\" — 볼 수 있는 다른 주제를 알려 줘요\n- \"지금 챙길 일 알려 줘\" — 기한이 가까운 일부터 골라 줘요\n\n**근거**\n- 질병관리청 국가건강정보포털 「이유기보충식(이유식)」(2026-05-12 수정, 2026-11-29 원문 확인) https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=5470\n- 질병관리청 국가건강정보포털 「식이영양(영유아)」(2026-07-07 수정, 2026-11-29 원문 확인) https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=5212\n- 위 '먼저 챙길 일'부터 시기별 항목까지는 공식기관 원문 문장을 고치지 않고 그대로 옮겼습니다(공공누리 제4유형: 출처표시·변경금지). 일반 정보이며 진단이 아닙니다."},{"id":"16","label":"안전하게 재우기","ask":"어떻게 재워야 안전해요?","main":false,"lead":"생후 1년이 안된 아기들은 옆으로 누워 재우거나 엎어 재우면 안 되고 반드시 똑바로 눕혀 재워야 합니다.","points":["아기 머리가 눌렸다고 옆으로 눕혀 재우거나 엎어 재우면 절대 안됩니다.","똑바로 눕혀서 눌린 쪽 반대쪽으로 고개를 돌려 주거나 아기가 깨어 있을 때 10~15분 정도 잠시 동안 엎어 놓는 것은 괜찮습니다.","그러나 이때는 반드시 누군가가 아기를 지켜보고 있어야 합니다."],"markdown":"## 육아대백과: 안전한 잠자리(영아돌연사 예방)\n- 생년월일: 2026-11-20\n- 기준일: 2026-12-15 (생후 25일)\n\n**먼저 챙길 일**: 생후 1년이 안된 아기들은 옆으로 누워 재우거나 엎어 재우면 안 되고 반드시 똑바로 눕혀 재워야 합니다.\n\n### 지금 시기: 돌 전까지 꼭 지킬 것\n- 아기 머리가 눌렸다고 옆으로 눕혀 재우거나 엎어 재우면 절대 안됩니다.\n- 똑바로 눕혀서 눌린 쪽 반대쪽으로 고개를 돌려 주거나 아기가 깨어 있을 때 10~15분 정도 잠시 동안 엎어 놓는 것은 괜찮습니다.\n- 그러나 이때는 반드시 누군가가 아기를 지켜보고 있어야 합니다.\n- 아기 요나 침대의 매트리스는 폭신한 것을 사용하지 마세요.\n- 베개, 폭신한 인형이나 장난감은 아기 침대 위에 두지 마세요.\n- 특히 뒤집기를 할 수 있는 아기를 속싸개나 이불로 싸놓는 것은 위험합니다.\n- 수면조끼는 아기에게 괜찮습니다.\n- 아기를 따뜻하게 하기 위해 이불을 덮어주기 보다는 따뜻한 옷을 입히거나 수면조끼와 슬립색(sleep sack)을 이용하는 것이 좋습니다.\n- 아기 머리에 모자도 씌우지 마세요.\n- 방안 온도를 22~24도 정도로 맞춰 놓는 것이 좋습니다.\n- 적어도 6개월 가능하면 1년까지는 같은 방에서 재우는 것이 좋습니다.\n- 그러나 아기를 부모 침대나 패밀리 침대에 같이 재우는 것은 안됩니다.\n- 모유 수유를 하기 위해 아기를 어른 침대로 데리고 왔다면 수유가 끝나면 엄마가 잠들기 전에 꼭 아기를 아기 침대나 요로 옮겨야 합니다.\n- 끈이 달리지 않은 노리개 젖꼭지를 빨면 영아돌연사증후군을 줄여 줍니다.\n- 모유 수유를 하는 아기에게는 생후 1개월이 지나서 노리개 젖꼭지를 물려야합니다.\n- 자는 동안 아기 입에서 노리개 젖꼭지가 떨어지더라도 다시 물리지 마세요.\n- 아기가 태어난 후에도 다른 가족들이 흡연을 하면 안됩니다.\n- 영아돌연사증후군 예방을 위해 사용하는 베이비 모니터는 실제 효과가 없기 때문에 권장하지 않습니다.\n- 최근 연구에서는 예방접종이 영아돌연사증후군을 예방하는데 도움이 된다고 합니다.\n\n### 다음 시기: 돌이 지나도 지킬 것 (생후 12개월부터)\n- 방안 온도를 22~24도 정도로 맞춰 놓는 것이 좋습니다.\n- 아기가 태어난 후에도 다른 가족들이 흡연을 하면 안됩니다.\n\n- 걱정되는 점은 영유아 건강검진이나 소아청소년과에서 상담하세요. 급하면 119, 상담은 질병관리청 1339(24시간) 또는 소아청소년과에 문의하세요. 밤·휴일에 문 연 병원은 '지금 진료하는 병원 알려 줘'로 찾아 드려요.\n\n### 이어서 물어볼 수 있어요\n- \"육아대백과에 뭐가 있어?\" — 볼 수 있는 다른 주제를 알려 줘요\n- \"지금 챙길 일 알려 줘\" — 기한이 가까운 일부터 골라 줘요\n\n**근거**\n- 질병관리청 국가건강정보포털 「영아돌연사증후군」(2026-05-12 수정, 2026-11-29 원문 확인) https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=5467\n- 위 '먼저 챙길 일'부터 시기별 항목까지는 공식기관 원문 문장을 고치지 않고 그대로 옮겼습니다(공공누리 제4유형: 출처표시·변경금지). 일반 정보이며 진단이 아닙니다."}]</script>
+<script>
+(function () {
+/*
+ * 아이모아 — 체험 화면용 계산 엔진
+ *
+ * 파이썬 패키지 ttaemachum(dates · engine · records · render · ics · tools · dispatch)을 그대로 옮긴 파일이다.
+ * 같은 입력이면 파이썬 도구와 글자 하나까지 같은 글이 나온다(확인: python scripts/check_web.py).
+ *
+ *   const engine = Ttaemachum.create(rules);            // rules = web/rules.json의 내용
+ *   engine.runText("get_due_now", { birth_date: "2025-06-15", as_of: "2026-12-15" });
+ *   // → { text: "## 지금 챙길 일\n…", failed: false }
+ *
+ * - 접종 시기·문구·별칭 같은 데이터는 여기에 옮겨 적지 않는다. scripts/export_rules.py가
+ *   파이썬 쪽 값을 web/rules.json으로 내보내고, 이 파일은 그것을 받아 계산만 한다.
+ * - 의존성이 없고 네트워크를 쓰지 않는다. 아무것도 저장하지 않는다.
+ * - 날짜는 Date 객체의 현지 시간으로 계산하지 않는다(브라우저 시간대에 따라 하루가 밀리지 않게).
+ * - 계산하다 생긴 오류는 예외가 아니라 { text: "계산하지 못했습니다: …", failed: true }로 돌려준다.
+ * - format: "markdown"(기본), "text"(표 없는 글), "ics"(캘린더 파일)를 받는다.
+ *   "json"은 옮기지 않았다(체험 화면은 글과 캘린더 파일만 쓴다). 넣으면 예외를 던진다.
+ * - 함수 이름은 파이썬 것을 낙타 표기로 바꿨다(add_months → addMonths). 순서도 파이썬 파일과 같다.
+ */
+function create(rules) {
+  "use strict";
+
+  // ═════════════════════════════════════════════════════════════
+  // 0. 파이썬과 같은 결과를 내기 위한 도우미
+  // ═════════════════════════════════════════════════════════════
+  class ValueError extends Error {}               // 파이썬의 ValueError·TypeError 자리
+  class OverflowError extends Error {}            // 파이썬의 OverflowError 자리(ValueError와 따로 잡힌다)
+  class DateInputError extends ValueError {}      // 사용자가 준 날짜를 해석할 수 없을 때
+
+  const has = (obj, key) => obj !== null && obj !== undefined && Object.prototype.hasOwnProperty.call(obj, key);
+  // dict.get(key, 기본값). obj[key]로 바로 읽으면 "constructor" 같은 입력이 걸려들기 때문에 꼭 이 함수로 읽는다.
+  const get = (obj, key, fallback = null) => (has(obj, key) ? obj[key] : fallback);
+  // str.replace(a, b): 나오는 곳을 모두 바꾼다
+  const replaceAll = (text, from, to) => text.split(from).join(to);
+  const pad = (n, width) => String(n).padStart(width, "0");
+
+  /** 파이썬의 참·거짓. None, False, 0, "", [], {}가 거짓이다. */
+  function truthy(v) {
+    if (v === null || v === undefined) return false;
+    if (typeof v === "boolean") return v;
+    if (typeof v === "number") return v !== 0;                 // NaN도 파이썬에서는 참
+    if (typeof v === "string" || Array.isArray(v)) return v.length > 0;
+    if (typeof v === "object") return Object.keys(v).length > 0;
+    return true;
+  }
+
+  /** repr(문자열). 목록·사전이 잘못 들어왔을 때 오류 글에 파이썬과 같은 모양으로 보이게 한다. */
+  function reprString(s) {
+    const quote = s.includes("'") && !s.includes('"') ? '"' : "'";
+    let out = "";
+    for (const ch of s) {
+      const cp = ch.codePointAt(0);
+      if (ch === quote || ch === "\\") out += "\\" + ch;
+      else if (ch === "\n") out += "\\n";
+      else if (ch === "\r") out += "\\r";
+      else if (ch === "\t") out += "\\t";
+      else if (ch !== " " && /[\p{C}\p{Z}]/u.test(ch)) {      // 찍을 수 없는 글자
+        if (cp < 0x100) out += "\\x" + pad(cp.toString(16), 2);
+        else if (cp < 0x10000) out += "\\u" + pad(cp.toString(16), 4);
+        else out += "\\U" + pad(cp.toString(16), 8);
+      } else out += ch;
+    }
+    return quote + out + quote;
+  }
+
+  /** str(값). JSON으로 들어올 수 있는 값(문자열, 수, 참·거짓, null, 배열, 객체)을 다룬다. */
+  function pyStr(v, nested = false) {
+    if (typeof v === "string") return nested ? reprString(v) : v;
+    if (v === null || v === undefined) return "None";
+    if (typeof v === "boolean") return v ? "True" : "False";
+    if (typeof v === "number") {
+      if (Number.isNaN(v)) return "nan";
+      if (!Number.isFinite(v)) return v > 0 ? "inf" : "-inf";
+      if (Number.isInteger(v)) return String(v);
+      const [mantissa, exp] = v.toExponential().split("e");     // 파이썬은 1e-05, 자바스크립트는 0.00001
+      return Number(exp) >= -4 ? String(v) : `${mantissa}e-${pad(-Number(exp), 2)}`;
+    }
+    if (Array.isArray(v)) return "[" + v.map((x) => pyStr(x, true)).join(", ") + "]";
+    return "{" + Object.keys(v).map((k) => `${reprString(k)}: ${pyStr(v[k], true)}`).join(", ") + "}";
+  }
+
+  // str.strip(): 파이썬이 공백으로 보는 글자를 앞뒤에서 뗀다(자바스크립트 trim()과 조금 다르다).
+  // int()는 이 가운데 \x1c~\x1f를 공백으로 보지 않는다.
+  const SPACE = "\\t-\\r \\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000";
+  const PY_SPACE = SPACE + "\\x1c-\\x1f";                 // 파이썬 정규식의 \s와 같은 글자들(자바스크립트의 \s와 조금 다르다)
+  const bothEnds = (chars) => new RegExp(`^[${chars}]+|[${chars}]+$`, "g");
+  const STRIP_RE = bothEnds(PY_SPACE);
+  const INT_STRIP_RE = bothEnds(SPACE);
+  const strip = (text) => text.replace(STRIP_RE, "");
+  const SPACES_RE = new RegExp(`[${PY_SPACE}]+`, "g");
+  /** re.sub(r"\s+", "", text): 공백을 모두 없앤다 */
+  const removeSpaces = (text) => text.replace(SPACES_RE, "");
+
+  // str.isdigit(): 십진 숫자(전각 숫자 등)에 더해 위첨자·원문자 같은 숫자 모양 글자도 참이다
+  const DIGIT_RE = new RegExp(
+    "^[\\p{Nd}\\xb2\\xb3\\xb9\\u1369-\\u1371\\u19da\\u2070\\u2074-\\u2079\\u2080-\\u2089\\u2460-\\u2468" +
+    "\\u2474-\\u247c\\u2488-\\u2490\\u24ea\\u24f5-\\u24fd\\u24ff\\u2776-\\u277e\\u2780-\\u2788\\u278a-\\u2792" +
+    "\\u{10a40}-\\u{10a43}\\u{10e60}-\\u{10e68}\\u{11052}-\\u{1105a}\\u{1f100}-\\u{1f10a}]+$", "u");
+  const isdigit = (text) => DIGIT_RE.test(text);
+
+  /** 유니코드 십진 숫자(예: 전각 ２０２５)를 0~9로 바꾼다. 십진 숫자는 문자표에 0부터 9까지 이어서 놓여 있다. */
+  function asciiDigits(text) {
+    return text.replace(/\p{Nd}/gu, (ch) => {
+      const cp = ch.codePointAt(0);
+      let zero = cp;
+      while (/\p{Nd}/u.test(String.fromCodePoint(zero - 1))) zero -= 1;
+      return String((cp - zero) % 10);
+    });
+  }
+
+  /** int(값). 문자열은 앞뒤 공백·부호·밑줄(1_000)·전각 숫자를 받는다. 숫자로 읽을 수 없으면 ValueError. */
+  function pyInt(v) {
+    if (typeof v === "boolean") return v ? 1 : 0;
+    if (typeof v === "number") {
+      if (Number.isNaN(v)) throw new ValueError("cannot convert float NaN to integer");
+      if (!Number.isFinite(v)) throw new OverflowError("cannot convert float infinity to integer");
+      return Math.trunc(v);
+    }
+    if (typeof v !== "string") throw new ValueError("int() argument must be a string or a number");
+    const text = asciiDigits(v.replace(INT_STRIP_RE, ""));
+    if (!/^[+-]?[0-9]+(_[0-9]+)*$/.test(text)) throw new ValueError(`invalid literal for int(): ${v}`);
+    if (text.replace(/[^0-9]/g, "").length > 4300) throw new ValueError("Exceeds the limit (4300 digits)");
+    return Number(replaceAll(text, "_", ""));
+  }
+
+  /** str(int(숫자열)): 정수로 읽어 다시 적은 글. 앞의 0을 떼고, 아주 큰 수도 자릿수를 잃지 않는다. */
+  function intText(digits) {
+    pyInt(digits);                                          // 읽을 수 없는 숫자열이면 파이썬처럼 ValueError
+    return asciiDigits(digits).replace(/^0+(?=[0-9])/, "");
+  }
+
+  /** sorted(words, key=len, reverse=True): 긴 것부터. 길이가 같으면 원래 순서를 지킨다. */
+  const longestFirst = (words) => words.slice().sort((a, b) => Array.from(b).length - Array.from(a).length);
+
+  /** 파이썬의 값 비교. 문자열은 코드포인트 순서로 견준다. */
+  function compare(a, b) {
+    if (typeof a === "string" && typeof b === "string") {
+      const x = Array.from(a), y = Array.from(b);
+      for (let i = 0; i < Math.min(x.length, y.length); i++) {
+        if (x[i] !== y[i]) return x[i].codePointAt(0) - y[i].codePointAt(0);
+      }
+      return x.length - y.length;
+    }
+    return a < b ? -1 : a > b ? 1 : 0;
+  }
+
+  /** sorted(list, key=…). key는 배열(파이썬의 튜플)을 돌려주고, 앞 칸부터 견준다. 같으면 원래 순서를 지킨다. */
+  function sortedBy(list, key) {
+    return list.map((x) => [key(x), x]).sort((p, q) => {
+      for (let i = 0; i < p[0].length; i++) {
+        const c = compare(p[0][i], q[0][i]);
+        if (c !== 0) return c;
+      }
+      return 0;
+    }).map((p) => p[1]);
+  }
+
+  /** 순서를 지키며 겹치는 값을 뺀다. */
+  function unique(values) {
+    const seen = [];
+    for (const v of values) if (!seen.includes(v)) seen.push(v);
+    return seen;
+  }
+
+  // ═════════════════════════════════════════════════════════════
+  // 1. dates.py — 날짜 계산
+  //    날짜는 '0001-01-01을 1로 센 날 수'(파이썬 date.toordinal()) 정수 하나로 다룬다.
+  //    그래서 날짜 빼기는 그냥 뺄셈이고, 시간대가 끼어들 틈이 없다.
+  // ═════════════════════════════════════════════════════════════
+  const MIN_DAY = 1;              // 0001-01-01
+  const MAX_DAY = 3652059;        // 9999-12-31
+  // 받는 연도 범위. 이 밖의 날짜는 계산 도중 오류가 나지 않도록 입력 단계에서 돌려보낸다.
+  const MIN_YEAR = rules.dates.MIN_YEAR;
+  const MAX_YEAR = rules.dates.MAX_YEAR;
+
+  const isLeap = (y) => y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0);
+  const daysInMonth = (y, m) => [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
+
+  /** date(y, m, d). 없는 날짜면 ValueError. (파이썬은 아주 큰 수에 OverflowError를 내지만 받는 쪽에서 같이 잡는다.) */
+  function date(y, m, d) {
+    if (!(y >= 1 && y <= 9999 && m >= 1 && m <= 12 && d >= 1 && d <= daysInMonth(y, m))) {
+      throw new ValueError(`없는 날짜: ${y}-${m}-${d}`);
+    }
+    const p = y - 1;
+    let n = p * 365 + Math.floor(p / 4) - Math.floor(p / 100) + Math.floor(p / 400) + d;
+    for (let k = 1; k < m; k++) n += daysInMonth(y, k);
+    return n;
+  }
+
+  /** 날 수 → [년, 월, 일] */
+  function ymd(day) {
+    let r = day - 1;
+    const n400 = Math.floor(r / 146097); r -= n400 * 146097;                // 400년 = 146,097일
+    const n100 = Math.min(3, Math.floor(r / 36524)); r -= n100 * 36524;
+    const n4 = Math.floor(r / 1461); r -= n4 * 1461;
+    const n1 = Math.min(3, Math.floor(r / 365)); r -= n1 * 365;
+    const y = n400 * 400 + n100 * 100 + n4 * 4 + n1 + 1;
+    let m = 1;
+    while (r >= daysInMonth(y, m)) { r -= daysInMonth(y, m); m += 1; }
+    return [y, m, r + 1];
+  }
+
+  /** date + timedelta(days=n). 0001년~9999년을 벗어나면 파이썬처럼 OverflowError. */
+  function addDays(day, n) {
+    const r = day + n;
+    if (r < MIN_DAY || r > MAX_DAY) throw new OverflowError("date value out of range");
+    return r;
+  }
+
+  /** 서버·브라우저가 어느 나라에 있든 '오늘'은 한국 날짜로 본다. "YYYY-MM-DD" */
+  function todayKst() {
+    const t = new Date(Date.now() + 9 * 60 * 60 * 1000);       // 9시간 민 뒤 UTC 값으로 읽는다(한국은 서머타임이 없다)
+    return `${pad(t.getUTCFullYear(), 4)}-${pad(t.getUTCMonth() + 1, 2)}-${pad(t.getUTCDate(), 2)}`;
+  }
+
+  /**
+   * d에 months개월을 더한다.
+   * 해당 일이 없는 달이면(예: 8월 31일 + 6개월, 2월 29일 + 1년) 다음 달 1일로 넘긴다.
+   * '생후 O개월이 되는 날'을 하루라도 이르게 잡지 않기 위해서다.
+   */
+  function addMonths(d, months) {
+    const [year, month, day] = ymd(d);
+    const y = year + Math.floor((month - 1 + months) / 12);
+    const m = (((month - 1 + months) % 12) + 12) % 12 + 1;
+    if (day <= daysInMonth(y, m)) return date(y, m, day);
+    return date(y + Math.floor(m / 12), (m % 12) + 1, 1);
+  }
+
+  const addYears = (d, years) => addMonths(d, 12 * years);
+
+  function monthStart(d) {
+    const [y, m] = ymd(d);
+    return date(y, m, 1);
+  }
+
+  function monthEnd(d) {
+    const [y, m] = ymd(d);
+    return date(y, m, daysInMonth(y, m));
+  }
+
+  /** '2025-06-15', '2025.6.15', '20250615', '2025년 6월 15일' 형식을 받는다. */
+  function parseDate(text, field = "날짜") {
+    if (text === null || text === undefined) throw new DateInputError(`${field}가 비어 있습니다. 예: 2025-06-15`);
+    const raw = strip(pyStr(text));
+    let cleaned = raw;
+    for (const [from, to] of [["년", "-"], ["월", "-"], ["일", ""], [".", "-"], ["/", "-"], [" ", ""]]) {
+      cleaned = replaceAll(cleaned, from, to);
+    }
+    cleaned = cleaned.replace(/^-+|-+$/g, "");
+    const chars = Array.from(cleaned);                           // 글자 수는 파이썬처럼 코드포인트로 센다
+    let parts;
+    if (isdigit(cleaned) && chars.length === 8) {
+      parts = [chars.slice(0, 4).join(""), chars.slice(4, 6).join(""), chars.slice(6).join("")];
+    } else {
+      parts = cleaned.split("-").filter((p) => p !== "");
+    }
+    if (parts.length !== 3 || !parts.every((p) => isdigit(p))) {
+      throw new DateInputError(`${field} '${raw}'을(를) 날짜로 읽을 수 없습니다. 예: 2025-06-15`);
+    }
+    if (Array.from(parts[0]).length !== 4) {
+      // '25-06-15'를 서기 25년으로 읽지 않는다
+      throw new DateInputError(`${field} '${raw}'의 연도를 네 자리로 적어 주세요. 예: 2025-06-15`);
+    }
+    let result;
+    try {
+      const [y, m, d] = parts.map((p) => pyInt(p));
+      result = date(y, m, d);
+    } catch (exc) {
+      if (!(exc instanceof ValueError || exc instanceof OverflowError)) throw exc;
+      throw new DateInputError(`${field} '${raw}'은(는) 없는 날짜입니다. 예: 2025-06-15`);
+    }
+    const year = ymd(result)[0];
+    if (!(MIN_YEAR <= year && year <= MAX_YEAR)) {
+      throw new DateInputError(
+        `${field} '${raw}'은(는) 계산할 수 있는 범위(${MIN_YEAR}~${MAX_YEAR}년)를 벗어납니다. 예: 2025-06-15`);
+    }
+    return result;
+  }
+
+  /** date.isoformat() */
+  function iso(d) {
+    const [y, m, day] = ymd(d);
+    return `${pad(y, 4)}-${pad(m, 2)}-${pad(day, 2)}`;
+  }
+
+  // date.strftime("%Y-%m"), ("%Y%m%d"). 연도는 입력 단계에서 걸러져 늘 네 자리다.
+  function yearMonth(d) {
+    const [y, m] = ymd(d);
+    return `${y}-${pad(m, 2)}`;
+  }
+
+  function compactDate(d) {
+    const [y, m, day] = ymd(d);
+    return `${y}${pad(m, 2)}${pad(day, 2)}`;
+  }
+
+  /** 기준일의 나이를 '생후 17개월 13일, 만 1세'처럼 적는다. */
+  function ageText(birth, on) {
+    if (on < birth) return `출생 ${birth - on}일 전`;
+    const [birthYear, birthMonth] = ymd(birth);
+    const [onYear, onMonth] = ymd(on);
+    let months = (onYear - birthYear) * 12 + (onMonth - birthMonth);
+    if (addMonths(birth, months) > on) months -= 1;
+    const days = on - addMonths(birth, months);
+    const years = Math.floor(months / 12);
+    if (months < 1) return `생후 ${on - birth}일`;
+    if (years >= 6) return `만 ${years}세, 생후 ${months}개월`;
+    return `생후 ${months}개월 ${days}일, 만 ${years}세`;
+  }
+
+  // ═════════════════════════════════════════════════════════════
+  // 2. engine.py — 일정 계산
+  //    생년월일 하나로 접종·검진·지원금 일정을 만든다. 같은 입력이면 언제나 같은 결과가 나온다.
+  // ═════════════════════════════════════════════════════════════
+  const MAX_AGE_YEARS = rules.engine.MAX_AGE_YEARS;        // 만 13세 생일부터는 대상이 아니다
+  const MAX_FUTURE_DAYS = rules.engine.MAX_FUTURE_DAYS;    // 출산 예정일은 이만큼 뒤까지만 받는다
+  const ROTA_IDS = rules.engine.ROTA_IDS;
+  const ALL_CATEGORIES = ["접종", "검진", "지원금"];
+
+  /** 이용자에게 그대로 보여 줄 수 있는 입력 오류. hint는 어떻게 고치면 되는지. */
+  class InputError extends ValueError {
+    constructor(message, hint) {
+      super(message);
+      this.hint = hint || ("아이 생년월일을 2025-06-15 같은 형식으로 알려 주세요. " +
+                           "기준일을 함께 말한다면 같은 형식으로 알려 주세요.");
+    }
+  }
+
+  /**
+   * 항목 하나(파이썬의 Item).
+   *   category: "접종" | "검진" | "지원금"
+   *   kind    : "action"(기간 안에 할 일) | "deadline"(넘기면 손해) | "period"(지급 기간 안내)
+   *   showEnd : 종료일을 근거 있는 날짜로 말할 수 있는지
+   *   order   : 표에 보여 줄 순서(같은 날 시작하는 항목끼리)
+   *   done    : 이용자가 맞았다고(받았다고) 알려 준 항목
+   */
+  function makeItem(fields) {
+    return Object.assign({ notes: [], sources: [], stage: "preschool", showEnd: true, order: 0, done: false }, fields);
+  }
+
+  /**
+   * Item.status(): ["예정"|"지금"|"지남"|"확인", 날 수].
+   * 예정=시작까지 남은 날, 지금=끝까지 남은 날, 지남=끝난 뒤 지난 날.
+   * 종료일을 근거 있게 말할 수 없는 항목은 '지남' 대신 '확인'을 돌려주고 날 수를 세지 않는다.
+   */
+  function itemStatus(it, asOf) {
+    if (it.start !== null && asOf < it.start) return ["예정", it.start - asOf];
+    if (it.end === null) return ["지금", null];
+    if (asOf <= it.end) return ["지금", it.showEnd ? it.end - asOf : null];
+    if (!it.showEnd) return ["확인", null];
+    return ["지남", asOf - it.end];
+  }
+
+  // ── 입력 확인 ──────────────────────────────────────────────
+  /** [생년월일, 기준일, 출산 예정일 여부]를 돌려준다. */
+  function resolveInputs(birthDate, asOf) {
+    let birth, ref;
+    try {
+      birth = parseDate(birthDate, "생년월일");
+      ref = truthy(asOf) ? parseDate(asOf, "기준일") : parseDate(api.todayKst(), "기준일");
+    } catch (exc) {
+      if (!(exc instanceof DateInputError)) throw exc;
+      throw new InputError(exc.message);
+    }
+    if (birth > addDays(ref, MAX_FUTURE_DAYS)) {
+      throw new InputError(
+        `${iso(birth)}은(는) 기준일(${iso(ref)})에서 너무 먼 미래입니다. ` +
+        "출산 예정일은 약 10개월 뒤까지만 계산할 수 있습니다.",
+        "출산 예정일이나 생년월일을 다시 확인해 알려 주세요.");
+    }
+    if (addYears(birth, MAX_AGE_YEARS) <= ref) {
+      throw new InputError(
+        `생년월일 ${iso(birth)}은(는) 기준일(${iso(ref)})에 이미 만 ${MAX_AGE_YEARS}세 이상이라 ` +
+        "계산 범위를 벗어납니다. 이 도구는 출생부터 만 12세까지의 일정을 다룹니다.",
+        "만 12세 이하 아이의 생년월일을 알려 주세요.");
+    }
+    return [birth, ref, birth > ref];
+  }
+
+  // ── 기간 계산 ──────────────────────────────────────────────
+  /**
+   * 공식 시기 표현을 [시작일, 종료일, 종료일을 날짜로 말할 수 있는지]로 바꾼다.
+   * (파이썬의 window(). 브라우저의 전역 window와 헷갈리지 않게 이름만 바꿨다.)
+   *
+   * 근거: 2026년 국가예방접종 지침 '접종 시기 기준'
+   *   - 주: 1주=7일. '생후 4주 이내'는 출생일을 포함해 28일째까지
+   *   - 개월: O개월은 O개월이 되는 날부터 (O+1)개월이 되기 전날까지
+   *   - 세: 4~6세는 4세 생일부터 6세 생일 전날까지(지침 예시)
+   */
+  function windowOf(birth, timing) {
+    const kind = timing[0];
+    if (kind === "w") return [birth, addDays(birth, 7 * timing[1] - 1), true];
+    if (kind === "d") return [addDays(birth, timing[1]), addDays(birth, timing[2]), true];
+    if (kind === "m") return [addMonths(birth, timing[1]), addDays(addMonths(birth, timing[2] + 1), -1), true];
+    if (kind === "y") {
+      const first = timing[1], last = timing[2];
+      if (first === last) {
+        // 한 해만 적힌 항목('만 6세'): 지침에 계산 예시가 없어 시작일만 근거 있는 날짜로 본다
+        return [addYears(birth, first), addDays(addYears(birth, first + 1), -1), false];
+      }
+      const upto = rules.YEAR_RANGE_END_INCLUSIVE ? last + 1 : last;
+      return [addYears(birth, first), addDays(addYears(birth, upto), -1), true];
+    }
+    if (kind === "from_m") return [addMonths(birth, timing[1]), null, false];
+    if (kind === "cohort_year") return [date(ymd(birth)[0] + timing[1], 1, 1), null, false];
+    throw new Error(`알 수 없는 시기 형식: ${JSON.stringify(timing)}`);
+  }
+
+  // ── 항목 만들기 ────────────────────────────────────────────
+  /** 로타바이러스 백신을 맞을 수 있는 마지막 날(생후 8개월 0일). */
+  const rotaCompleteBy = (birth) => addMonths(birth, rules.ROTA_COMPLETE_BY_MONTHS);
+
+  function vaccineItems(birth, jeVaccine = "inactivated", rotaDoses = 0, scope = "preschool") {
+    const items = [];
+    rules.VACCINES.forEach((v, index) => {
+      if (scope !== "all" && v.stage !== "preschool") return;
+      const only = v.only || {};
+      if (has(only, "je") && only.je !== jeVaccine) return;
+      if (has(only, "rota") && rotaDoses === 2) return;            // 2회 접종 백신이면 3차는 없다
+      const [start, end, endKnown] = windowOf(birth, v.timing);
+      let notes = (v.notes || []).slice();
+      if (v.id === "rv3" && rotaDoses === 3) notes = [];            // 3회 백신이라고 알려 준 경우 조건 설명은 뺀다
+      if (v.timing[0] === "y" && v.timing[1] !== v.timing[2]) notes.push(rules.YEAR_RANGE_NOTE);
+      const name = get(rules.DISPLAY_NAME, v.vaccine, v.vaccine);
+      items.push(makeItem({
+        id: v.id, category: "접종", kind: "action",
+        title: `${name} ${v.dose}`, subject: v.disease, label: v.label,
+        start, end, notes, sources: rules.VACCINE_SOURCES.slice(),
+        stage: v.stage, showEnd: endKnown && !v.approx, order: index,
+      }));
+    });
+    // 로타바이러스 1차를 시작할 수 있는 마지막 날 (넘기면 접종 자체를 시작할 수 없다)
+    const earliest = addDays(birth, rules.ROTA_FIRST_DOSE_MIN_DAYS);
+    items.push(makeItem({
+      id: "rv_start_limit", category: "접종", kind: "deadline",
+      title: "로타바이러스 1차를 시작할 수 있는 마지막 날", subject: "로타바이러스",
+      label: "생후 14주 6일까지",
+      start: birth, end: addDays(birth, rules.ROTA_FIRST_DOSE_MAX_DAYS),
+      notes: [`로타바이러스 백신은 생후 6주(${iso(earliest)})부터 맞을 수 있고, 생후 14주 6일까지 1차를 ` +
+              `시작해 생후 8개월 0일(${iso(rotaCompleteBy(birth))})까지 마쳐야 합니다.`],
+      sources: ["NIP_GUIDE"], order: rules.VACCINES.length,
+    }));
+    return items;
+  }
+
+  function checkupItems(birth) {
+    return rules.CHECKUPS.map((c, index) => {
+      const [start, end] = windowOf(birth, c.timing);
+      const name = c.kind === "건강검진" ? "영유아 건강검진" : "영유아 구강검진";
+      return makeItem({
+        id: c.id, category: "검진", kind: "deadline",
+        title: `${name} ${c.round}`, subject: name, label: c.label,
+        start, end, sources: rules.CHECKUP_SOURCES.slice(), order: index,
+      });
+    });
+  }
+
+  /** 태어난 달을 0으로 세어 months번째 달의 1일. 날짜(일)에 영향받지 않는다. */
+  const monthIndex = (birth, months) => addMonths(monthStart(birth), months);
+
+  /**
+   * 출생신고·지원금 항목.
+   * - 출생 관련 기한, 부모급여, 첫만남이용권은 현행 금액으로 안내할 수 있는 출생아에게만 만든다.
+   * - asOf를 주면 끝난 지 1년이 넘은 기한은 뺀다(지난 일을 길게 늘어놓지 않기 위해).
+   * - 2027-01-21 이후 출생아는 60일 신청 기한이 없다(개정 아동수당법).
+   */
+  function benefitItems(birth, birthOrder = 1, asOf = null) {
+    const b = rules.BENEFIT;
+    const items = [];
+    const manwon = (amount) => Math.floor(amount / 10000);
+    const currentRules = birth >= parseDate(b.birth_benefits_from);
+    const newLaw = birth >= parseDate(b.new_law_from);
+    const newLawNote = rules.NEW_LAW_NOTE;
+    const keep = (end) => asOf === null || end >= addDays(asOf, -b.deadline_keep_days);
+
+    if (currentRules) {
+      // 출생신고: 출생 후 1개월 이내, 출생일부터 센다(가족관계등록법 제37조·제44조)
+      let end = addDays(addMonths(birth, b.birth_report_months), -1);
+      if (keep(end)) {
+        items.push(makeItem({
+          id: "birth_report", category: "지원금", kind: "deadline",
+          title: "출생신고", subject: "출생신고", label: "출생 후 1개월 이내",
+          start: birth, end,
+          notes: ["출생신고 기간은 태어난 날부터 셉니다. 표의 날짜가 마지막 날입니다."],
+          sources: ["FAMILY_ACT"], order: 0,
+        }));
+      }
+      // 아동수당·부모급여 소급 신청: 출생일 포함 60일 이내 (2027-01-21 전 출생아)
+      end = addDays(birth, b.retro_apply_days - 1);
+      if (!newLaw && keep(end)) {
+        const late = addDays(end, 1);
+        let lossNote;
+        if (asOf !== null && asOf >= late) {
+          // 기한이 이미 지났다: 놓친 금액보다 지금 할 일을 말한다
+          lossNote = "기한이 지났으니 아직 신청하지 않았다면 바로 신청하세요.";
+        } else {
+          // 기한 다음 날 신청하면 신청한 달 치부터 받으므로, 태어난 달부터 그 전달까지가 빠진다
+          const [lateYear, lateMonth] = ymd(late);
+          const [birthYear, birthMonth] = ymd(birth);
+          const lost = [];
+          for (let k = 0; k < (lateYear - birthYear) * 12 + lateMonth - birthMonth; k++) lost.push(monthIndex(birth, k));
+          const pay = lost.length * b.parent_pay_0, allowance = lost.length * b.child_allowance;
+          lossNote = `기한 다음 날(${iso(late)}) 신청하면 ` +
+                     `${lost.map((m) => yearMonth(m)).join("·")}분 부모급여 ${manwon(pay)}만원과 ` +
+                     `아동수당 ${manwon(allowance)}만원, 모두 ${manwon(pay + allowance)}만원을 ` +
+                     "받지 못합니다(기본 금액 기준).";
+        }
+        items.push(makeItem({
+          id: "retro_apply", category: "지원금", kind: "deadline",
+          title: "아동수당·부모급여 신청(태어난 달부터 받는 기한)", subject: "아동수당·부모급여",
+          label: "출생일 포함 60일 이내", start: birth, end,
+          notes: ["아동수당·부모급여는 표의 날짜까지 신청하면 태어난 달 치부터 받습니다. " +
+                  "넘기면 신청한 달 치부터 받습니다. " + lossNote],
+          sources: ["CHILD_ACT", "BOKJIRO_PARENT"], order: 1,
+        }));
+      }
+      // 부모급여
+      const paySources = ["CHILD_ACT", "CHILD_DECREE", "BOKJIRO_PARENT"].concat(newLaw ? ["CHILD_ACT_2027"] : []);
+      items.push(makeItem({
+        id: "parent_pay_0", category: "지원금", kind: "period",
+        title: `부모급여 월 ${manwon(b.parent_pay_0)}만원`, subject: "부모급여",
+        label: "0~11개월", start: birth, end: monthEnd(monthIndex(birth, 11)),
+        notes: [`부모급여는 매월 ${b.pay_day}일에 나옵니다. 0세 때 어린이집을 다니면 보육료를 뺀 차액` +
+                "(2026년 기준 월 41만 6천원)을 현금으로 받습니다."].concat(newLaw ? [newLawNote] : []),
+        sources: paySources.slice(), order: 2,
+      }));
+      items.push(makeItem({
+        id: "parent_pay_1", category: "지원금", kind: "period",
+        title: `부모급여 월 ${manwon(b.parent_pay_1)}만원`, subject: "부모급여",
+        label: "12~23개월", start: monthIndex(birth, 12), end: monthEnd(monthIndex(birth, 23)),
+        notes: ["1세 때 어린이집을 다니면 부모급여 대신 보육료를 지원받아 현금 차액이 없습니다(2026년 기준)."],
+        sources: paySources.slice(), order: 3,
+      }));
+    }
+    // 아동수당: 13세 생일이 속한 달의 전달까지
+    const birthYearOnly = ymd(birth)[0];
+    if (birthYearOnly >= b.child_allowance_first_birth_year) {
+      const until = monthEnd(monthIndex(birth, 12 * b.child_allowance_until_age - 1));
+      items.push(makeItem({
+        id: "child_allowance", category: "지원금", kind: "period",
+        title: `아동수당 월 ${manwon(b.child_allowance)}만원`, subject: "아동수당",
+        label: "만 13세 생일이 속한 달의 전달까지", start: birth, end: until,
+        notes: ["아동수당은 2026년에 9세 미만까지 지급하고 해마다 한 살씩 넓혀 2030년부터 13세 미만까지 지급합니다. " +
+                (birthYearOnly === b.child_allowance_first_birth_year
+                  ? `${b.child_allowance_first_birth_year}년에 태어난 아이는 특례로 2026년부터 2029년까지 ` +
+                    "나이와 관계없이 매달 받습니다. "
+                  : "") +
+                "비수도권·인구감소지역은 금액이 더해집니다."],
+        sources: ["CHILD_ACT", "CHILD_DECREE"], order: 4,
+      }));
+    }
+    if (currentRules) {
+      // 첫만남이용권
+      const amount = birthOrder <= 1 ? b.first_meet_first : b.first_meet_later;
+      const orderText = birthOrder <= 1 ? "첫째" : "둘째 이후";
+      const end = addDays(addYears(birth, b.first_meet_use_years), -1);
+      if (keep(end)) {
+        let note = "첫만남이용권은 기한이 지나면 남은 금액을 쓸 수 없습니다. " +
+                   "표의 날짜는 태어난 날부터 세어 2년이 되는 날입니다.";
+        if (newLaw) note += rules.NEW_LAW_FIRST_MEET_NOTE;
+        items.push(makeItem({
+          id: "first_meet", category: "지원금", kind: "deadline",
+          title: `첫만남이용권 ${manwon(amount)}만원(${orderText}) 사용 기한`, subject: "첫만남이용권",
+          label: "출생한 날부터 2년이 되는 날까지", start: birth, end, notes: [note],
+          sources: ["CHILD_ACT", "CHILD_DECREE"].concat(newLaw ? ["CHILD_ACT_2027"] : []), order: 5,
+        }));
+      }
+    }
+    return items;
+  }
+
+  function allItems(birth, { jeVaccine = "inactivated", rotaDoses = 0, birthOrder = 1, scope = "preschool",
+                             asOf = null, categories = ALL_CATEGORIES } = {}) {
+    let items = [];
+    if (categories.includes("접종")) items = items.concat(vaccineItems(birth, jeVaccine, rotaDoses, scope));
+    if (categories.includes("검진")) items = items.concat(checkupItems(birth));
+    if (categories.includes("지원금")) items = items.concat(benefitItems(birth, birthOrder, asOf));
+    return items;
+  }
+
+  /** 지금 진행 중인 인플루엔자 절기 안내(대상일 때만). 없으면 null. */
+  function fluSeasonNote(birth, asOf) {
+    for (const s of rules.FLU_SEASONS) {
+      const start = parseDate(s.start), end = parseDate(s.end);
+      const bornFrom = parseDate(s.born_from), bornTo = parseDate(s.born_to);
+      if (start <= asOf && asOf <= end && bornFrom <= birth && birth <= bornTo && addMonths(birth, 6) <= asOf) {
+        return s.text;
+      }
+    }
+    return null;
+  }
+
+  // ── 묶기: 같은 날 같은 기간인 접종은 한 번 방문으로 묶는다 ──
+  function groupVisits(items) {
+    const groups = new Map();                 // 처음 나온 순서를 지킨다(파이썬 dict와 같다)
+    for (const it of items) {
+      const key = JSON.stringify([it.category, it.kind, it.start, it.end, it.label]);
+      if (!groups.has(key)) {
+        groups.set(key, { category: it.category, kind: it.kind, label: it.label,
+                          start: it.start, end: it.end, showEnd: it.showEnd, items: [] });
+      }
+      groups.get(key).items.push(it);
+    }
+    return sortedBy(Array.from(groups.values()), (g) => [
+      g.start === null ? MAX_DAY : g.start, Math.min(...g.items.map((i) => i.order)),
+      g.end === null ? MAX_DAY : g.end, g.label]);
+  }
+
+  // ═════════════════════════════════════════════════════════════
+  // 3. records.py — 이용자가 말한 '이미 맞은 접종·받은 검진'을 항목 id로 바꾼다
+  //    도구는 접종 기록을 조회하지 않는다. 대신 이용자가 대화에서 말한 기록
+  //    ("6개월 접종까지 다 맞았어요", "B형간염, BCG", "DTaP 3차", "건강검진 2차", "5가 2차", "돌 전 접종")을 받아
+  //    그 항목을 답에서 빼거나(지금 챙길 일·캘린더) '맞음'으로 표시한다(전체 일정표).
+  //
+  //    잘못 빼는 것이 남겨 두는 것보다 위험하므로 확실할 때만 뺀다.
+  //    - '안 맞았어요', '아직', '빼고'처럼 맞지 않았다는 뜻일 수 있는 말이 있으면 그 기록은 읽지 않는다.
+  //    - 이름 뒤에 조사가 아닌 말이 붙으면(예: '치과 검진', 'A형 독감', '15가') 다른 뜻일 수 있어 읽지 않는다.
+  //    - 권장 기간이 아직 시작하지 않은 차수는 맞았다고 보지 않는다.
+  //    - 알아듣지 못한 말은 그대로 되돌려 알린다.
+  //    정규식의 숫자는 파이썬의 \d처럼 유니코드 십진 숫자(\p{Nd}), 공백은 파이썬의 \s와 같은 글자들이다.
+  // ═════════════════════════════════════════════════════════════
+  const RECORD_NOISE = longestFirst(rules.RECORD_NOISE);                          // 이름을 찾기 전에 지우는 말(긴 것부터)
+  const RECORD_ALIAS_NAMES = longestFirst(Object.keys(rules.RECORD_ALIASES));     // 이용자가 쓰는 이름(긴 것부터 찾는다)
+  const RECORD_BIRTHDAY_WORDS = longestFirst(Object.keys(rules.RECORD_BIRTHDAY)); // '돌 전', '돌' 같은 말
+  const NUMBER_COMMA_RE = new RegExp(`(\\p{Nd})[${PY_SPACE}]*[,，、][${PY_SPACE}]*(?=\\p{Nd})`, "gu");
+
+  /** 기록을 하나씩 나눈다. 쉼표로 이은 글이나 목록(배열)을 받는다. '1,2차'처럼 숫자 사이 쉼표는 나누지 않는다. */
+  function doneTokens(done) {
+    if (done === null || done === undefined) return [];
+    const joined = Array.isArray(done) ? done.map((d) => pyStr(d)).join(",") : pyStr(done);
+    const text = joined.replace(NUMBER_COMMA_RE, "$1·");
+    return text.split(/[,，、;]/).map((t) => strip(t)).filter((t) => t !== "");
+  }
+
+  /** 이름만 남긴다: 띄어쓰기, 'N개월', 'N차·N회'(1·2차, 1~3차 포함), "맞았어요" 같은 말을 지운다. */
+  function cleanRecord(text) {
+    let s = removeSpaces(text.toLowerCase());
+    s = s.replace(/\p{Nd}+개월/gu, "");
+    s = s.replace(/[\p{Nd}·~\-]*\p{Nd}+(?:차|회)/gu, "");
+    for (const word of RECORD_NOISE) s = replaceAll(s, word, "");
+    return s.replace(/^[.!~·-]+|[.!~·-]+$/g, "");
+  }
+
+  /** word 그대로이거나, word 뒤에 조사 같은 말(RECORD_TAILS)만 붙었는지. */
+  const nameMatches = (name, word) => name.startsWith(word) && rules.RECORD_TAILS.includes(name.slice(word.length));
+
+  /** 이름 → 묶음들. 이름 그대로이거나 이름 뒤에 조사 같은 말만 붙은 경우에만 찾는다. 없으면 null. */
+  function findGroups(name) {
+    if (name === "") return null;
+    if (has(rules.RECORD_ALIASES, name)) return rules.RECORD_ALIASES[name].slice();
+    for (const alias of RECORD_ALIAS_NAMES) {
+      if (nameMatches(name, alias)) return rules.RECORD_ALIASES[alias].slice();
+    }
+    return null;
+  }
+
+  /** '돌 전'(11개월), '돌'(12개월) 같은 말이면 그 개월 수. 아니면 null. */
+  function birthdayMonths(name) {
+    for (const word of RECORD_BIRTHDAY_WORDS) {
+      if (name === word || nameMatches(name, word)) return rules.RECORD_BIRTHDAY[word];
+    }
+    return null;
+  }
+
+  /** 묶음에 든 항목 가운데 권장 기간이 시작한 것. 차수를 말했으면 그 차수까지만. 항목 id는 앞부분 + 차수 숫자(없으면 1차)다. */
+  function groupIds(items, group, dose, asOf) {
+    const out = [];
+    for (const it of items) {
+      for (const prefix of rules.RECORD_GROUPS[group][1]) {
+        const rest = it.id.startsWith(prefix) ? it.id.slice(prefix.length) : null;
+        if (rest === null || !/^\p{Nd}*$/u.test(rest)) continue;
+        const number = rest === "" ? 1 : pyInt(rest);
+        const started = it.start !== null && it.start <= asOf;
+        if (started && (dose === null || number <= dose)) out.push(it.id);
+        break;
+      }
+    }
+    return out;
+  }
+
+  /** 일정에 있는 그 묶음의 가장 큰 차수(없으면 0). */
+  function maxDose(items, group) {
+    let best = 0;
+    for (const it of items) {
+      for (const prefix of rules.RECORD_GROUPS[group][1]) {
+        const rest = it.id.startsWith(prefix) ? it.id.slice(prefix.length) : null;
+        if (rest === null || !/^\p{Nd}*$/u.test(rest)) continue;
+        best = Math.max(best, rest === "" ? 1 : pyInt(rest));
+        break;
+      }
+    }
+    return best;
+  }
+
+  /** 일본뇌염 백신 종류를 말했는데 일정의 종류와 다르면 true(그 기록은 읽지 않는다). */
+  function jeTypeMismatch(compact, items) {
+    const saidLive = compact.includes("생백신") || compact.includes("약독화") || compact.includes("일본뇌염생");
+    const saidInactivated = compact.includes("불활성화") || compact.includes("사백신");
+    const hasLive = items.some((it) => it.id.startsWith("ljev"));
+    const hasInactivated = items.some((it) => it.id.startsWith("ijev"));
+    return (saidLive && !hasLive) || (saidInactivated && !hasInactivated);
+  }
+
+  /** '생후 N개월까지 다 맞았다': [마친 것으로 볼 접종 id, 기간이 길어 남겨 둔 접종 id]. */
+  function throughMonths(items, birth, n, asOf) {
+    const limit = Math.min(addMonths(birth, n), asOf);
+    const last = addDays(addMonths(birth, n + rules.RECORD_MONTHS_GRACE), -1);
+    const done = [], kept = [];
+    for (const it of items) {
+      if (it.category !== "접종" || it.kind !== "action" || it.id === "flu" || it.start === null || it.start > limit) {
+        continue;
+      }
+      if (it.end !== null && it.end <= last) done.push(it.id);
+      else kept.push(it.id);
+    }
+    return [done, kept];
+  }
+
+  /**
+   * 이용자가 말한 기록을 읽는다.
+   *   given  : 기록을 말했는지              ids    : 마친 것으로 볼 항목 id(Set)
+   *   applied: 알아들은 기록(보여 줄 이름)    unknown: 알아듣지 못한 말(쓴 그대로)
+   *   kept   : 'N개월까지'에서 기간이 길어 남겨 둔 접종 이름
+   */
+  function readDone(done, items, birth, asOf) {
+    const parts = doneTokens(done);
+    const rec = { given: parts.length > 0, ids: new Set(), applied: [], unknown: [], kept: [] };
+    let keptIds = [];
+    let lastGroups = null;
+    for (const raw of parts) {
+      const compact = removeSpaces(raw.toLowerCase());
+      if (rules.RECORD_NEGATION.some((word) => compact.includes(word))) {
+        if (!rec.unknown.includes(raw)) rec.unknown.push(raw);
+        lastGroups = null;
+        continue;
+      }
+      // 차수를 모두 읽어 가장 큰 것을 쓴다('1차~3차'는 3차까지)
+      const doses = Array.from(compact.matchAll(/(\p{Nd}+)(?:차|회)/gu), (m) => pyInt(m[1]));
+      const monthsM = /(\p{Nd}+)개월/u.exec(compact);
+      const name = cleanRecord(raw);
+      let groups = findGroups(name);
+      if (groups === null && name === "" && doses.length > 0 && lastGroups !== null && lastGroups.length > 0) {
+        groups = lastGroups;              // 'B형간염 1차, 2차'의 '2차'
+      }
+      const birthday = groups === null ? birthdayMonths(name) : null;
+      let label = null;
+      if (groups !== null && groups.length > 0) {
+        const n = doses.length > 0 ? doses.reduce((a, b) => (b > a ? b : a)) : null;   // 아주 긴 글에도 펼치기(...)를 쓰지 않는다
+        const tooBig = n !== null && (n > rules.RECORD_MAX_DOSE || n < 1 ||
+                                      (groups.length > 1 && n > rules.RECORD_COMBO_MAX_DOSE) ||
+                                      n > Math.max(...groups.map((g) => maxDose(items, g))));
+        const mismatch = groups.length === 1 && groups[0] === "je" && jeTypeMismatch(compact, items);
+        if (!tooBig && !mismatch) {
+          for (const g of groups) {
+            if (g === "flu" && fluSeasonNote(birth, asOf) === null) continue;   // 절기가 아니면 '이번 절기에 맞았다'로 볼 수 없다
+            for (const id of groupIds(items, g, n, asOf)) rec.ids.add(id);
+          }
+          const names = groups.map((g) => rules.RECORD_GROUPS[g][0]).join("·");
+          if (n !== null) label = `${names} ${n}차까지`;
+          else if (groups.length === 1 && groups[0] === "flu") label = `${names}(이번 절기)`;
+          else label = `${names}(지금까지 시작된 차수 모두)`;
+          lastGroups = groups;
+        }
+      } else if ((monthsM && name === "") || birthday !== null) {
+        const n = birthday !== null ? birthday : pyInt(monthsM[1]);
+        if (n <= rules.RECORD_MAX_MONTHS) {
+          const [ids, kept] = throughMonths(items, birth, n, asOf);
+          for (const id of ids) rec.ids.add(id);
+          keptIds = keptIds.concat(kept);
+          if (birthday === null) label = `생후 ${n}개월까지의 접종`;
+          else label = birthday === 11 ? "돌 전 접종" : birthday === 12 ? "돌 접종까지" : null;
+        }
+        lastGroups = null;
+      }
+      if (label === null) {
+        if (!rec.unknown.includes(raw)) rec.unknown.push(raw);
+        continue;
+      }
+      if (!rec.applied.includes(label)) rec.applied.push(label);
+    }
+    if (rec.ids.has("rv1") && items.some((it) => it.id === "rv_start_limit")) {
+      rec.ids.add("rv_start_limit");      // 로타 1차를 맞았으면 '시작할 수 있는 마지막 날'은 지난 일이다
+    }
+    rec.kept = items.filter((it) => keptIds.includes(it.id) && !rec.ids.has(it.id)).map((it) => it.title);
+    return rec;
+  }
+
+  /** 답 머리에 붙이는 '알려 주신 기록' 줄. schedule은 전체 일정표인지, short는 짧은 답인지. */
+  function recordLines(rec, items, { schedule = false, short = false } = {}) {
+    if (!rec.given) return [];
+    const out = [];
+    if (rec.applied.length > 0) {
+      const marked = items.filter((it) => rec.ids.has(it.id) && it.id !== "rv_start_limit");
+      const count = marked.length;
+      const hasVaccine = marked.some((it) => it.category === "접종");
+      const hasCheckup = marked.some((it) => it.category === "검진");
+      let tail;
+      if (count === 0) {
+        tail = "이 답에 해당하는 항목이 없어 그대로 두었습니다.";
+      } else if (schedule && !short) {
+        const mark = hasVaccine && hasCheckup ? "'맞음'·'받음'" : hasCheckup ? "'받음'" : "'맞음'";
+        tail = `${count}건을 표에 ${mark}으로 표시했습니다.`;
+      } else if (schedule) {
+        tail = `${count}건을 이미 마친 것으로 보고 표에서 뺐습니다.`;
+      } else {
+        tail = `${count}건을 이미 마친 것으로 보고 뺐습니다.`;
+      }
+      out.push(`- 알려 주신 기록: ${rec.applied.join(", ")} → ${tail}`);
+    }
+    if (rec.kept.length > 0) {
+      out.push(`- 권장 기간이 길어 맞았는지 알 수 없는 접종은 남겨 두었습니다: ${rec.kept.join(", ")}`);
+    }
+    if (rec.unknown.length > 0) out.push(`- 알아듣지 못한 기록: ${rec.unknown.join(", ")} (그대로 두었습니다)`);
+    return out;
+  }
+
+  // ═════════════════════════════════════════════════════════════
+  // 4. render.py — 계산 결과를 사람이 읽을 글(마크다운)로 바꾼다
+  // ═════════════════════════════════════════════════════════════
+  const RECENT_PAST_DAYS = rules.render.RECENT_PAST_DAYS;     // '최근 끝난 항목'으로 자세히 보여 줄 범위
+  // 최근 끝난 항목이 없을 때 꺼내 보일 수 있는 범위(그보다 오래된 것은 건수만 알린다)
+  const PROMOTE_PAST_DAYS = rules.render.PROMOTE_PAST_DAYS;
+  // '먼저 챙길 일'에 올릴 수 있는 지원금 기한(이보다 먼 기한은 올리지 않는다)
+  const FIRST_LINE_DEADLINE_DAYS = rules.render.FIRST_LINE_DEADLINE_DAYS;
+
+  // ── 공통 조각 ──────────────────────────────────────────────
+  function statusText(g, asOf) {
+    const showEnd = g.showEnd !== false;
+    if (g.start !== null && asOf < g.start) return `D-${g.start - asOf}`;
+    if (g.end === null) return "지금 가능";
+    if (asOf <= g.end) {
+      if (!showEnd) return "지금 가능";
+      const left = g.end - asOf;
+      return left === 0 ? "오늘까지" : `지금 · ${left}일 남음`;
+    }
+    return showEnd ? "기간 지남" : "접종 여부 확인";
+  }
+
+  function periodText(start, end, showEnd) {
+    if (start === null) return "-";
+    if (end === null || !showEnd) return `${iso(start)}부터`;
+    if (start === end) return iso(start);
+    return `${iso(start)} ~ ${iso(end)}`;
+  }
+
+  const titles = (items) => items.map((it) => it.title).join(" · ");
+
+  function header(birth, asOf, expected) {
+    if (expected) {
+      return [`- 출산 예정일: ${iso(birth)} (기준일 ${iso(asOf)}에서 ${birth - asOf}일 뒤)`,
+              "- 예정일 기준 예상 일정입니다. 태어난 뒤 실제 출생일로 다시 계산하세요."];
+    }
+    return [`- 생년월일: ${iso(birth)}`,
+            `- 기준일: ${iso(asOf)} (${ageText(birth, asOf)})`];
+  }
+
+  /** 출산 예정일 보기에서 쓰는 상태 표현(태어난 날 기준). */
+  function birthRelative(g, birth) {
+    if (g.start !== null && birth < g.start) return `출생 ${g.start - birth}일 뒤부터`;
+    if (g.end === null || g.showEnd === false) return "출생 직후부터";
+    return `출생 ${g.end - birth}일 뒤까지`;
+  }
+
+  function sourcesBlock(sourceIds) {
+    const lines = ["**근거**"];
+    for (const sid of unique(sourceIds)) {
+      const src = rules.SOURCES[sid];
+      lines.push(`- ${src.title} — ${src.org} (${src.url})`);
+    }
+    return lines;
+  }
+
+  /** 'DTaP 5차(추가)' → 'DTaP 5차(추가·맞음)', 'B형간염 1차' → 'B형간염 1차(맞음)'. */
+  const doneTitle = (title) => (title.endsWith(")") ? title.slice(0, -1) + "·맞음)" : title + "(맞음)");
+
+  /** 절기 안내문에 맞는 근거 문서. 절기가 바뀌어도 rules.FLU_SEASONS만 고치면 된다. */
+  const fluSource =(note) => rules.FLU_SEASONS.find((s) => s.text === note).source;
+
+  const sourcesLine = (sourceIds) => "근거: " + unique(sourceIds.map((sid) => rules.SOURCES[sid].short)).join(" · ");
+
+  /** 답 끝의 '이어서 물어볼 수 있어요'. 모델이 다음 제안을 따로 지어내지 않게 도구가 만든다. */
+  function followUps(keys) {
+    const out = ["### 이어서 물어볼 수 있어요"];
+    for (const key of keys) {
+      const [ask, what] = rules.FOLLOW_UPS[key];        // [이용자가 할 말, 그러면 무엇을 해 주는지]
+      out.push(`- ${ask} — ${what}`);
+    }
+    out.push("");
+    return out;
+  }
+
+  /** A형간염 1차를 맞았을 수 있고 2차 권장 기간이 아직 끝나지 않았으면, 1차 접종일로 2차를 계산하자고 권한다. */
+  function hepaFollowUp(items, asOf, expected) {
+    let first = null, second = null;
+    for (const it of items) {
+      if (it.id === "hepa1") first = it;
+      if (it.id === "hepa2") second = it;
+    }
+    return !expected && first !== null && second !== null && !second.done &&
+           first.start <= asOf && asOf <= second.end;
+  }
+
+  /** 표와 강조 기호가 없는 글로 바꾼다. 표를 그리지 못하는 대화 화면을 위한 형식(format: "text"). */
+  function toPlain(md) {
+    const lines = md.split("\n");
+    const out = [];
+    const separatorRow = new RegExp(`^[${PY_SPACE}|:\\-]+$`);       // 표 머리 아래의 |---|---| 줄
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i];
+      if (line.startsWith("|")) {
+        const block = [];
+        while (i < lines.length && lines[i].startsWith("|")) {
+          block.push(lines[i]);
+          i += 1;
+        }
+        // 표 머리가 있으면 칸마다 머리 이름을 붙인다: "- 시기: 생후 2개월 / 기간: … / 상태: …"
+        const cellsOf = (row) => strip(row).replace(/^\|+|\|+$/g, "").split("|").map((c) => strip(c));
+        const hasHead = block.length >= 2 && separatorRow.test(block[1]);
+        const head = hasHead ? cellsOf(block[0]) : [];
+        for (const row of hasHead ? block.slice(2) : block) {
+          const cells = cellsOf(row);
+          if (head.length > 0 && head.length === cells.length) {
+            out.push("- " + cells.map((c, k) => `${head[k]}: ${c}`).join(" / "));
+          } else {
+            out.push("- " + cells.join(" / "));
+          }
+        }
+        continue;
+      }
+      if (line.startsWith("## ")) out.push(`[${line.slice(3)}]`);
+      else if (line.startsWith("### ")) out.push(`■ ${line.slice(4)}`);
+      else if (line === "**근거**") out.push("■ 근거");
+      else out.push(line);
+      i += 1;
+    }
+    return out.map((o) => replaceAll(o, "**", "")).join("\n");
+  }
+
+  /**
+   * 맨 위의 '먼저 챙길 일' 한 줄. 모델이 요약을 따로 쓰지 않아도 되게 도구가 만든다.
+   *
+   * 기한(검진 마감·신청 기한)과 daysAhead일 안에 권장 기간이 끝나는 접종을, 끝나는 날이 빠른 순서로
+   * 두 날짜까지 보여 준다. 그런 일이 없으면 가장 먼저 시작하는 일을 '다음에 챙길 일'로 보여 준다.
+   * parts는 splitDue()의 결과. 해당하는 일이 없으면 null.
+   */
+  function firstLine(parts, asOf, birth, expected, daysAhead) {
+    const horizon = addDays(asOf, daysAhead);
+    const byEnd = new Map();           // 끝나는 날 → [[종류(0=기한, 1=접종), 순서, 이름], …]
+    const add = (end, entry) => {
+      if (!byEnd.has(end)) byEnd.set(end, []);
+      byEnd.get(end).push(entry);
+    };
+    for (const it of parts.near) add(it.end, [0, it.order, it.title]);
+    for (const g of groupVisits(parts.nowOpen)) {
+      if (g.end !== null && g.showEnd && g.end <= horizon) {
+        add(g.end, [1, Math.min(...g.items.map((i) => i.order)), titles(g.items)]);
+      }
+    }
+    if (byEnd.size > 0) {
+      const picks = [];
+      let hasVaccine = false;
+      const ends = Array.from(byEnd.keys()).sort((a, b) => a - b).slice(0, 2);
+      for (const end of ends) {
+        const entries = sortedBy(byEnd.get(end), (entry) => entry);
+        hasVaccine = hasVaccine || entries.some((entry) => entry[0] === 1);
+        let when;
+        if (expected) {
+          when = `출생 ${end - birth}일 뒤까지`;
+        } else {
+          const left = end - asOf;
+          when = left === 0 ? "오늘까지" : `${left}일 남음`;
+        }
+        picks.push(`${entries.map((entry) => entry[2]).join(" · ")} — ${iso(end)}까지(${when})`);
+      }
+      let text = `**${expected ? "태어나면 먼저 챙길 일" : "먼저 챙길 일"}**: ` + picks.join(", 그다음 ") + ".";
+      if (hasVaccine && !expected) text += " 접종은 이미 맞혔다면 넘어가세요.";
+      return text;
+    }
+    // 기간 안에 끝나는 일이 없으면, 지금 할 수 있는 일과 지원금 기한 가운데 가장 먼저 끝나는 것.
+    // 후보는 [끝나는 날, 종류(0=지원금 기한, 1=지금 할 수 있는 일), 순서, 이름, 분야]이고 앞 칸부터 견줘 가장 작은 것을 고른다.
+    const later = groupVisits(parts.nowOpen).filter((g) => g.end !== null && g.showEnd)
+      .map((g) => [g.end, 1, Math.min(...g.items.map((i) => i.order)), titles(g.items), g.category])
+      .concat(parts.info.filter((it) => it.kind === "deadline" && it.end <= addDays(asOf, FIRST_LINE_DEADLINE_DAYS))
+        .map((it) => [it.end, 0, it.order, it.title, it.category]));
+    if (later.length > 0) {
+      const [end, , , title, category] = sortedBy(later, (entry) => entry)[0];     // 파이썬의 min(later)
+      const when = expected ? `출생 ${end - birth}일 뒤까지` : `${end - asOf}일 남음`;
+      const label = expected ? "태어나면 먼저 챙길 일" : "먼저 챙길 일";
+      let text = `**${label}**: ${title} — ${iso(end)}까지(${when}).`;
+      if (category === "접종" && !expected) text += " 접종은 이미 맞혔다면 넘어가세요.";
+      return text;
+    }
+    if (parts.upcoming.length > 0) {
+      const g = groupVisits(parts.upcoming)[0];
+      const when = expected ? `출생 ${g.start - birth}일 뒤` : `D-${g.start - asOf}`;
+      return `**다음에 챙길 일**: ${titles(g.items)} — ${iso(g.start)}부터(${when}).`;
+    }
+    return null;
+  }
+
+  function collectNotes(items) {
+    let notes = [];
+    for (const it of items) notes = notes.concat(it.notes);
+    return unique(notes);
+  }
+
+  function collectSources(items) {
+    let src = [];
+    for (const it of items) src = src.concat(it.sources);
+    return src;
+  }
+
+  function benefitPeriod(it) {
+    if (it.kind === "deadline") return `${iso(it.end)}까지`;
+    if (it.id === "child_allowance") return `${yearMonth(it.end)}분까지`;
+    return `${yearMonth(it.start)} ~ ${yearMonth(it.end)}`;
+  }
+
+  function benefitStatus(it, asOf) {
+    const [state, days] = itemStatus(it, asOf);
+    if (state === "예정") return `D-${days}`;
+    if (state === "지남") return it.kind === "deadline" ? "기한 지남" : "끝남";
+    if (it.kind === "deadline") return days === 0 ? "오늘까지" : `${days}일 남음`;
+    return "지급 기간";
+  }
+
+  function benefitTable(items, asOf) {
+    if (items.length === 0) return ["이 생년월일에 해당하는 전국 공통 항목이 없습니다."];
+    const out = ["| 항목 | 기준 | 기한·기간 | 상태 |", "|---|---|---|---|"];
+    for (const it of items) {
+      out.push(`| ${it.title} | ${it.label} | ${benefitPeriod(it)} | ${benefitStatus(it, asOf)} |`);
+    }
+    return out;
+  }
+
+  function benefitFooter(birth, items) {
+    const out = collectNotes(items).map((n) => `- ${n}`);
+    if (!items.some((i) => i.id === "parent_pay_0")) {
+      out.push("- 출생신고 기한, 부모급여, 첫만남이용권은 2024년 이후에 태어난 아이만 계산합니다" +
+               "(그 전에는 금액과 기준이 달랐습니다).");
+    }
+    out.push(`- 어디서: ${rules.WHERE["지원금"]}`);
+    out.push("- 지자체가 따로 주는 출산지원금 등은 지역마다 달라 이 표에 없습니다. 사는 곳 행정복지센터에 확인하세요.");
+    out.push("- 금액과 기준은 2026년 11월 현행 법령 기준입니다. 법령이 바뀌면 달라질 수 있습니다.");
+    return out;
+  }
+
+  // ── 1) 전체 일정표 ─────────────────────────────────────────
+  /**
+   * 전체 일정표. short이면 지났거나 마친 항목과 알아둘 점을 빼고 남은 일만 보여 준다.
+   * recordsHead는 머리에 붙일 '알려 주신 기록' 줄, recordsGiven은 이용자가 기록을 말했는지.
+   */
+  function renderSchedule(birth, asOf, expected, items,
+                          { jeVaccine, scope, categories = ALL_CATEGORIES, recordsHead = [], recordsGiven = false,
+                            short = false }) {
+    const out = ["## 우리 아이 일정표", ...header(birth, asOf, expected), ...recordsHead];
+    const jeText = jeVaccine === "inactivated" ? "불활성화 백신" : "약독화 생백신";
+    const scopeText = scope === "all" ? "출생 ~ 만 12세" : "출생 ~ 취학 전(만 6세)";
+    out.push(`- 범위: ${scopeText} · 일본뇌염은 ${jeText} 기준`);
+    out.push("");
+    let hidden = 0;
+    const noRecord = recordsGiven ? rules.NO_RECORD_PARTIAL_NOTE : rules.NO_RECORD_NOTE;
+    const PAST_STATES = ["기간 지남", "접종 여부 확인"];
+
+    const vaccines = items.filter((i) => i.category === "접종" && i.kind === "action");
+    const flu = fluSeasonNote(birth, asOf);
+    let anyVaccinePast = false;
+    if (vaccines.length > 0) {
+      const rows = [];
+      for (const g of groupVisits(vaccines)) {
+        const allDone = g.items.every((i) => i.done);
+        let state = statusText(g, asOf);
+        const isFlu = g.items.some((i) => i.id === "flu");
+        if (state === "지금 가능" && isFlu && !flu) state = "매년 가을 절기";
+        const past = PAST_STATES.includes(state);
+        if (past && !allDone) anyVaccinePast = true;
+        let names;
+        if (short) {
+          const left = g.items.filter((i) => !i.done);       // 짧은 답: 마친 항목은 조용히 뺀다
+          if (left.length === 0) continue;
+          if (past) {
+            hidden += left.length;
+            continue;
+          }
+          names = titles(left);
+        } else if (allDone) {
+          state = isFlu ? "이번 절기 맞음" : "맞음";
+          names = titles(g.items);
+        } else {
+          names = g.items.map((i) => (i.done ? doneTitle(i.title) : i.title)).join(" · ");
+        }
+        rows.push(`| ${g.label} | ${periodText(g.start, g.end, g.showEnd)} | ${names} | ${state} |`);
+      }
+      out.push("### 예방접종 (국가예방접종)");
+      if (rows.length > 0) out.push("| 시기 | 기간 | 맞을 접종 | 상태 |", "|---|---|---|---|", ...rows);
+      else out.push("남은 접종이 없습니다.");
+      out.push("");
+      let notes;
+      if (short) {
+        notes = [noRecord];
+      } else {
+        const rota = items.find((i) => i.id === "rv_start_limit");
+        notes = [noRecord].concat(rota && !rota.done ? rota.notes : [], collectNotes(vaccines));
+        if (flu) notes.push(flu);
+        notes.push(rules.NOT_COVERED_NOTE, rules.DELAY_GUIDE, `어디서: ${rules.WHERE["접종"]}`);
+      }
+      for (const n of unique(notes)) out.push(`- ${n}`);
+      out.push("");
+    }
+
+    const checkups = items.filter((i) => i.category === "검진");
+    if (checkups.length > 0) {
+      const rows = [];
+      for (const it of sortedBy(checkups, (i) => [i.start, i.order])) {
+        const g = { start: it.start, end: it.end, showEnd: true };
+        const state = it.done ? "받음" : statusText(g, asOf);
+        if (short && it.done) continue;
+        if (short && state === "기간 지남") {
+          hidden += 1;
+          continue;
+        }
+        rows.push(`| ${it.title} | ${it.label} | ${periodText(it.start, it.end, true)} | ${state} |`);
+      }
+      out.push("### 영유아 건강검진·구강검진");
+      if (rows.length > 0) out.push("| 검진 | 시기 | 검진 기간 | 상태 |", "|---|---|---|---|", ...rows);
+      else out.push("남은 검진이 없습니다.");
+      out.push("");
+      if (!short) out.push(`- ${rules.CHECKUP_NOTE}`, `- 어디서: ${rules.WHERE["검진"]}`, "");
+    }
+
+    const benefits = items.filter((i) => i.category === "지원금");
+    if (categories.includes("지원금")) {
+      if (short) {
+        const left = benefits.filter((i) => itemStatus(i, asOf)[0] !== "지남");
+        hidden += benefits.length - left.length;
+        const table = left.length > 0 || benefits.length === 0 ? benefitTable(left, asOf)
+                                                               : ["남은 기한·지급 기간이 없습니다."];
+        out.push("### 출생신고와 지원금", ...table, "");
+      } else {
+        out.push("### 출생신고와 지원금", ...benefitTable(benefits, asOf), "",
+                 ...benefitFooter(birth, benefits), "");
+      }
+    }
+
+    if (short && hidden) out.push(`기간이 지난 항목 ${hidden}건은 표에서 뺐습니다.`, "");
+    let asks;
+    if (short) {
+      asks = ["detail_schedule", "due", "calendar"];
+    } else {
+      asks = categories.includes("접종") && hepaFollowUp(items, asOf, expected) ? ["hepa"] : [];
+      if (anyVaccinePast && !recordsGiven && !expected) asks.push("done");
+      asks = asks.concat(["due", "calendar"]).slice(0, 3);
+    }
+    out.push(...followUps(asks));
+    out.push(rules.DISCLAIMER);
+    let src = [];
+    if (vaccines.length > 0) src = src.concat(rules.VACCINE_SECTION_SOURCES, flu ? [fluSource(flu)] : []);
+    src = src.concat(collectSources(checkups.concat(benefits)));
+    if (src.length > 0) {
+      if (short) out.push("", sourcesLine(src));
+      else out.push("", ...sourcesBlock(src));
+    }
+    return out.join("\n");
+  }
+
+  // ── 2) 지금 챙길 일 ────────────────────────────────────────
+  /**
+   * 항목을 여섯 묶음으로 나눈다.
+   *   near     : 기한이 daysAhead일 안에 끝나는 일(검진 마감, 신청·사용 기한, 로타 시작 기한)
+   *   nowOpen  : 지금 권장 기간인 접종과, 아직 기한이 넉넉한 검진
+   *   upcoming : daysAhead일 안에 시작하는 일
+   *   recentPast / oldPast : 기간이 지난 일(최근 180일 / 그 이전)
+   *   info     : 지금 받는 지원금, 기한이 넉넉한 이용권
+   */
+  function splitDue(items, asOf, daysAhead, birth) {
+    const horizon = addDays(asOf, daysAhead);
+    const recent = addDays(asOf, -RECENT_PAST_DAYS);
+    const fluNow = fluSeasonNote(birth, asOf) !== null;
+    const rotaClosed = asOf > rotaCompleteBy(birth);
+    let near = [], upcoming = [], recentPast = [], oldPast = [];
+    const nowOpen = [], info = [];
+    for (const it of items) {
+      const [state] = itemStatus(it, asOf);
+      if (it.kind === "period") {
+        if (state === "지금") info.push(it);
+        continue;
+      }
+      if (it.id === "flu") {
+        if (state === "지금" && fluNow) nowOpen.push(it);
+        continue;
+      }
+      if (it.id === "hepa2" && items.some((x) => x.id === "hepa1" && itemStatus(x, asOf)[0] !== "지남")) continue;
+      if (state === "지금") {
+        if (it.kind === "deadline" && it.end <= horizon) near.push(it);
+        else if (it.kind === "deadline" && it.category === "지원금") info.push(it);
+        else if (it.id !== "rv_start_limit") nowOpen.push(it);
+      } else if (state === "예정") {
+        if (it.start <= horizon && it.id !== "rv_start_limit") upcoming.push(it);
+      } else if (state === "지남") {
+        if (it.id === "rv_start_limit") continue;                    // 지나간 로타 시작 기한은 다시 알리지 않는다
+        if (ROTA_IDS.includes(it.id) && rotaClosed) continue;        // 생후 8개월 0일이 지나면 로타는 따라잡을 수 없다
+        if (it.category === "지원금") {
+          recentPast.push(it);                                       // 지원금 기한은 따로 확인할 곳이 없어 늘 구체적으로 보여 준다
+          continue;
+        }
+        (it.end >= recent ? recentPast : oldPast).push(it);
+      }
+      // state === "확인": 종료일을 근거 있게 말할 수 없는 항목은 '지났다'고 하지 않는다
+    }
+    // 최근 180일 안에 끝난 항목이 없는 분야는, 가장 최근에 끝난 묶음 하나를 꺼내 구체적으로 보여 준다
+    for (const category of ["접종", "검진"]) {
+      if (recentPast.some((i) => i.category === category)) continue;
+      // 지난 검진은 다시 받을 수 없으니 오래된 것은 꺼내지 않는다(지난 접종은 늦게라도 맞으므로 꺼낸다)
+      const older = oldPast.filter((i) => i.category === category &&
+                                          (category === "접종" || i.end >= addDays(asOf, -PROMOTE_PAST_DAYS)));
+      if (older.length > 0) {
+        const latest = Math.max(...older.map((i) => i.end));
+        const moved = older.filter((i) => i.end === latest);
+        recentPast = recentPast.concat(moved);
+        oldPast = oldPast.filter((i) => !moved.includes(i));
+      }
+    }
+    near = sortedBy(near, (i) => [i.end, i.order, i.id]);
+    upcoming = sortedBy(upcoming, (i) => [i.start, i.order, i.id]);
+    recentPast = sortedBy(recentPast, (i) => [i.end, i.order, i.id]);
+    return { near, nowOpen, upcoming, recentPast, oldPast, info };
+  }
+
+  /**
+   * asOf는 계산 기준일(출산 예정일이면 예정일), askedOn은 이용자가 물은 날.
+   * items에서 이용자가 마쳤다고 한 항목은 이미 빠져 있다(allItems는 빼기 전의 전체 목록). short이면 지금 할 일만 보여 준다.
+   */
+  function renderDue(birth, asOf, expected, items, daysAhead, askedOn = null,
+                     { recordsHead = [], recordsGiven = false, short = false, allItems: everyItem = null } = {}) {
+    const parts = splitDue(items, asOf, daysAhead, birth);
+    const out = [expected ? "## 태어나면 챙길 일" : "## 지금 챙길 일",
+                 ...header(birth, askedOn === null ? asOf : askedOn, expected), ...recordsHead, ""];
+    const first = firstLine(parts, asOf, birth, expected, daysAhead);
+    if (first) out.push(first, "");
+    let shown = [];
+
+    if (parts.near.length > 0) {
+      out.push(expected ? `### 태어난 뒤 ${daysAhead}일 안에 끝나는 기한`
+                        : `### 기한이 가까운 일 (앞으로 ${daysAhead}일 안에 끝나요)`);
+      for (const it of parts.near) {
+        const left = it.end - asOf;
+        let leftText = left === 0 ? "오늘까지" : `${left}일 남음`;
+        if (expected) leftText = `출생 ${left}일 뒤까지`;
+        out.push(`- **${it.title}** — ${iso(it.end)}까지 (${leftText}) · ${it.label}`);
+      }
+      shown = shown.concat(parts.near);
+      out.push("");
+    }
+
+    if (parts.nowOpen.length > 0) {
+      out.push(expected ? "### 태어나면 바로 챙길 접종"
+                        : "### 지금 권장 기간인 접종·검진 (이미 했다면 넘어가세요)");
+      for (const g of groupVisits(parts.nowOpen)) {
+        const state = expected ? birthRelative(g, birth) : statusText(g, asOf);
+        out.push(`- **${titles(g.items)}** — ${g.label} · ` +
+                 `${periodText(g.start, g.end, g.showEnd)} · ${state}`);
+      }
+      shown = shown.concat(parts.nowOpen);
+      out.push("");
+    }
+
+    if (parts.upcoming.length > 0) {
+      out.push(expected ? `### 태어난 뒤 ${daysAhead}일 안에 시작하는 일`
+                        : `### 앞으로 ${daysAhead}일 안에 시작하는 일`);
+      for (const g of groupVisits(parts.upcoming)) {
+        const when = expected ? `출생 ${g.start - birth}일 뒤` : `D-${g.start - asOf}`;
+        out.push(`- **${titles(g.items)}** — ${iso(g.start)}부터 (${when}) · ${g.label}`);
+      }
+      shown = shown.concat(parts.upcoming);
+      out.push("");
+    }
+
+    if (parts.info.length > 0 && !short) {
+      out.push(expected ? "### 받게 될 지원금" : "### 지금 받을 수 있는 지원금");
+      for (const it of parts.info) {
+        if (it.kind === "deadline") out.push(`- ${it.title} — ${iso(it.end)}까지`);
+        else out.push(`- ${it.title} — ${yearMonth(it.end)}분까지 (${it.label})`);
+      }
+      shown = shown.concat(parts.info);
+      out.push("");
+    }
+
+    const past = parts.recentPast.concat(parts.oldPast);
+    if (past.length > 0 && !short) {
+      out.push("### 기간이 지난 일 (했는지 확인하세요)");
+      const pastGroups = sortedBy(groupVisits(parts.recentPast),      // 끝난 날이 빠른 순서로
+                                  (g) => [g.end, g.start, Math.min(...g.items.map((i) => i.order))]);
+      for (const g of pastGroups) {
+        out.push(`- ${titles(g.items)} — ${iso(g.end)}에 기간이 끝났어요 (${g.label})`);
+      }
+      if (parts.oldPast.length > 0) {
+        out.push(`- 그보다 앞선 항목 ${parts.oldPast.length}건은 예방접종도우미(https://nip.kdca.go.kr)의 ` +
+                 "접종 내역과 국민건강보험공단 검진 내역에서 확인하세요.");
+      }
+      if (past.some((i) => i.id === "retro_apply")) {
+        out.push("- 아동수당·부모급여를 아직 신청하지 않았다면 바로 신청하세요. 신청한 달 치부터 받습니다.");
+      }
+      if (past.some((i) => i.category === "접종")) {
+        let guideText = rules.DELAY_GUIDE;
+        if (asOf > rotaCompleteBy(birth)) guideText = guideText.split(" 다만 로타바이러스")[0];
+        out.push(`- ${guideText}`);
+      }
+      if (past.some((i) => ROTA_IDS.includes(i.id))) {
+        out.push("- 이 아이가 로타바이러스 백신을 맞을 수 있는 마지막 날은 " +
+                 `${iso(rotaCompleteBy(birth))}(생후 8개월 0일)입니다.`);
+      }
+      shown = shown.concat(parts.recentPast);
+      out.push("");
+    }
+
+    if (parts.near.length === 0 && parts.nowOpen.length === 0 && parts.upcoming.length === 0) {
+      out.push(`기준일부터 ${daysAhead}일 안에 새로 챙길 접종·검진·기한은 없습니다.`);
+      out.push("");
+    }
+
+    const flu = shown.some((i) => i.id === "flu") ? fluSeasonNote(birth, asOf) : null;
+    let tips = collectNotes(parts.near.concat(parts.nowOpen, parts.upcoming));
+    tips = tips.concat(collectNotes(parts.info).filter(          // 법 개정 안내는 빠뜨리지 않는다
+      (n) => n.includes(rules.NEW_LAW_NOTE) || n.includes(rules.NEW_LAW_FIRST_MEET_NOTE)));
+    if (flu) tips.push(flu);
+    const active = parts.near.concat(parts.nowOpen, parts.upcoming);
+    if (active.some((i) => i.category === "검진")) tips.push(rules.CHECKUP_NOTE);
+    // 지난 검진은 이제 받을 수 없으므로 '어디서(검진)'을 붙이지 않는다(지난 접종은 늦게라도 맞으므로 붙인다)
+    const cats = unique(shown.filter((i) => !parts.info.includes(i) && (active.includes(i) || i.category !== "검진"))
+      .map((i) => i.category));
+    if (!expected) {
+      const by = ymd(birth)[0];
+      const entry = date(by + 7, 3, 1), notice = date(by + 6, 12, 20);
+      if (date(by + 6, 3, 1) <= asOf && asOf < entry) {
+        out.push("### 초등학교 입학",
+          `- ${iso(entry)}에 초등학교에 입학합니다(만 6세가 된 해의 다음 해 3월 1일, 「초·중등교육법」 제13조).`,
+          `- 취학통지서는 ${iso(notice)}까지 주민센터(읍·면·동)에서 보냅니다(같은 법 시행령 제17조). 예비소집 날짜는 통지서와 학교 안내를 확인하세요.`,
+          "- 입학 전에 DTaP 5차·폴리오 4차·MMR 2차·일본뇌염 추가 접종을 맞았는지 예방접종도우미(https://nip.kdca.go.kr)에서 확인하세요.", "");
+      }
+    }
+    if ((tips.length > 0 || cats.length > 0) && !short) {
+      out.push("### 알아둘 점");
+      for (const t of unique(tips)) out.push(`- ${t}`);
+      for (const c of cats) out.push(`- 어디서(${c}): ${rules.WHERE[c]}`);
+      out.push("");
+    }
+    let asks;
+    if (short) {
+      asks = ["detail_due", "calendar", "schedule"];
+    } else {
+      asks = hepaFollowUp(everyItem !== null ? everyItem : items, asOf, expected) ? ["hepa"] : [];
+      if (!recordsGiven && !expected && past.some((i) => i.category === "접종")) asks.push("done");
+      asks = asks.concat(["calendar", "schedule"]).slice(0, 3);
+    }
+    out.push(...followUps(asks));
+    out.push(rules.DISCLAIMER);
+    const src = collectSources(shown);
+    if (flu) src.push(fluSource(flu));
+    if (src.length > 0) out.push("", sourcesLine(src));
+    return out.join("\n");
+  }
+
+  // ── 3) 출생신고·지원금 기한 ────────────────────────────────
+  function renderBenefits(birth, asOf, expected, items, birthOrder) {
+    const orderText = birthOrder <= 1 ? "첫째" : (birthOrder === 2 ? "둘째" : (({3: "셋째", 4: "넷째", 5: "다섯째"})[birthOrder] || `${birthOrder}번째`) + " (둘째 이후 기준)");
+    const alert = [];
+    for (const it of items) {
+      if (it.kind !== "deadline") continue;
+      const [state, days] = itemStatus(it, asOf);
+      if (it.id.startsWith("birth_report") && state === "지남") {
+        alert.push("출생신고 기한이 지났습니다. 아직이면 바로 신고하세요(늦으면 5만원 이하 과태료가 붙을 수 있고, 출생신고가 돼야 지원금을 신청할 수 있습니다).");
+      } else if (state !== "지남" && state !== "예정" && days <= 3) {
+        const day = days === 0 ? "오늘" : `${days}일 뒤(${iso(it.end)})`;
+        const [y, m, dd] = ymd(it.end);
+        const wd = new Date(Date.UTC(y, m - 1, dd)).getUTCDay();
+        let closed = (wd === 0 || wd === 6 || days === 0) ? " 주민센터가 쉬는 날이면 복지로·정부24 온라인으로 신청하세요." : "";
+        alert.push(`${it.title}: ${day}까지입니다.${closed}`);
+      }
+    }
+    const out = ["## 출생신고와 지원금 기한", ...header(birth, asOf, expected),
+                 `- 출생 순위: ${orderText}`, "",
+                 ...(alert.length ? [`**⚠️ 지금 바로**: ${alert.join(" ")}`, ""] : []),
+                 ...benefitTable(items, asOf), "", ...benefitFooter(birth, items), "",
+                 ...followUps(asOf - birth < 60 ? ["howto_birth", "local", "calendar"] : ["local", "due", "calendar"])];
+    const src = collectSources(items);
+    if (src.length > 0) out.push(...sourcesBlock(src));
+    while (out.length > 0 && out[out.length - 1] === "") out.pop();     // 근거가 없을 때 끝에 빈 줄을 남기지 않는다
+    return out.join("\n");
+  }
+
+  // ── 4) 다음 접종일 (1차 접종일로 정해지는 백신) ────────────
+  function renderNextDose(birth, asOf, firstDose, rule, rows) {
+    const out = ["## 다음 접종일",
+                 `- 생년월일: ${iso(birth)}`,
+                 `- ${rule.name} 1차 접종일: ${iso(firstDose)} (${ageText(birth, firstDose)})`,
+                 `- 기준일: ${iso(asOf)}`];
+    if (firstDose > asOf) {
+      out.push("- 1차 접종일이 기준일보다 뒤라서 맞을 예정인 날로 보고 계산했습니다. " +
+               "실제로 맞은 날이 달라지면 다시 계산하세요.");
+    }
+    out.push("", "| 다음 접종 | 맞을 수 있는 가장 이른 날 | 권장 시기 | 상태 |", "|---|---|---|---|");
+    for (const r of rows) {
+      const state = asOf < r.earliest ? `D-${r.earliest - asOf}` : "지금 가능";
+      out.push(`| ${r.title} | ${iso(r.earliest)} (${r.basis}) | ${r.recommended} | ${state} |`);
+    }
+    out.push("");
+    const notes = rule.notes.concat([
+      "접종 간격은 앞 접종일과 같은 날짜로 셉니다. 예를 들어 8월 3일에 맞았다면 6개월 뒤는 2월 3일입니다.",
+      "늦어져도 처음부터 다시 맞지 않습니다. 권장 시기가 지났다면 가능한 한 빨리 맞히세요.",
+      "실제 접종일은 의료기관에서 예진한 뒤 정합니다.",
+      replaceAll(replaceAll(rules.NO_RECORD_NOTE, "이 표는", "이 계산은 알려 주신 1차 접종일만 쓰고 그 밖의"),
+                 " 이미 맞은 접종은 넘어가세요.", ""),
+      `어디서: ${rules.WHERE["접종"]}`,
+    ]);
+    for (const n of notes) out.push(`- ${n}`);
+    out.push("", ...followUps(["due", "schedule"]), rules.DISCLAIMER, "", sourcesLine(rules.NEXT_DOSE_SOURCES));
+    return out.join("\n");
+  }
+
+  // ═════════════════════════════════════════════════════════════
+  // 5. ics.py — 캘린더 파일(.ics, RFC 5545) 만들기
+  //    같은 입력이면 글자 하나까지 같은 파일이 나오도록 UID와 DTSTAMP를 입력값으로만 만든다.
+  // ═════════════════════════════════════════════════════════════
+  const PRODID = rules.ics.PRODID;
+
+  /** 문자열을 UTF-8 바이트 배열로. 짝이 맞지 않는 대리 문자(surrogate)는 파이썬처럼 오류로 본다. */
+  function utf8Bytes(text) {
+    const bytes = [];
+    for (const ch of text) {
+      const cp = ch.codePointAt(0);
+      if (cp >= 0xd800 && cp <= 0xdfff) throw new ValueError("surrogates not allowed");
+      if (cp < 0x80) bytes.push(cp);
+      else if (cp < 0x800) bytes.push(0xc0 | (cp >> 6), 0x80 | (cp & 0x3f));
+      else if (cp < 0x10000) bytes.push(0xe0 | (cp >> 12), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+      else bytes.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3f), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+    }
+    return bytes;
+  }
+
+  /** SHA-1(바이트 배열) → 16진수 40자. 브라우저의 WebCrypto는 비동기라서 직접 계산한다. */
+  function sha1Hex(bytes) {
+    const msg = bytes.slice();
+    const bitLength = bytes.length * 8;
+    msg.push(0x80);
+    while (msg.length % 64 !== 56) msg.push(0);
+    for (let shift = 56; shift >= 0; shift -= 8) msg.push(Math.floor(bitLength / 2 ** shift) % 256);
+
+    const rotl = (x, n) => (x << n) | (x >>> (32 - n));
+    const h = [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476, 0xc3d2e1f0];
+    const w = new Array(80);
+    for (let offset = 0; offset < msg.length; offset += 64) {
+      for (let t = 0; t < 16; t++) {
+        const i = offset + 4 * t;
+        w[t] = (msg[i] << 24) | (msg[i + 1] << 16) | (msg[i + 2] << 8) | msg[i + 3];
+      }
+      for (let t = 16; t < 80; t++) w[t] = rotl(w[t - 3] ^ w[t - 8] ^ w[t - 14] ^ w[t - 16], 1);
+      let [a, b, c, d, e] = h;
+      for (let t = 0; t < 80; t++) {
+        let f, k;
+        if (t < 20) { f = (b & c) | (~b & d); k = 0x5a827999; }
+        else if (t < 40) { f = b ^ c ^ d; k = 0x6ed9eba1; }
+        else if (t < 60) { f = (b & c) | (b & d) | (c & d); k = 0x8f1bbcdc; }
+        else { f = b ^ c ^ d; k = 0xca62c1d6; }
+        const next = (rotl(a, 5) + f + e + k + w[t]) | 0;
+        e = d; d = c; c = rotl(b, 30); b = a; a = next;
+      }
+      h[0] = (h[0] + a) | 0; h[1] = (h[1] + b) | 0; h[2] = (h[2] + c) | 0;
+      h[3] = (h[3] + d) | 0; h[4] = (h[4] + e) | 0;
+    }
+    return h.map((x) => pad((x >>> 0).toString(16), 8)).join("");
+  }
+
+  function esc(text) {
+    let out = text;
+    for (const [from, to] of [["\\", "\\\\"], [";", "\\;"], [",", "\\,"], ["\r\n", "\\n"], ["\n", "\\n"]]) {
+      out = replaceAll(out, from, to);
+    }
+    return out;
+  }
+
+  /** 한 줄이 75옥텟을 넘으면 접는다(RFC 5545 3.1). 한글이 깨지지 않게 글자 단위로 센다.
+   *  접힌 줄 끝의 공백은 복사할 때 사라지기 쉬우므로 다음 줄 앞(접기 표시 공백 뒤)으로 옮긴다. */
+  function fold(line) {
+    const out = [];
+    let cur = "", size = 0, head = "";
+    for (const ch of line) {
+      const n = utf8Bytes(ch).length;
+      if (size + n > 73) {
+        const body = cur.slice(head.length);
+        let kept = body.replace(/[ \t]+$/, "");
+        let moved = body.slice(kept.length);
+        if (!kept || 1 + moved.length + n > 73) { kept = body; moved = ""; }
+        out.push(head + kept);
+        head = " ";
+        cur = head + moved + ch;
+        size = 1 + moved.length + n;
+      } else {
+        cur += ch;
+        size += n;
+      }
+    }
+    out.push(cur);
+    return out.join("\r\n");
+  }
+
+  const uid = (birth, key) => `${sha1Hex(utf8Bytes(`${iso(birth)}|${key}`)).slice(0, 20)}@aittaemachum`;
+
+  function eventLines(birth, asOf, key, day, summary, description) {
+    return [
+      "BEGIN:VEVENT",
+      `UID:${uid(birth, key)}`,
+      `DTSTAMP:${compactDate(asOf)}T000000Z`,
+      `DTSTART;VALUE=DATE:${compactDate(day)}`,
+      `DTEND;VALUE=DATE:${compactDate(addDays(day, 1))}`,
+      `SUMMARY:${esc(summary)}`,
+      `DESCRIPTION:${esc(description)}`,
+      "TRANSP:TRANSPARENT",
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      `DESCRIPTION:${esc(summary)}`,
+      "TRIGGER:-PT15H",          // 전날 오전 9시
+      "END:VALARM",
+      "END:VEVENT",
+    ];
+  }
+
+  /**
+   * 캘린더에 넣을 일정 목록. 기준일 이후에 시작하거나 끝나는 것만 담는다.
+   * 기간(monthsAhead)은 보통 기준일부터 세고, countFrom을 주면(출산 예정일) 그날부터 센다.
+   */
+  function buildEvents(birth, asOf, items, monthsAhead, countFrom = null) {
+    const horizon = addMonths(countFrom === null ? asOf : countFrom, monthsAhead);
+    const inRange = (d) => asOf <= d && d <= horizon;
+    const events = [];
+
+    const actions = items.filter((i) => i.kind === "action" && i.id !== "flu" && i.start !== null && inRange(i.start));
+    for (const g of groupVisits(actions)) {
+      const period = g.end !== null && g.showEnd
+        ? `권장 기간: ${iso(g.start)} ~ ${iso(g.end)} (${g.label})`
+        : `${iso(g.start)}부터 (${g.label})`;
+      let notes = [];
+      for (const i of g.items) notes = notes.concat(i.notes.filter((n) => !notes.includes(n)));
+      events.push({
+        key: "v|" + g.items.map((i) => i.id).join("|"), date: g.start,
+        summary: `[접종 시작] ${titles(g.items)}`,
+        description: [period, ...notes, rules.WHERE["접종"], rules.DISCLAIMER].join("\n"),
+      });
+    }
+
+    // 기준일에 이미 권장 기간이 시작된 접종은 '권장 기간 마지막 날'로 넣어 잊지 않게 한다
+    const openNow = items.filter((i) => i.kind === "action" && i.id !== "flu" && i.showEnd &&
+                                        i.start !== null && i.end !== null &&
+                                        i.start < asOf && asOf <= i.end && i.end <= horizon);
+    for (const g of groupVisits(openNow)) {
+      events.push({
+        key: "ve|" + g.items.map((i) => i.id).join("|"), date: g.end,
+        summary: `[접종 권장 기간 끝] ${titles(g.items)}`,
+        description: [`권장 기간: ${iso(g.start)} ~ ${iso(g.end)} (${g.label})`,
+                      "이미 맞았다면 이 일정은 지우세요.", rules.WHERE["접종"], rules.DISCLAIMER].join("\n"),
+      });
+    }
+
+    if (items.some((i) => i.id === "flu")) {
+      for (const fs of rules.FLU_SEASONS) {
+        const start = parseDate(fs.start), end = parseDate(fs.end);
+        if (!(parseDate(fs.born_from) <= birth && birth <= parseDate(fs.born_to))) continue;
+        const six = addMonths(birth, 6);
+        if (six > end) continue;
+        const first = Math.max(start, six);
+        const desc = [fs.text, "처음 맞는 해(9세 미만)에는 4주 간격으로 2회 맞습니다. 1차를 맞은 날로부터 4주 뒤 2차를 예약하세요.",
+                      rules.WHERE["접종"], rules.DISCLAIMER].join("\n");
+        if (asOf <= first && first <= horizon) {
+          events.push({ key: `flu|s|${fs.name}`, date: first, summary: `[접종 시작] 인플루엔자(${fs.name})`, description: desc });
+        }
+        if (asOf <= end && end <= horizon) {
+          events.push({ key: `flu|e|${fs.name}`, date: end, summary: `[접종 마감] 인플루엔자 무료 접종 마지막 날(${fs.name})`, description: desc });
+        }
+      }
+    }
+
+    for (const it of items) {
+      if (it.kind !== "deadline" || it.end === null) continue;
+      const where = rules.WHERE[it.category];
+      if (it.category === "검진") {
+        const description = [`검진 기간: ${iso(it.start)} ~ ${iso(it.end)} (${it.label})`,
+                             rules.CHECKUP_NOTE, where].join("\n");
+        if (inRange(it.start)) {
+          events.push({ key: `s|${it.id}`, date: it.start, summary: `[검진 시작] ${it.title}`, description });
+        }
+        if (inRange(it.end)) {
+          events.push({ key: `e|${it.id}`, date: it.end, summary: `[검진 마감] ${it.title} 마지막 날`, description });
+        }
+      } else if (inRange(it.end)) {
+        events.push({
+          key: `e|${it.id}`, date: it.end, summary: `[기한] ${it.title}`,
+          description: [`${it.label} · ${iso(it.end)}까지`, ...it.notes, where].join("\n"),
+        });
+      }
+    }
+    return sortedBy(events, (e) => [e.date, e.key]);
+  }
+
+  function buildIcs(birth, asOf, events) {
+    let lines = ["BEGIN:VCALENDAR", "VERSION:2.0", `PRODID:${PRODID}`, "CALSCALE:GREGORIAN",
+                 "METHOD:PUBLISH", "X-WR-CALNAME:우리 아이 접종·검진·지원금 일정"];
+    for (const e of events) {
+      lines = lines.concat(eventLines(birth, asOf, e.key, e.date, e.summary, e.description));
+    }
+    lines.push("END:VCALENDAR");
+    return lines.map(fold).join("\r\n") + "\r\n";
+  }
+
+  // ═════════════════════════════════════════════════════════════
+  // 6. tools.py — 에이전트가 부르는 도구
+  //    성공: { ok: true, markdown, … }   실패: { ok: false, error, how_to_fix }
+  //    인자 이름은 파이썬 도구와 같게 밑줄 표기를 그대로 쓴다.
+  // ═════════════════════════════════════════════════════════════
+  const JE_ALIASES = rules.tools.JE_ALIASES;
+  const SCOPE_ALIASES = rules.tools.SCOPE_ALIASES;
+  const CATEGORY_ALIASES = rules.tools.CATEGORY_ALIASES;
+  const DETAIL_ALIASES = rules.tools.DETAIL_ALIASES;
+  const USE_DEFAULT = "그 값을 빼고 다시 부르면 기본값으로 계산합니다.";
+
+  function fail(exc) {
+    if (!(exc instanceof InputError)) throw exc;          // 입력 오류가 아닌 예외는 그대로 올린다(runRaw가 받는다)
+    return { ok: false, error: exc.message, how_to_fix: exc.hint || "입력값을 확인해 다시 알려 주세요." };
+  }
+
+  /** value or fallback */
+  const orDefault = (value, fallback) => (truthy(value) ? value : fallback);
+
+  /** int(value or fallback). 숫자로 읽을 수 없으면 message로 입력 오류를 낸다. */
+  function intOr(value, fallback, message) {
+    try {
+      return pyInt(orDefault(value, fallback));
+    } catch (exc) {
+      if (!(exc instanceof ValueError)) throw exc;
+      throw new InputError(message, USE_DEFAULT);
+    }
+  }
+
+  function categoriesOf(category) {
+    const cats = get(CATEGORY_ALIASES, strip(pyStr(orDefault(category, "all"))).toLowerCase());
+    if (cats === null) {
+      throw new InputError("분야는 전체(all), 접종(vaccine), 검진(checkup), 지원금(benefit) 중 하나여야 합니다.",
+                           "분야를 빼고 다시 부르면 전체를 보여 줍니다.");
+    }
+    return cats;
+  }
+
+  /** 답의 길이: "full"(모두) 또는 "short"(지금 할 일만). */
+  function detailOf(detail) {
+    const value = get(DETAIL_ALIASES, strip(pyStr(orDefault(detail, "full"))).toLowerCase());
+    if (value === null) {
+      throw new InputError("답의 길이는 전체(full) 또는 짧게(short) 중 하나여야 합니다.", USE_DEFAULT);
+    }
+    return value;
+  }
+
+  /** [일본뇌염 백신 종류, 로타 접종 횟수, 출생 순위, 범위]를 확인해 돌려준다. */
+  function options(jeVaccine, rotaDoses, birthOrder, scope = "preschool") {
+    const je = get(JE_ALIASES, replaceAll(pyStr(orDefault(jeVaccine, "inactivated")), " ", "").toLowerCase());
+    if (je === null) {
+      throw new InputError("일본뇌염 백신 종류는 불활성화(inactivated) 또는 생백신(live) 중 하나여야 합니다.", USE_DEFAULT);
+    }
+    const rotaMessage = "로타바이러스 백신 접종 횟수는 0(모름), 2, 3 중 하나여야 합니다.";
+    const rota = intOr(rotaDoses, 0, rotaMessage);
+    if (![0, 2, 3].includes(rota)) throw new InputError(rotaMessage, USE_DEFAULT);
+    const order = intOr(birthOrder, 1, "출생 순위는 1(첫째), 2(둘째) 같은 숫자여야 합니다.") || 1;   // 0은 '말하지 않음'으로 본다
+    if (order < 1) throw new InputError("출생 순위는 1 이상의 숫자여야 합니다.", USE_DEFAULT);
+    const sc = get(SCOPE_ALIASES, replaceAll(pyStr(orDefault(scope, "preschool")), " ", "").toLowerCase());
+    if (sc === null) {
+      throw new InputError("범위는 취학 전(preschool) 또는 만 12세까지(all) 중 하나여야 합니다.", USE_DEFAULT);
+    }
+    return [je, rota, order, sc];
+  }
+
+  /** 출생부터 취학 전(또는 만 12세)까지 접종·검진·지원금 전체 일정표. */
+  function getChildSchedule({ birth_date, as_of, scope, je_vaccine, rota_doses, birth_order, category, done, detail }) {
+    let birth, ref, expected, je, rota, order, sc, cats, short;
+    try {
+      [birth, ref, expected] = resolveInputs(birth_date, as_of);
+      [je, rota, order, sc] = options(je_vaccine, rota_doses, birth_order, scope);
+      cats = categoriesOf(category);
+      short = detailOf(detail) === "short";
+    } catch (exc) {
+      return fail(exc);
+    }
+    const items = allItems(birth, { jeVaccine: je, rotaDoses: rota, birthOrder: order, scope: sc, asOf: ref,
+                                    categories: cats });
+    const rec = readDone(done, items, birth, ref);
+    for (const it of items) it.done = rec.ids.has(it.id);       // 마쳤다고 한 항목은 표에 '맞음'·'받음'으로 표시한다
+    return { ok: true,
+             markdown: renderSchedule(birth, ref, expected, items, {
+               jeVaccine: je, scope: sc, categories: cats,
+               recordsHead: recordLines(rec, items, { schedule: true, short }),
+               recordsGiven: rec.applied.length > 0, short }) };
+  }
+
+  /** 기준일에 챙겨야 할 일: 기한 있는 일, 지금 맞을 접종, 곧 시작하는 일, 지나간 일. */
+  function getDueNow({ birth_date, as_of, days_ahead, je_vaccine, rota_doses, birth_order, category, done, detail }) {
+    let birth, ref, expected, je, rota, order, cats, days, short;
+    try {
+      [birth, ref, expected] = resolveInputs(birth_date, as_of);
+      [je, rota, order] = options(je_vaccine, rota_doses, birth_order);
+      cats = categoriesOf(category);
+      days = intOr(days_ahead, 90, "앞으로 볼 기간은 7~365일 사이 숫자여야 합니다.") || 90;   // 0은 '말하지 않음'으로 본다
+      days = Math.max(7, Math.min(365, days));
+      short = detailOf(detail) === "short";
+    } catch (exc) {
+      return fail(exc);
+    }
+    // 출산 예정일이면 '기준일'을 예정일로 옮겨 출생 직후 할 일을 미리 보여 준다
+    const viewRef = expected ? birth : ref;
+    const allList = allItems(birth, { jeVaccine: je, rotaDoses: rota, birthOrder: order, scope: "all", asOf: viewRef,
+                                      categories: cats });
+    const rec = readDone(done, allList, birth, ref);
+    for (const it of allList) it.done = rec.ids.has(it.id);
+    const items = allList.filter((i) => !i.done);                // 마쳤다고 한 항목은 뺀다
+    return { ok: true,
+             markdown: renderDue(birth, viewRef, expected, items, days, ref, {
+               recordsHead: recordLines(rec, allList), recordsGiven: rec.applied.length > 0, short,
+               allItems: allList }) };
+  }
+
+  /** 출생신고, 아동수당·부모급여 소급 신청 기한, 부모급여·아동수당 기간, 첫만남이용권 사용 기한. */
+  function getBenefitDeadlines({ birth_date, as_of, birth_order }) {
+    let birth, ref, expected, order;
+    try {
+      [birth, ref, expected] = resolveInputs(birth_date, as_of);
+      [, , order] = options("inactivated", 0, birth_order);
+    } catch (exc) {
+      return fail(exc);
+    }
+    const items = benefitItems(birth, order, ref);
+    return { ok: true, markdown: renderBenefits(birth, ref, expected, items, order) };
+  }
+
+  /** urllib.parse.urlencode: 글자·숫자와 _.-~ 말고는 %XX로 적고 빈칸은 +로 적는다. */
+  function urlencode(pairs) {
+    const quote = (value) => utf8Bytes(pyStr(value)).map((byte) => {
+      const ch = String.fromCharCode(byte);
+      if (/[A-Za-z0-9_.~-]/.test(ch)) return ch;
+      return ch === " " ? "+" : "%" + pad(byte.toString(16).toUpperCase(), 2);
+    }).join("");
+    return pairs.map(([key, value]) => `${quote(key)}=${quote(value)}`).join("&");
+  }
+
+  /** 기준일부터 months_ahead개월 사이의 일정을 캘린더 파일(.ics)과 일정 목록으로 만든다. */
+  function exportCalendar({ birth_date, as_of, months_ahead, je_vaccine, rota_doses, birth_order, done, base_url }) {
+    let birth, ref, expected, je, rota, order, months;
+    try {
+      [birth, ref, expected] = resolveInputs(birth_date, as_of);
+      [je, rota, order] = options(je_vaccine, rota_doses, birth_order);
+      months = intOr(months_ahead, 12, "캘린더에 담을 기간은 1~36개월 사이 숫자여야 합니다.") || 12;   // 0은 '말하지 않음'으로 본다
+      months = Math.max(1, Math.min(36, months));
+    } catch (exc) {
+      return fail(exc);
+    }
+    const allList = allItems(birth, { jeVaccine: je, rotaDoses: rota, birthOrder: order, scope: "all", asOf: ref });
+    const rec = readDone(done, allList, birth, ref);
+    const items = allList.filter((i) => !rec.ids.has(i.id));     // 맞았다고 한 항목은 넣지 않는다
+    // 출산 예정일이면 예정일부터 months개월 치를 담는다(기준일부터 세면 태어나기 전 기간만 잡힌다)
+    const events = buildEvents(birth, ref, items, months, expected ? birth : null);
+    const icsText = buildIcs(birth, ref, events);
+    const head = expected
+      ? [`- 출산 예정일: ${iso(birth)} · 기준일: ${iso(ref)} · 예정일부터 ${months}개월`,
+         "- 예정일 기준 예상 일정입니다. 태어난 뒤 실제 출생일로 다시 만드세요."]
+      : [`- 생년월일: ${iso(birth)} · 기준일: ${iso(ref)} · 앞으로 ${months}개월`];
+    const lines = ["## 캘린더에 넣을 일정", ...head, ...recordLines(rec, allList),
+                   `- 일정 ${events.length}건 (모두 종일 일정, 전날 오전 9시 알림)`, ""];
+    for (const e of events) lines.push(`- ${iso(e.date)} ${e.summary}`);
+    if (events.length === 0) lines.push("이 기간에 새로 시작하거나 끝나는 일정이 없습니다.");
+    const result = { ok: true };
+    if (truthy(base_url)) {
+      const query = [["birth_date", iso(birth)], ["as_of", iso(ref)], ["months_ahead", months],
+                     ["je_vaccine", je], ["rota_doses", rota], ["birth_order", order]];
+      if (rec.given) query.push(["done", doneTokens(done).join(", ")]);     // 내려받는 파일에도 같은 기록을 적용한다
+      result.download_url = `${base_url.replace(/\/+$/, "")}/calendar.ics?${urlencode(query)}`;
+      lines.push("", `캘린더 파일 받기: ${result.download_url}`,
+                 "받은 파일을 열면 휴대폰이나 컴퓨터의 캘린더 앱에 일정이 한꺼번에 들어갑니다.");
+    } else if (events.length > 0) {
+      lines.push("", "캘린더 파일(.ics)이 필요하면 말씀해 주세요. 파일 내용을 드립니다.");
+    }
+    result.markdown = lines.join("\n");
+    result.ics = icsText;
+    return result;
+  }
+
+  /** 1차 접종일로 다음 접종일이 정해지는 백신(A형간염, 일본뇌염, 인플루엔자)의 다음 접종일. */
+  function getNextDose({ birth_date, vaccine, first_dose_date, as_of }) {
+    let birth, ref, expected, rule, first;
+    try {
+      [birth, ref, expected] = resolveInputs(birth_date, as_of);
+      const key = get(rules.NEXT_DOSE_ALIASES, replaceAll(pyStr(orDefault(vaccine, "")), " ", "").toLowerCase());
+      if (key === null) {
+        throw new InputError(rules.NEXT_DOSE_NOT_SUPPORTED,
+                             "A형간염(hepa), 일본뇌염 불활성화(je_inactivated), 일본뇌염 생백신(je_live), " +
+                             "인플루엔자(flu) 중에서 알려 주세요.");
+      }
+      rule = rules.NEXT_DOSE[key];
+      try {
+        first = parseDate(first_dose_date, "1차 접종일");
+      } catch (exc) {
+        if (!(exc instanceof DateInputError)) throw exc;
+        throw new InputError(exc.message, "1차를 맞은 날을 2026-08-03 같은 형식으로 알려 주세요.");
+      }
+      const check = "접종 기록(예방접종도우미)을 확인하거나 의료기관에 문의하세요.";
+      if (expected) {
+        throw new InputError(`생년월일 ${iso(birth)}이(가) 기준일 ${iso(ref)}보다 뒤입니다. ` +
+                             "다음 접종일은 1차를 맞은 아이만 계산합니다.",
+                             "생년월일을 다시 확인해 알려 주세요.");
+      }
+      if (first < birth) {
+        throw new InputError(`1차 접종일 ${iso(first)}이(가) 생년월일 ${iso(birth)}보다 이릅니다.`,
+                             "생년월일과 1차 접종일을 다시 확인해 알려 주세요.");
+      }
+      const earliestFirst = addMonths(birth, rule.first_min_months);
+      if (first < earliestFirst) {
+        throw new InputError(
+          `${rule.name} 1차는 생후 ${rule.first_min_months}개월(${iso(earliestFirst)})부터 맞습니다. ` +
+          `알려 주신 1차 접종일 ${iso(first)}은(는) 그보다 이릅니다.`, check);
+      }
+      if (truthy(rule.standard_first)) {
+        const [lo, hi] = rule.standard_first;
+        const lastStandard = addDays(addMonths(birth, hi + 1), -1);
+        if (first > lastStandard) {
+          throw new InputError(
+            `${rule.name} 1차를 표준 시기(생후 ${lo}~${hi}개월, ${iso(lastStandard)}까지)보다 늦게 맞은 경우 ` +
+            "접종 횟수와 간격이 달라질 수 있어 계산하지 않습니다.", "의료기관에서 남은 접종 일정을 확인하세요.");
+        }
+      }
+      if (truthy(rule.max_first_age_years) && first >= addYears(birth, rule.max_first_age_years)) {
+        throw new InputError(
+          `${rule.name}를 만 ${rule.max_first_age_years}세 이후에 처음 맞았다면 1회로 끝납니다.`,
+          "다음 접종은 다음 절기에 맞으면 됩니다.");
+      }
+    } catch (exc) {
+      return fail(exc);
+    }
+
+    const rows = [];
+    for (const [title, months, basis, recommend, standard] of rule.doses) {
+      const earliest = (typeof months === "string") ? addDays(first, 7 * parseInt(months)) : addMonths(first, months);
+      let text;
+      if (truthy(recommend)) {
+        const [lo, hi, alt] = recommend;
+        text = `1차 뒤 ${lo}~${hi}개월: ${iso(addMonths(first, lo))} ~ ${iso(addMonths(first, hi))} ` +
+               `(박타 백신은 ${iso(addMonths(first, alt))}까지)`;
+      } else if (truthy(standard)) {
+        const [lo, hi] = standard;
+        text = `생후 ${lo}~${hi}개월: ${iso(addMonths(birth, lo))} ~ ` +
+               `${iso(addDays(addMonths(birth, hi + 1), -1))}`;
+      } else {
+        text = basis;
+      }
+      rows.push({ title, earliest, basis, recommended: text });
+    }
+    return { ok: true, markdown: renderNextDose(birth, ref, first, rule, rows) };
+  }
+
+  // ═════════════════════════════════════════════════════════════
+  // 7. dispatch.py — 도구 이름과 인자를 받아 '돌려줄 글'을 만든다
+  // ═════════════════════════════════════════════════════════════
+  const TOOL_FUNCS = {
+    get_due_now: getDueNow,
+    get_child_schedule: getChildSchedule,
+    get_benefit_deadlines: getBenefitDeadlines,
+    get_next_dose: getNextDose,
+    export_calendar: exportCalendar,
+  };
+  const REQUIRED = rules.dispatch.REQUIRED;       // 꼭 있어야 하는 인자: 이름 → [이용자에게 보일 말, 고치는 법]
+  const TOOL_ARGS = rules.dispatch.TOOL_ARGS;     // 도구별 인자 목록: { allowed: 받는 인자, required: 꼭 있어야 하는 인자 }
+
+  /**
+   * 도구를 실행해 결과 객체를 돌려준다. 모르는 인자와 빈 값(null, "")은 버린다.
+   * 계산 도중 예상하지 못한 오류가 나도 멈추지 않고 안내 문장을 돌려준다. 모르는 도구 이름일 때만 예외를 던진다.
+   */
+  function runRaw(toolName, args, baseUrl = null) {
+    if (typeof toolName !== "string" || !has(TOOL_FUNCS, toolName)) throw new Error(`알 수 없는 도구: ${String(toolName)}`);
+    const spec = TOOL_ARGS[toolName];
+    const kwargs = {};
+    for (const k of spec.allowed) {
+      if (has(args, k) && args[k] !== null && args[k] !== undefined && args[k] !== "") kwargs[k] = args[k];
+    }
+    for (const name of Object.keys(REQUIRED)) {
+      const [label, hint] = REQUIRED[name];
+      if (spec.required.includes(name) && !has(kwargs, name)) {
+        return { ok: false, error: `${label}이(가) 필요합니다.`, how_to_fix: hint };
+      }
+    }
+    if (toolName === "export_calendar") kwargs.base_url = baseUrl;
+    try {
+      return TOOL_FUNCS[toolName](kwargs);
+    } catch (exc) {           // 예상하지 못한 계산 오류도 안내 문장으로 돌려준다(어느 길로 불러도 멈추지 않게)
+      return { ok: false, error: "입력값으로 계산하는 중 문제가 생겼습니다.",
+               how_to_fix: "생년월일과 기준일을 2025-06-15 같은 형식으로 다시 알려 주세요." };
+    }
+  }
+
+  // 답의 기본 형식. 파이썬 서버는 환경 변수 ANSWER_FORMAT으로 바꿀 수 있지만 체험 화면은 늘 markdown이다.
+  const DEFAULT_FORMAT = "markdown";
+
+  /**
+   * 도구를 실행해 { text: 글, failed: 오류 여부 }를 돌려준다.
+   * format: "markdown"(기본) | "text"(표와 강조 기호가 없는 글) | "ics"(export_calendar만, 캘린더 파일 내용).
+   * 예외를 던지는 것은 파이썬과 같이 두 경우뿐이다: 모르는 도구 이름, 객체가 아닌 args.
+   */
+  function runText(toolName, args, baseUrl = null) {
+    if (truthy(args) && (typeof args !== "object" || Array.isArray(args))) {
+      throw new TypeError("args는 { birth_date: … } 같은 객체여야 합니다.");
+    }
+    const given = truthy(args) ? args : {};
+    const fmt = pyStr(orDefault(get(given, "format"), DEFAULT_FORMAT)).toLowerCase();
+    const result = runRaw(toolName, given, baseUrl);
+    if (result.ok && toolName === "export_calendar" && fmt === "ics") return { text: result.ics, failed: false };
+    if (fmt === "json") throw new Error("format: \"json\"은 체험 화면용 엔진에서 지원하지 않습니다.");
+    if (!result.ok) return { text: `계산하지 못했습니다: ${result.error}\n${result.how_to_fix}`, failed: true };
+    if (fmt === "text") return { text: toPlain(result.markdown), failed: false };
+    return { text: result.markdown, failed: false };
+  }
+
+  const api = { runText, todayKst };
+  return api;
+}
+
+if (typeof module !== "undefined" && module.exports) module.exports = { create };
+else globalThis.Ttaemachum = { create };
+
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  var RULES = JSON.parse(document.getElementById("rules-data").textContent);
+  var engine = globalThis.Ttaemachum.create(RULES);
+  var $ = function (id) { return document.getElementById(id); };
+
+  var TOOLS = [
+    { id: "get_due_now", label: "지금 챙길 일" },
+    { id: "get_child_schedule", label: "전체 일정표" },
+    { id: "get_benefit_deadlines", label: "지원금 기한" },
+    { id: "get_next_dose", label: "다음 접종일" },
+    { id: "export_calendar", label: "캘린더" }
+  ];
+  // 기획서의 테스트 시나리오와 같은 입력(번호도 기획서의 시나리오 번호)
+  var SCENARIO_ASOF = "2026-12-15";
+  var EXAMPLES = [
+    { no: "1", label: "신생아", tool: "get_due_now", birth: "2026-11-20",
+      q: "2026년 11월 20일에 태어난 첫째예요. 2026년 12월 15일 기준으로 지금 챙길 일을 알려 주세요." },
+    { no: "2", label: "18개월", tool: "get_due_now", birth: "2025-06-15",
+      q: "2025년 6월 15일생 아이예요. 2026년 12월 15일 기준으로 지금 할 일과 놓친 게 있는지 봐 주세요." },
+    { no: "3", label: "전체 일정표", tool: "get_child_schedule", birth: "2025-06-15",
+      q: "2025년 6월 15일생 아이의 전체 일정표를 2026년 12월 15일 기준으로 만들어 주세요." },
+    { no: "4", label: "둘째 지원금", tool: "get_benefit_deadlines", birth: "2026-11-20", order: "2",
+      q: "둘째가 2026년 11월 20일에 태어났어요. 2026년 12월 15일 기준으로 출생신고와 지원금 기한을 알려 주세요." },
+    { no: "5", label: "캘린더", tool: "export_calendar", birth: "2026-11-20",
+      q: "2026년 11월 20일생 아이의 앞으로 1년 일정을 2026년 12월 15일 기준으로 캘린더에 넣을 수 있게 해 주세요." },
+    { no: "6", label: "출산 예정일", tool: "get_due_now", birth: "2027-03-02",
+      q: "출산 예정일이 2027년 3월 2일이에요. 2026년 12월 15일 기준으로 태어나면 뭘 챙겨야 하는지 알려 주세요." },
+    { no: "9", label: "A형간염 2차", tool: "get_next_dose", birth: "2025-06-15", vaccine: "hepa", first: "2026-08-03",
+      q: "2025년 6월 15일생 아이가 A형간염 1차를 2026년 8월 3일에 맞았어요. 2026년 12월 15일 기준으로 2차는 언제 맞으면 되나요?" },
+    { no: "10", label: "맞은 접종 빼기", tool: "get_due_now", birth: "2025-06-15", done: "생후 12개월까지",
+      q: "2025년 6월 15일생인데 12개월 접종까지 다 맞았어요. 2026년 12월 15일 기준으로 남은 걸 알려 주세요." }
+  ];
+  var VACCINE_NAME = { hepa: "A형간염", je_inactivated: "일본뇌염(불활성화 백신)", je_live: "일본뇌염(생백신)", flu: "인플루엔자" };
+
+  var state = { tool: "get_due_now", example: null, raw: false, text: "", ics: "" };
+
+  // ── 글 만들기 ──────────────────────────────────────────────
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function chipClass(s) {
+    if (/^지금|^지급 기간/.test(s)) return "now";
+    if (/^\d+일 남음/.test(s)) return "due";
+    if (/^D-\d+/.test(s)) return "soon";
+    if (/지남|끝남/.test(s)) return "past";
+    return "";
+  }
+  function inline(raw) {
+    var s = esc(raw);
+    s = s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/https:\/\/(?:[A-Za-z0-9.\-\/_%?=#~:]|&amp;)+/g, function (u) {
+      var clean = u.replace(/[.:]+$/, "");
+      return '<a href="' + clean + '" target="_blank" rel="noopener noreferrer">' + clean + "</a>" + u.slice(clean.length);
+    });
+    // 날짜가 줄바꿈으로 갈라지지 않게(주소 안의 날짜는 건드리지 않는다)
+    s = s.replace(/\d{4}-\d{2}-\d{2}/g, function (m, off, str) {
+      return str.charAt(off - 1) === "=" ? m : '<span class="nw">' + m + "</span>";
+    });
+    s = s.replace(/\((\d+일 남음)\)/g, '<span class="chip due">$1</span>');
+    s = s.replace(/\((D-\d+)\)/g, '<span class="chip soon">$1</span>');
+    return s;
+  }
+  function h3Class(t) {
+    if (/끝나는 기한|기한이 가까운/.test(t)) return "due";
+    if (/바로 챙길|지금 권장|지금 받|받게 될/.test(t)) return "now";
+    if (/시작하는 일/.test(t)) return "soon";
+    if (/기간이 지난/.test(t)) return "past";
+    return "";
+  }
+  function listItem(raw) {
+    var m = /^\*\*(.+?)\*\* — (.*)$/.exec(raw);
+    if (m) return '<li class="row"><span class="t">' + inline(m[1]) + '</span><span class="m">' + inline(m[2]) + "</span></li>";
+    var e = /^(\d{4}-\d{2}-\d{2}) \[(.+?)\] (.*)$/.exec(raw);
+    if (e) {
+      var cls = /시작/.test(e[2]) ? "soon" : "due";
+      return '<li class="ev"><span class="d">' + esc(e[1]) + '</span><span class="chip ' + cls + '">' + esc(e[2]) +
+        "</span><span>" + inline(e[3]) + "</span></li>";
+    }
+    return "<li>" + inline(raw) + "</li>";
+  }
+  function askItem(raw) {
+    var m = /^(".+?") — (.*)$/.exec(raw);
+    if (!m) return listItem(raw);
+    return '<li><button type="button" class="ask-btn" data-ask="' + esc(m[1]) + '">' + esc(m[1]) +
+      '</button><span class="m">' + inline(m[2]) + "</span></li>";
+  }
+  function cells(row) {
+    return row.replace(/^\|/, "").replace(/\|\s*$/, "").split("|").map(function (c) { return c.trim(); });
+  }
+  function table(rows) {
+    var head = cells(rows[0]);
+    var si = head.indexOf("상태");
+    var h = '<div class="tbl"><table><thead><tr>' +
+      head.map(function (c) { return '<th scope="col">' + inline(c) + "</th>"; }).join("") + "</tr></thead><tbody>";
+    rows.slice(2).forEach(function (row) {
+      var r = cells(row);
+      var st = si >= 0 ? chipClass(r[si] || "") : "";
+      h += "<tr" + (st === "past" ? ' class="past"' : "") + ">" + r.map(function (c, j) {
+        var label = ' data-label="' + esc(head[j] || "") + '"';
+        if (j === si && st) return "<td" + label + '><span class="chip ' + st + '">' + inline(c) + "</span></td>";
+        return "<td" + label + (/^\d{4}-\d{2}/.test(c) ? ' class="d"' : "") + ">" + inline(c) + "</td>";
+      }).join("") + "</tr>";
+    });
+    return h + "</tbody></table></div>";
+  }
+  function renderMarkdown(text) {
+    var lines = text.split("\n"), out = [], i = 0, lists = 0, nextList = "";
+    while (i < lines.length) {
+      var line = lines[i];
+      if (line.indexOf("## ") === 0) { out.push("<h2>" + inline(line.slice(3)) + "</h2>"); i++; continue; }
+      if (line.indexOf("### ") === 0) {
+        var t = line.slice(4), c = h3Class(t);
+        if (t === "이어서 물어볼 수 있어요") nextList = "asks";
+        out.push("<h3" + (c ? ' class="' + c + '"' : "") + ">" + inline(t) + "</h3>"); i++; continue;
+      }
+      if (line === "**근거**") { out.push("<h3>근거</h3>"); nextList = "srcs"; i++; continue; }
+      if (line.indexOf("- ") === 0) {
+        var items = [];
+        while (i < lines.length && lines[i].indexOf("- ") === 0) { items.push(lines[i].slice(2)); i++; }
+        var cls = nextList || (lists === 0 ? "facts" : "");
+        nextList = ""; lists++;
+        out.push("<ul" + (cls ? ' class="' + cls + '"' : "") + ">" + items.map(cls === "asks" ? askItem : listItem).join("") + "</ul>");
+        continue;
+      }
+      if (line.charAt(0) === "|") {
+        var rows = [];
+        while (i < lines.length && lines[i].charAt(0) === "|") { rows.push(lines[i]); i++; }
+        out.push(rows.length >= 2 ? table(rows) : "<p>" + inline(rows[0]) + "</p>");
+        continue;
+      }
+      if (line.trim() === "") { i++; continue; }
+      var pc = line.indexOf("근거:") === 0 ? "src" : (line.indexOf("이 일정은") === 0 ? "note" :
+        (/^\*\*(태어나면 먼저|먼저|다음에) 챙길 일\*\*/.test(line) ? "lead" : ""));
+      out.push("<p" + (pc ? ' class="' + pc + '"' : "") + ">" + inline(line) + "</p>"); i++;
+    }
+    return out.join("");
+  }
+
+  // ── 입력 읽기 ──────────────────────────────────────────────
+  function radio(name) {
+    var el = document.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : "";
+  }
+  function setRadio(name, value) {
+    var el = document.querySelector('input[name="' + name + '"][value="' + value + '"]');
+    if (el) el.checked = true;
+  }
+  function korDate(iso) {
+    var p = iso.split("-");
+    return Number(p[0]) + "년 " + Number(p[1]) + "월 " + Number(p[2]) + "일";
+  }
+  function buildArgs() {
+    var a = { birth_date: $("birth").value };
+    var tool = state.tool, asof = $("asof").value;
+    var order = radio("order"), je = radio("je"), rota = radio("rota");
+    if (tool === "get_next_dose") {
+      a.vaccine = $("vaccine").value;
+      if ($("first").value) a.first_dose_date = $("first").value;
+    }
+    if (asof) a.as_of = asof;
+    if (tool === "get_due_now" && $("days").value !== "90") a.days_ahead = Number($("days").value);
+    if (tool === "get_child_schedule" && $("scope").value !== "preschool") a.scope = $("scope").value;
+    if ((tool === "get_due_now" || tool === "get_child_schedule") && $("category").value !== "all") a.category = $("category").value;
+    if (tool === "export_calendar" && $("months").value !== "12") a.months_ahead = Number($("months").value);
+    var done = $("done").value.trim();
+    if (done && (tool === "get_due_now" || tool === "get_child_schedule" || tool === "export_calendar")) a.done = done;
+    if ((tool === "get_due_now" || tool === "get_child_schedule") && $("detail").value === "short") a.detail = "short";
+    if (tool !== "get_benefit_deadlines" && tool !== "get_next_dose") {
+      if (je === "live") a.je_vaccine = "live";
+      if (rota !== "0") a.rota_doses = Number(rota);
+    }
+    if (tool !== "get_next_dose" && order === "2") a.birth_order = 2;
+    return a;
+  }
+  function callText(tool, a) {
+    return tool + "(" + Object.keys(a).map(function (k) {
+      return k + "=" + (typeof a[k] === "number" ? a[k] : '"' + a[k] + '"');
+    }).join(", ") + ")";
+  }
+  function questionText(tool, a) {
+    var ref = a.as_of || engine.todayKst();
+    var expected = a.birth_date > ref;
+    var basis = a.as_of ? korDate(a.as_of) + " 기준으로 " : "";
+    var second = a.birth_order === 2;
+    var extra = "";
+    if (a.je_vaccine === "live") extra += " 일본뇌염은 생백신으로 맞혔어요.";
+    if (a.rota_doses) extra += " 로타바이러스 백신은 " + a.rota_doses + "회짜리예요.";
+    if (a.done) {
+      var upto = /^생후 (\d+)개월까지$/.exec(a.done);
+      extra += upto ? " " + upto[1] + "개월 접종까지 다 맞았어요." : " 이미 맞힌 것: " + a.done + ".";
+    }
+    if (a.detail === "short") extra += " 짧게 보여 주세요.";
+    var who = expected
+      ? "출산 예정일이 " + korDate(a.birth_date) + "이에요." + (second ? " 둘째예요." : "")
+      : (second ? "둘째가 " + korDate(a.birth_date) + "에 태어났어요." : korDate(a.birth_date) + "에 태어난 아이예요.");
+    if (tool === "get_due_now") {
+      var what = { vaccine: "접종", checkup: "검진", benefit: "지원금" }[a.category] || "일";
+      var span = { 30: "한 달 안에 ", 60: "다음 달까지 ", 180: "앞으로 180일 안에 ", 365: "앞으로 1년 안에 " }[a.days_ahead] || "";
+      if (expected) return who + " " + basis + "태어나면 " + span + "챙겨야 할 " + what + "을 알려 주세요." + extra;
+      return who + " " + basis + (span || "지금 ") + "챙길 " + what + "을 알려 주세요." + extra;
+    }
+    if (tool === "get_child_schedule") {
+      var only = { vaccine: "접종 ", checkup: "검진 ", benefit: "지원금 " }[a.category] || "전체 ";
+      return who + " " + (a.scope === "all" ? "만 12세까지 " : "") + only + "일정표를 " + basis + "만들어 주세요." + extra;
+    }
+    if (tool === "get_benefit_deadlines") return who + " " + basis + "출생신고와 지원금 기한을 알려 주세요.";
+    if (tool === "get_next_dose") {
+      var v = VACCINE_NAME[a.vaccine] || a.vaccine;
+      var first = a.first_dose_date ? korDate(a.first_dose_date) + "에" : "(1차 접종일)에";
+      return korDate(a.birth_date) + "생 아이가 " + v + " 1차를 " + first + " 맞았어요. " + basis + "다음 접종은 언제 맞으면 되나요?";
+    }
+    var len = { 6: "6개월", 24: "2년", 36: "3년" }[a.months_ahead] || "1년";
+    return who + " 앞으로 " + len + " 일정을 " + basis + "캘린더에 넣을 수 있게 해 주세요." + extra;
+  }
+
+  // ── 그리기 ────────────────────────────────────────────────
+  function say(msg) {
+    $("said").textContent = msg;
+    clearTimeout(say.timer);
+    say.timer = setTimeout(function () { $("said").textContent = ""; }, 2500);
+  }
+  function update() {
+    var tool = state.tool;
+    Array.prototype.forEach.call($("tabs").children, function (b) {
+      b.setAttribute("aria-pressed", b.dataset.tool === tool ? "true" : "false");
+    });
+    Array.prototype.forEach.call($("opts").children, function (f) {
+      f.hidden = f.dataset.for.split(" ").indexOf(tool) < 0;
+    });
+    Array.prototype.forEach.call($("examples").children, function (b) {
+      b.setAttribute("aria-pressed", state.example === b.dataset.no ? "true" : "false");
+    });
+    var today = engine.todayKst();
+    $("asof-hint").textContent = $("asof").value
+      ? "이 날짜를 오늘로 보고 계산합니다."
+      : "비워 두면 오늘(" + today + ", 한국 시간) 기준으로 계산합니다.";
+    $("exnote").hidden = !state.example;
+    if (state.example) $("exnote").textContent = "기획서 시나리오 " + state.example + "의 예시 입력입니다. 입력 칸의 날짜를 아이 생년월일로 바꿔 보세요.";
+
+    var a = buildArgs();
+    $("ics-box").hidden = true;
+    if (!a.birth_date) {
+      $("ask").hidden = true; $("bar").hidden = true; $("raw").hidden = true; $("result").hidden = false;
+      $("result").innerHTML = '<p class="empty">생년월일(또는 출산 예정일)을 넣으면 여기에 결과가 나옵니다.</p>';
+      state.text = ""; return;
+    }
+    $("ask").hidden = false;
+    var shown = EXAMPLES.filter(function (x) { return x.no === state.example; })[0];
+    $("question").textContent = shown ? shown.q : questionText(tool, a);
+    $("call").textContent = callText(tool, a);
+
+    var res;
+    try { res = engine.runText(tool, a); }
+    catch (err) { res = { text: "계산하지 못했습니다: 화면에서 계산하는 중 문제가 생겼습니다.\n입력값을 확인해 주세요.", failed: true }; }
+    state.text = res.text;
+    $("raw").textContent = res.text;
+    if (res.failed) {
+      $("result").innerHTML = '<div class="fail">' + res.text.split("\n").map(function (l) { return "<p>" + inline(l) + "</p>"; }).join("") + "</div>";
+    } else {
+      $("result").innerHTML = renderMarkdown(res.text);
+    }
+    $("bar").hidden = false;
+    $("result").hidden = state.raw;
+    $("raw").hidden = !state.raw;
+    $("toggle-raw").setAttribute("aria-pressed", state.raw ? "true" : "false");
+
+    if (tool === "export_calendar" && !res.failed) {
+      var ics;
+      try { ics = engine.runText(tool, Object.assign({}, a, { format: "ics" })); } catch (err2) { ics = null; }
+      if (ics && !ics.failed) { state.ics = ics.text; $("ics").textContent = ics.text; $("ics-box").hidden = false; }
+    }
+  }
+  function copy(text, okMsg, fallbackEl) {
+    function fallback() {
+      if (fallbackEl) {
+        fallbackEl.hidden = false;
+        var range = document.createRange(); range.selectNodeContents(fallbackEl);
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+      }
+      say("자동으로 복사하지 못했습니다. 선택된 글을 직접 복사해 주세요.");
+    }
+    try {
+      navigator.clipboard.writeText(text).then(function () { say(okMsg); }, fallback);
+    } catch (err) { fallback(); }
+  }
+
+  // ── 이벤트 ────────────────────────────────────────────────
+  TOOLS.forEach(function (t) {
+    var b = document.createElement("button");
+    b.type = "button"; b.dataset.tool = t.id; b.id = "tab-" + t.id; b.textContent = t.label;
+    b.addEventListener("click", function () { state.tool = t.id; state.example = null; update(); });
+    $("tabs").appendChild(b);
+  });
+  function applyExample(ex) {
+    $("birth").value = ex.birth; $("asof").value = SCENARIO_ASOF;
+    setRadio("order", ex.order || "1"); setRadio("je", "inactivated"); setRadio("rota", "0");
+    $("days").value = "90"; $("scope").value = "preschool"; $("category").value = "all"; $("months").value = "12";
+    $("vaccine").value = ex.vaccine || "hepa"; $("first").value = ex.first || "";
+    $("done").value = ex.done || ""; $("detail").value = "full";
+    state.tool = ex.tool; state.example = ex.no;
+    update();
+  }
+  EXAMPLES.forEach(function (ex) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "ex"; b.dataset.no = ex.no; b.id = "ex-" + ex.no;
+    var n = document.createElement("b"); n.textContent = ex.no;
+    b.appendChild(n); b.appendChild(document.createTextNode(ex.label));
+    b.addEventListener("click", function () { applyExample(ex); });
+    $("examples").appendChild(b);
+  });
+  function edited() { state.example = null; update(); }
+  $("inputs").addEventListener("input", edited);
+  $("inputs").addEventListener("change", edited);
+  $("inputs").addEventListener("submit", function (e) { e.preventDefault(); });
+  $("opts").addEventListener("input", edited);
+  $("opts").addEventListener("change", edited);
+  $("asof-today").addEventListener("click", function () { $("asof").value = ""; edited(); });
+  $("copy").addEventListener("click", function () { copy(state.text, "결과 글을 복사했습니다.", $("raw")); });
+  $("copy-ics").addEventListener("click", function () { copy(state.ics, "캘린더 파일 내용을 복사했습니다.", $("ics")); });
+  $("toggle-raw").addEventListener("click", function () { state.raw = !state.raw; update(); });
+  // '이어서 물어볼 수 있어요'를 누르면 에이전트가 부를 도구의 탭으로 옮긴다
+  $("result").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest(".ask-btn") : null;
+    if (!b) return;
+    var ask = b.getAttribute("data-ask") || "";
+    if (/자세히/.test(ask)) { $("detail").value = "full"; state.example = null; update(); $("detail").focus(); return; }
+    if (/다 맞았어요/.test(ask)) {
+      $("done").scrollIntoView({ block: "nearest" }); $("done").focus();
+      if (!$("done").value) say("왼쪽 '이미 맞은 접종' 칸에 적어 보세요. 예: 생후 12개월까지");
+      return;
+    }
+    var tool = /캘린더/.test(ask) ? "export_calendar" : /전체 일정표/.test(ask) ? "get_child_schedule" :
+      /지금 챙길 일/.test(ask) ? "get_due_now" : /A형간염/.test(ask) ? "get_next_dose" : null;
+    if (!tool) return;
+    state.tool = tool; state.example = null;
+    if (tool === "get_next_dose") { $("vaccine").value = "hepa"; }
+    update();
+    var tab = $("tab-" + tool);
+    if (tab) { tab.scrollIntoView({ block: "nearest" }); tab.focus(); }
+    if (tool === "get_next_dose") { $("first").focus(); }
+  });
+
+  $("foot").textContent = "기준 자료 " + RULES.DATA_VERSION + " · 계산 엔진 " + RULES.version +
+    " · 날짜마다 근거가 된 고시·지침·법령은 결과 아래에 적혀 있습니다. 파이썬으로 만든 도구와 이 화면의 계산은 3만 건의 입력으로 글자 하나까지 같은지 맞춰 보았습니다.";
+
+  // 이렇게 도와줘요: 서버 도구가 기획서 시나리오 입력으로 실제로 돌려준 답
+  var SAMPLES = JSON.parse(document.getElementById("samples-data").textContent);
+  SAMPLES.forEach(function (smp) {
+    var box = document.createElement("article");
+    box.className = "scene";
+    var pts = smp.points.map(function (t) { return "<li>" + inline(t) + "</li>"; }).join("");
+    box.innerHTML = '<p class="scene-label">' + esc(smp.label) + '</p>' +
+      '<p class="bubble user">' + esc(smp.ask) + '</p>' +
+      '<div class="bubble bot"><p class="lead">' + inline(smp.lead) + '</p>' + (pts ? "<ul>" + pts + "</ul>" : "") + '</div>' +
+      '<details><summary>전체 답 보기</summary><div class="md"></div></details>';
+    var det = box.querySelector("details");
+    det.addEventListener("toggle", function () {
+      var md = det.querySelector(".md");
+      if (det.open && !md.innerHTML) md.innerHTML = renderMarkdown(smp.markdown);
+    });
+    $(smp.main ? "scenes" : "scenes-more").appendChild(box);
+  });
+
+  // 첫 화면은 기획서 시나리오 1(예시)로 연다
+  applyExample(EXAMPLES[0]);
+})();
+</script>

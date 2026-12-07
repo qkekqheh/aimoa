@@ -1,0 +1,1838 @@
+{
+ "DATA_VERSION": "2026-11-28",
+ "SOURCES": {
+  "NIP_STD": {
+   "short": "「예방접종의 실시기준 및 방법」 별표1(질병관리청고시 제2026-13호)",
+   "title": "「예방접종의 실시기준 및 방법」 별표1 국가예방접종 대상 및 표준접종시기 (질병관리청고시 제2026-13호, 2026.10.1. 시행)",
+   "org": "질병관리청",
+   "url": "https://www.kdca.go.kr/bbs/kdca/55/310147/download.do"
+  },
+  "NIP_GUIDE": {
+   "short": "2026년 국가예방접종 지침(질병관리청)",
+   "title": "2026년 국가예방접종 지침(의료기관용) — 접종 시기 기준, 접종 권장시기 표, 로타바이러스 접종 연령 제한, 지연 접종 안내 (2026.10.2. 수정본)",
+   "org": "질병관리청",
+   "url": "https://www.kdca.go.kr/bbs/kdca/55/310147/download.do"
+  },
+  "NIP_INTRO": {
+   "short": "예방접종도우미 국가예방접종사업 소개(질병관리청)",
+   "title": "예방접종도우미 '국가예방접종사업 소개' — 지원 백신과 지원 연령 (최종검토 2026.7.14.)",
+   "org": "질병관리청",
+   "url": "https://nip.kdca.go.kr/irhp/infm/goVcntInfo.do?menuLv=1&menuCd=131"
+  },
+  "FLU_2026": {
+   "short": "2026-2027절기 인플루엔자 국가예방접종 보도자료(질병관리청)",
+   "title": "2026-2027절기 인플루엔자 국가예방접종 보도자료 (2026.8.25.)",
+   "org": "질병관리청",
+   "url": "https://www.kdca.go.kr/bbs/kdca/42/312308/artclView.do"
+  },
+  "CHECKUP_RULE": {
+   "short": "「건강검진 실시기준」 제8조(보건복지부고시 제2026-6호)",
+   "title": "「건강검진 실시기준」 제8조제2항 영유아건강검진·영유아구강검진 실시 시기 (보건복지부고시 제2026-6호, 2026.1.7. 시행)",
+   "org": "보건복지부",
+   "url": "https://www.law.go.kr/admRulInfoP.do?admRulSeq=2100000272270"
+  },
+  "CHECKUP_PORTAL": {
+   "short": "국가건강정보포털 '영유아 건강검진'",
+   "title": "국가건강정보포털 '영유아 건강검진'",
+   "org": "질병관리청 국가건강정보포털",
+   "url": "https://health.kdca.go.kr/healthinfo/biz/health/ntcnInfo/healthSourc/thtimtCntnts/thtimtCntntsView.do?thtimt_cntnts_sn=131"
+  },
+  "CHILD_ACT": {
+   "short": "「아동수당법」 제4조·제10조·제10조의2",
+   "title": "「아동수당법」 제4조·제10조·제10조의2, 부칙(법률 제21489호) 제2조 (2026.9.10. 시행)",
+   "org": "보건복지부",
+   "url": "https://www.law.go.kr/법령/아동수당법"
+  },
+  "CHILD_DECREE": {
+   "short": "「아동수당법 시행령」 제2조·제9조·제10조의3",
+   "title": "「아동수당법 시행령」 제2조·제9조·제10조의3 (2026.9.10. 시행)",
+   "org": "보건복지부",
+   "url": "https://www.law.go.kr/법령/아동수당법시행령"
+  },
+  "FAMILY_ACT": {
+   "short": "「가족관계의 등록 등에 관한 법률」 제37조·제44조",
+   "title": "「가족관계의 등록 등에 관한 법률」 제37조제1항(신고기간의 기산점)·제44조제1항(출생신고)",
+   "org": "법원행정처",
+   "url": "https://www.law.go.kr/법령/가족관계의등록등에관한법률"
+  },
+  "CHILD_ACT_2027": {
+   "short": "「아동수당법」 일부개정(법률 제22101호, 2027.1.21. 시행)",
+   "title": "「아동수당법」 일부개정 제10조·제10조의2, 부칙 제2조 (법률 제22101호, 2026.10.20. 공포, 2027.1.21. 시행)",
+   "org": "보건복지부",
+   "url": "https://www.law.go.kr/법령/아동수당법"
+  },
+  "BOKJIRO_PARENT": {
+   "short": "복지로 2026년 부모급여 지원 안내",
+   "title": "복지로 '2026년 부모급여 지원 안내' (2026.1.13.)",
+   "org": "보건복지부",
+   "url": "https://www.bokjiro.go.kr/ssis-tbu/cms/pc/customer/notice/1309189_1141.html"
+  }
+ },
+ "WHERE": {
+  "접종": "보건소 또는 국가예방접종 위탁의료기관에서 무료로 맞습니다. 가까운 위탁의료기관은 예방접종도우미(https://nip.kdca.go.kr)에서 찾을 수 있어요.",
+  "검진": "영유아 검진기관으로 지정된 병·의원에서 받습니다. 검진기관과 아이의 정확한 검진 가능 기간은 국민건강보험공단(https://www.nhis.or.kr, The건강보험 앱)에서 확인할 수 있어요.",
+  "지원금": "부모급여는 전국 읍·면·동 행정복지센터(출생신고와 함께 신청 가능)나 복지로(https://www.bokjiro.go.kr)·정부24(https://www.gov.kr)에서 신청합니다. 아동수당·첫만남이용권 신청 방법은 행정복지센터나 보건복지상담센터(129)에 확인하세요."
+ },
+ "DISCLAIMER": "이 일정은 공식 기준으로 계산한 안내이며 진단이나 처방이 아닙니다. 아이의 건강 상태에 따라 일정이 달라질 수 있으니, 접종이 늦어졌거나 궁금한 점이 있으면 의료기관·보건소 또는 질병관리청 콜센터(1339)와 상담하세요.",
+ "NOT_COVERED_NOTE": "표의 접종은 국가예방접종(무료) 기준입니다. BCG 경피용, 일부 일본뇌염 생백신, HPV 9가처럼 국가예방접종에 포함되지 않은 백신은 본인 부담입니다.",
+ "NO_RECORD_NOTE": "이 표는 접종 기록을 반영하지 않습니다. 이미 맞은 접종은 넘어가세요.",
+ "NEW_LAW_NOTE": "2027-01-21 이후에 태어난 아이는 60일 신청 기한 없이 태어난 달 치부터 받습니다(개정 아동수당법). 절차는 출생신고 때 행정복지센터에서 확인하세요.",
+ "NEW_LAW_FIRST_MEET_NOTE": " 2027-01-21부터 지급 절차가 바뀌며, 금액과 기한은 현행 시행령 기준입니다.",
+ "RECORD_GROUPS": {
+  "hepb": [
+   "B형간염",
+   [
+    "hepb"
+   ]
+  ],
+  "bcg": [
+   "BCG",
+   [
+    "bcg"
+   ]
+  ],
+  "dtap": [
+   "DTaP",
+   [
+    "dtap",
+    "tdap"
+   ]
+  ],
+  "ipv": [
+   "폴리오",
+   [
+    "ipv"
+   ]
+  ],
+  "hib": [
+   "Hib",
+   [
+    "hib"
+   ]
+  ],
+  "pcv": [
+   "폐렴구균",
+   [
+    "pcv"
+   ]
+  ],
+  "rv": [
+   "로타바이러스",
+   [
+    "rv"
+   ]
+  ],
+  "mmr": [
+   "MMR",
+   [
+    "mmr"
+   ]
+  ],
+  "var": [
+   "수두",
+   [
+    "var"
+   ]
+  ],
+  "hepa": [
+   "A형간염",
+   [
+    "hepa"
+   ]
+  ],
+  "je": [
+   "일본뇌염",
+   [
+    "ijev",
+    "ljev"
+   ]
+  ],
+  "flu": [
+   "인플루엔자",
+   [
+    "flu"
+   ]
+  ],
+  "hpv": [
+   "HPV",
+   [
+    "hpv"
+   ]
+  ],
+  "chk": [
+   "영유아 건강검진",
+   [
+    "chk"
+   ]
+  ],
+  "oral": [
+   "영유아 구강검진",
+   [
+    "oral"
+   ]
+  ]
+ },
+ "RECORD_ALIASES": {
+  "b형간염": [
+   "hepb"
+  ],
+  "비형간염": [
+   "hepb"
+  ],
+  "hepb": [
+   "hepb"
+  ],
+  "b형": [
+   "hepb"
+  ],
+  "hepatitisb": [
+   "hepb"
+  ],
+  "bcg": [
+   "bcg"
+  ],
+  "결핵": [
+   "bcg"
+  ],
+  "비씨지": [
+   "bcg"
+  ],
+  "dtap": [
+   "dtap"
+  ],
+  "dpt": [
+   "dtap"
+  ],
+  "디티에이피": [
+   "dtap"
+  ],
+  "디프테리아": [
+   "dtap"
+  ],
+  "파상풍": [
+   "dtap"
+  ],
+  "백일해": [
+   "dtap"
+  ],
+  "tdap": [
+   "dtap"
+  ],
+  "폴리오": [
+   "ipv"
+  ],
+  "ipv": [
+   "ipv"
+  ],
+  "소아마비": [
+   "ipv"
+  ],
+  "hib": [
+   "hib"
+  ],
+  "히브": [
+   "hib"
+  ],
+  "b형헤모필루스인플루엔자": [
+   "hib"
+  ],
+  "헤모필루스": [
+   "hib"
+  ],
+  "폐렴구균": [
+   "pcv"
+  ],
+  "폐구균": [
+   "pcv"
+  ],
+  "pcv": [
+   "pcv"
+  ],
+  "프리베나": [
+   "pcv"
+  ],
+  "신플로릭스": [
+   "pcv"
+  ],
+  "로타바이러스": [
+   "rv"
+  ],
+  "로타": [
+   "rv"
+  ],
+  "rv": [
+   "rv"
+  ],
+  "로타릭스": [
+   "rv"
+  ],
+  "로타텍": [
+   "rv"
+  ],
+  "mmr": [
+   "mmr"
+  ],
+  "엠엠알": [
+   "mmr"
+  ],
+  "홍역": [
+   "mmr"
+  ],
+  "볼거리": [
+   "mmr"
+  ],
+  "유행성이하선염": [
+   "mmr"
+  ],
+  "풍진": [
+   "mmr"
+  ],
+  "수두": [
+   "var"
+  ],
+  "var": [
+   "var"
+  ],
+  "a형간염": [
+   "hepa"
+  ],
+  "에이형간염": [
+   "hepa"
+  ],
+  "hepa": [
+   "hepa"
+  ],
+  "a형": [
+   "hepa"
+  ],
+  "hepatitisa": [
+   "hepa"
+  ],
+  "하브릭스": [
+   "hepa"
+  ],
+  "박타": [
+   "hepa"
+  ],
+  "일본뇌염": [
+   "je"
+  ],
+  "je": [
+   "je"
+  ],
+  "ijev": [
+   "je"
+  ],
+  "ljev": [
+   "je"
+  ],
+  "인플루엔자": [
+   "flu"
+  ],
+  "독감": [
+   "flu"
+  ],
+  "flu": [
+   "flu"
+  ],
+  "hpv": [
+   "hpv"
+  ],
+  "자궁경부암": [
+   "hpv"
+  ],
+  "사람유두종바이러스": [
+   "hpv"
+  ],
+  "가다실": [
+   "hpv"
+  ],
+  "서바릭스": [
+   "hpv"
+  ],
+  "건강검진": [
+   "chk"
+  ],
+  "영유아건강검진": [
+   "chk"
+  ],
+  "영유아검진": [
+   "chk"
+  ],
+  "검진": [
+   "chk"
+  ],
+  "구강검진": [
+   "oral"
+  ],
+  "영유아구강검진": [
+   "oral"
+  ],
+  "dtap-ipv": [
+   "dtap",
+   "ipv"
+  ],
+  "테트락심": [
+   "dtap",
+   "ipv"
+  ],
+  "dtap-ipv/hib": [
+   "dtap",
+   "ipv",
+   "hib"
+  ],
+  "펜탁심": [
+   "dtap",
+   "ipv",
+   "hib"
+  ],
+  "5가": [
+   "dtap",
+   "ipv",
+   "hib"
+  ]
+ },
+ "RECORD_COMBO_MAX_DOSE": 3,
+ "RECORD_NOISE": [
+  "다맞았어요",
+  "맞았어요",
+  "맞았음",
+  "다맞음",
+  "맞음",
+  "받았어요",
+  "받았음",
+  "받음",
+  "했어요",
+  "했음",
+  "완료",
+  "생후",
+  "까지",
+  "모두",
+  "전부",
+  "접종",
+  "백신",
+  "예방",
+  "혼합"
+ ],
+ "RECORD_TAILS": [
+  "은",
+  "는",
+  "이",
+  "가",
+  "을",
+  "를",
+  "도",
+  "만",
+  "랑",
+  "이랑",
+  "하고",
+  "와",
+  "과",
+  "주사",
+  "예방주사",
+  "생",
+  "사",
+  "불활성화",
+  "약독화생"
+ ],
+ "RECORD_NEGATION": [
+  "안맞",
+  "못맞",
+  "안받",
+  "못받",
+  "안했",
+  "못했",
+  "안함",
+  "아직",
+  "미접종",
+  "빼고",
+  "제외",
+  "말고",
+  "없"
+ ],
+ "RECORD_BIRTHDAY": {
+  "돌전": 11,
+  "돌이전": 11,
+  "돌전에": 11,
+  "돌": 12,
+  "첫돌": 12,
+  "돌때": 12
+ },
+ "RECORD_MAX_MONTHS": 156,
+ "RECORD_MAX_DOSE": 9,
+ "RECORD_MONTHS_GRACE": 4,
+ "NO_RECORD_PARTIAL_NOTE": "알려 주신 기록 말고는 접종 기록을 반영하지 않습니다. 그 밖에 이미 맞은 접종은 넘어가세요.",
+ "FOLLOW_UPS": {
+  "hepa": [
+   "\"A형간염 1차를 ○월 ○일에 맞았어요\"",
+   "2차를 맞을 날을 정확히 계산해요"
+  ],
+  "due": [
+   "\"지금 챙길 일 알려 줘\"",
+   "기한이 가까운 일부터 골라 줘요"
+  ],
+  "schedule": [
+   "\"전체 일정표 보여 줘\"",
+   "접종·검진·지원금 전체 일정을 한 표로 보여 줘요"
+  ],
+  "calendar": [
+   "\"캘린더에 넣어 줘\"",
+   "앞으로 1년 일정을 캘린더에 한꺼번에 넣을 수 있게 만들어요"
+  ],
+  "done": [
+   "\"○개월 접종까지 다 맞았어요\"",
+   "맞은 접종을 빼고 다시 보여 줘요"
+  ],
+  "detail_due": [
+   "\"자세히 보여 줘\"",
+   "지원금, 지난 일, 알아둘 점까지 모두 보여 줘요"
+  ],
+  "detail_schedule": [
+   "\"자세히 보여 줘\"",
+   "지난 항목과 알아둘 점까지 모두 보여 줘요"
+  ],
+  "local": [
+   "\"○○시에 살아요\"",
+   "사는 지역의 국가·지자체 육아 지원을 한 번에 보여 줘요"
+  ],
+  "local_keyword": [
+   "\"출산지원금만 보여 줘\"",
+   "찾는 말이 들어간 지원만 골라 줘요"
+  ],
+  "guide_sleep": [
+   "\"안전하게 재우는 법 알려 줘\"",
+   "돌 전 안전한 잠자리를 알려 줘요"
+  ],
+  "guide_more": [
+   "\"육아대백과에 뭐가 있어?\"",
+   "볼 수 있는 다른 주제를 알려 줘요"
+  ],
+  "crying": [
+   "\"아기가 계속 울어요\"",
+   "확인할 순서와 바로 연락할 신호를 보여 줘요"
+  ],
+  "howto_birth": [
+   "\"출생신고 어떻게 해?\"",
+   "준비물과 순서, 지원금까지 한 번에 신청하는 법을 알려 줘요"
+  ],
+  "howto_more": [
+   "\"검진은 어떻게 받아?\"",
+   "예방접종·건강검진·첫만남이용권도 끝내는 법을 알려 줘요"
+  ],
+  "howto_daycare": [
+   "\"어린이집 입소대기 어떻게 해?\"",
+   "대기 신청 순서와 우선 대상, 보육료 신청까지 알려 줘요"
+  ],
+  "howto_leave": [
+   "\"육아휴직 신청은 어떻게 해?\"",
+   "아빠 출산휴가 기한, 회사 신청, 고용24 급여 신청 순서를 알려 줘요"
+  ],
+  "leave": [
+   "\"월급 300만원이고 배우자도 6개월 쉬면?\"",
+   "육아휴직 급여를 개월별로, 6+6 특례와 견줘 계산해요"
+  ],
+  "night": [
+   "\"밤에 아이가 아파요\"",
+   "지금 갈 수 있는 곳을 찾는 공식 경로를 알려 줘요"
+  ],
+  "guide_fever": [
+   "\"열 날 때 어떻게 해?\"",
+   "질병관리청 발열 대처법을 아이 나이에 맞게 보여 줘요"
+  ],
+  "crying_temp": [
+   "\"체온이 38.2도예요\"",
+   "체온을 넣어 위험 신호를 다시 확인해요"
+  ],
+  "feeding": [
+   "\"분유 얼마나 먹여요? 5kg이에요\"",
+   "몸무게로 하루·한 번 분유량을 계산해요"
+  ],
+  "feeding_record": [
+   "\"오늘 120mL씩 6번, 소변 5번이에요\"",
+   "오늘 기록을 기준과 견주어 봐요"
+  ],
+  "childcare_kind": [
+   "\"국공립만 보여 줘\"",
+   "유형이나 동 이름으로 어린이집을 좁혀 줘요"
+  ],
+  "childcare": [
+   "\"우리 동네 어린이집 보여 줘\"",
+   "국공립부터 정원·현원·통학차량을 함께 보여 줘요"
+  ],
+  "detail_local": [
+   "\"자세히 보여 줘\"",
+   "지원마다 요약, 신청 방법, 원문 링크까지 보여 줘요"
+  ]
+ },
+ "DELAY_GUIDE": "권장 기간이 지난 접종은 처음부터 다시 맞지 않고, 늦어진 차수부터 가능한 한 빨리 이어서 맞습니다. 세부 일정은 의료기관에서 상담하세요. 다만 로타바이러스 백신은 예외로, 1차는 생후 14주 6일까지만 시작할 수 있고 생후 8개월 0일이 지나면 맞지 않습니다.",
+ "YEAR_RANGE_END_INCLUSIVE": false,
+ "YEAR_RANGE_NOTE": "'만 4~6세', '만 11~12세' 기간은 질병관리청 지침의 계산 방식대로 앞 나이의 생일부터 뒤 나이의 생일 전날까지로 계산했습니다. 기간이 지났다면 의료기관과 상의해 가능한 한 빨리 맞히세요.",
+ "VACCINES": [
+  {
+   "id": "hepb1",
+   "disease": "B형간염",
+   "vaccine": "HepB",
+   "dose": "1차",
+   "timing": [
+    "m",
+    0,
+    0
+   ],
+   "label": "출생 직후",
+   "stage": "preschool",
+   "notes": [
+    "B형간염 1차는 태어났을 때 맞습니다."
+   ]
+  },
+  {
+   "id": "bcg",
+   "disease": "결핵",
+   "vaccine": "BCG(피내용)",
+   "dose": "1회",
+   "timing": [
+    "w",
+    4
+   ],
+   "label": "생후 4주 이내",
+   "stage": "preschool"
+  },
+  {
+   "id": "hepb2",
+   "disease": "B형간염",
+   "vaccine": "HepB",
+   "dose": "2차",
+   "timing": [
+    "m",
+    1,
+    1
+   ],
+   "label": "생후 1개월",
+   "stage": "preschool"
+  },
+  {
+   "id": "dtap1",
+   "disease": "디프테리아·파상풍·백일해",
+   "vaccine": "DTaP",
+   "dose": "1차",
+   "timing": [
+    "m",
+    2,
+    2
+   ],
+   "label": "생후 2개월",
+   "stage": "preschool"
+  },
+  {
+   "id": "ipv1",
+   "disease": "폴리오",
+   "vaccine": "IPV",
+   "dose": "1차",
+   "timing": [
+    "m",
+    2,
+    2
+   ],
+   "label": "생후 2개월",
+   "stage": "preschool"
+  },
+  {
+   "id": "hib1",
+   "disease": "b형헤모필루스인플루엔자",
+   "vaccine": "Hib",
+   "dose": "1차",
+   "timing": [
+    "m",
+    2,
+    2
+   ],
+   "label": "생후 2개월",
+   "stage": "preschool"
+  },
+  {
+   "id": "pcv1",
+   "disease": "폐렴구균",
+   "vaccine": "PCV",
+   "dose": "1차",
+   "timing": [
+    "m",
+    2,
+    2
+   ],
+   "label": "생후 2개월",
+   "stage": "preschool"
+  },
+  {
+   "id": "rv1",
+   "disease": "로타바이러스",
+   "vaccine": "RV",
+   "dose": "1차",
+   "timing": [
+    "m",
+    2,
+    2
+   ],
+   "label": "생후 2개월",
+   "stage": "preschool"
+  },
+  {
+   "id": "dtap2",
+   "disease": "디프테리아·파상풍·백일해",
+   "vaccine": "DTaP",
+   "dose": "2차",
+   "timing": [
+    "m",
+    4,
+    4
+   ],
+   "label": "생후 4개월",
+   "stage": "preschool"
+  },
+  {
+   "id": "ipv2",
+   "disease": "폴리오",
+   "vaccine": "IPV",
+   "dose": "2차",
+   "timing": [
+    "m",
+    4,
+    4
+   ],
+   "label": "생후 4개월",
+   "stage": "preschool"
+  },
+  {
+   "id": "hib2",
+   "disease": "b형헤모필루스인플루엔자",
+   "vaccine": "Hib",
+   "dose": "2차",
+   "timing": [
+    "m",
+    4,
+    4
+   ],
+   "label": "생후 4개월",
+   "stage": "preschool"
+  },
+  {
+   "id": "pcv2",
+   "disease": "폐렴구균",
+   "vaccine": "PCV",
+   "dose": "2차",
+   "timing": [
+    "m",
+    4,
+    4
+   ],
+   "label": "생후 4개월",
+   "stage": "preschool"
+  },
+  {
+   "id": "rv2",
+   "disease": "로타바이러스",
+   "vaccine": "RV",
+   "dose": "2차",
+   "timing": [
+    "m",
+    4,
+    4
+   ],
+   "label": "생후 4개월",
+   "stage": "preschool"
+  },
+  {
+   "id": "hepb3",
+   "disease": "B형간염",
+   "vaccine": "HepB",
+   "dose": "3차",
+   "timing": [
+    "m",
+    6,
+    6
+   ],
+   "label": "생후 6개월",
+   "stage": "preschool"
+  },
+  {
+   "id": "dtap3",
+   "disease": "디프테리아·파상풍·백일해",
+   "vaccine": "DTaP",
+   "dose": "3차",
+   "timing": [
+    "m",
+    6,
+    6
+   ],
+   "label": "생후 6개월",
+   "stage": "preschool"
+  },
+  {
+   "id": "hib3",
+   "disease": "b형헤모필루스인플루엔자",
+   "vaccine": "Hib",
+   "dose": "3차",
+   "timing": [
+    "m",
+    6,
+    6
+   ],
+   "label": "생후 6개월",
+   "stage": "preschool"
+  },
+  {
+   "id": "pcv3",
+   "disease": "폐렴구균",
+   "vaccine": "PCV",
+   "dose": "3차",
+   "timing": [
+    "m",
+    6,
+    6
+   ],
+   "label": "생후 6개월",
+   "stage": "preschool"
+  },
+  {
+   "id": "rv3",
+   "disease": "로타바이러스",
+   "vaccine": "RV",
+   "dose": "3차",
+   "timing": [
+    "m",
+    6,
+    6
+   ],
+   "label": "생후 6개월",
+   "stage": "preschool",
+   "only": {
+    "rota": 3
+   },
+   "notes": [
+    "로타바이러스 3차는 3회 접종 백신(사람-소 재배열 백신)만 해당합니다. 2회 접종 백신은 2차로 끝납니다."
+   ]
+  },
+  {
+   "id": "ipv3",
+   "disease": "폴리오",
+   "vaccine": "IPV",
+   "dose": "3차",
+   "timing": [
+    "m",
+    6,
+    18
+   ],
+   "label": "생후 6~18개월",
+   "stage": "preschool"
+  },
+  {
+   "id": "flu",
+   "disease": "인플루엔자",
+   "vaccine": "IIV",
+   "dose": "매년",
+   "timing": [
+    "from_m",
+    6
+   ],
+   "label": "생후 6개월부터 매년",
+   "stage": "preschool",
+   "notes": [
+    "인플루엔자는 매년 가을 절기에 맞습니다. 처음 맞는 해에는 4주 간격으로 2회 맞습니다(9세 미만)."
+   ]
+  },
+  {
+   "id": "mmr1",
+   "disease": "홍역·유행성이하선염·풍진",
+   "vaccine": "MMR",
+   "dose": "1차",
+   "timing": [
+    "m",
+    12,
+    15
+   ],
+   "label": "생후 12~15개월",
+   "stage": "preschool"
+  },
+  {
+   "id": "var1",
+   "disease": "수두",
+   "vaccine": "VAR",
+   "dose": "1회",
+   "timing": [
+    "m",
+    12,
+    15
+   ],
+   "label": "생후 12~15개월",
+   "stage": "preschool"
+  },
+  {
+   "id": "hib4",
+   "disease": "b형헤모필루스인플루엔자",
+   "vaccine": "Hib",
+   "dose": "4차(추가)",
+   "timing": [
+    "m",
+    12,
+    15
+   ],
+   "label": "생후 12~15개월",
+   "stage": "preschool"
+  },
+  {
+   "id": "pcv4",
+   "disease": "폐렴구균",
+   "vaccine": "PCV",
+   "dose": "4차(추가)",
+   "timing": [
+    "m",
+    12,
+    15
+   ],
+   "label": "생후 12~15개월",
+   "stage": "preschool"
+  },
+  {
+   "id": "hepa1",
+   "disease": "A형간염",
+   "vaccine": "HepA",
+   "dose": "1차",
+   "timing": [
+    "m",
+    12,
+    23
+   ],
+   "label": "생후 12~23개월",
+   "stage": "preschool"
+  },
+  {
+   "id": "ijev1",
+   "disease": "일본뇌염",
+   "vaccine": "불활성화 백신",
+   "dose": "1차",
+   "timing": [
+    "m",
+    12,
+    23
+   ],
+   "label": "생후 12~23개월",
+   "stage": "preschool",
+   "only": {
+    "je": "inactivated"
+   }
+  },
+  {
+   "id": "ljev1",
+   "disease": "일본뇌염",
+   "vaccine": "약독화 생백신",
+   "dose": "1차",
+   "timing": [
+    "m",
+    12,
+    23
+   ],
+   "label": "생후 12~23개월",
+   "stage": "preschool",
+   "only": {
+    "je": "live"
+   }
+  },
+  {
+   "id": "ijev2",
+   "disease": "일본뇌염",
+   "vaccine": "불활성화 백신",
+   "dose": "2차",
+   "timing": [
+    "m",
+    13,
+    23
+   ],
+   "label": "생후 13~23개월",
+   "stage": "preschool",
+   "only": {
+    "je": "inactivated"
+   },
+   "notes": [
+    "일본뇌염(불활성화) 2차는 1차를 맞고 1개월 뒤에 맞습니다."
+   ]
+  },
+  {
+   "id": "dtap4",
+   "disease": "디프테리아·파상풍·백일해",
+   "vaccine": "DTaP",
+   "dose": "4차(추가)",
+   "timing": [
+    "m",
+    15,
+    18
+   ],
+   "label": "생후 15~18개월",
+   "stage": "preschool"
+  },
+  {
+   "id": "hepa2",
+   "disease": "A형간염",
+   "vaccine": "HepA",
+   "dose": "2차",
+   "timing": [
+    "m",
+    18,
+    41
+   ],
+   "label": "1차 접종 6개월 뒤부터",
+   "stage": "preschool",
+   "approx": true,
+   "notes": [
+    "A형간염 2차는 1차를 맞고 6~12개월(백신에 따라 6~18개월) 뒤에 맞습니다. 표의 날짜는 1차를 생후 12개월에 맞았을 때 가장 이른 날입니다."
+   ]
+  },
+  {
+   "id": "ijev3",
+   "disease": "일본뇌염",
+   "vaccine": "불활성화 백신",
+   "dose": "3차(추가)",
+   "timing": [
+    "m",
+    24,
+    35
+   ],
+   "label": "생후 24~35개월",
+   "stage": "preschool",
+   "only": {
+    "je": "inactivated"
+   },
+   "notes": [
+    "일본뇌염(불활성화) 3차는 1차를 맞고 1년 뒤에 맞습니다."
+   ]
+  },
+  {
+   "id": "ljev2",
+   "disease": "일본뇌염",
+   "vaccine": "약독화 생백신",
+   "dose": "2차",
+   "timing": [
+    "m",
+    24,
+    35
+   ],
+   "label": "생후 24~35개월",
+   "stage": "preschool",
+   "only": {
+    "je": "live"
+   },
+   "notes": [
+    "일본뇌염(생백신) 2차는 1차를 맞고 12개월 뒤에 맞습니다."
+   ]
+  },
+  {
+   "id": "dtap5",
+   "disease": "디프테리아·파상풍·백일해",
+   "vaccine": "DTaP",
+   "dose": "5차(추가)",
+   "timing": [
+    "y",
+    4,
+    6
+   ],
+   "label": "만 4~6세",
+   "stage": "preschool"
+  },
+  {
+   "id": "ipv4",
+   "disease": "폴리오",
+   "vaccine": "IPV",
+   "dose": "4차(추가)",
+   "timing": [
+    "y",
+    4,
+    6
+   ],
+   "label": "만 4~6세",
+   "stage": "preschool"
+  },
+  {
+   "id": "mmr2",
+   "disease": "홍역·유행성이하선염·풍진",
+   "vaccine": "MMR",
+   "dose": "2차",
+   "timing": [
+    "y",
+    4,
+    6
+   ],
+   "label": "만 4~6세",
+   "stage": "preschool"
+  },
+  {
+   "id": "ijev4",
+   "disease": "일본뇌염",
+   "vaccine": "불활성화 백신",
+   "dose": "4차(추가)",
+   "timing": [
+    "y",
+    6,
+    6
+   ],
+   "label": "만 6세",
+   "stage": "preschool",
+   "only": {
+    "je": "inactivated"
+   }
+  },
+  {
+   "id": "tdap6",
+   "disease": "디프테리아·파상풍·백일해",
+   "vaccine": "Tdap",
+   "dose": "6차(추가)",
+   "timing": [
+    "y",
+    11,
+    12
+   ],
+   "label": "만 11~12세",
+   "stage": "school"
+  },
+  {
+   "id": "ijev5",
+   "disease": "일본뇌염",
+   "vaccine": "불활성화 백신",
+   "dose": "5차(추가)",
+   "timing": [
+    "y",
+    12,
+    12
+   ],
+   "label": "만 12세",
+   "stage": "school",
+   "only": {
+    "je": "inactivated"
+   }
+  },
+  {
+   "id": "hpv",
+   "disease": "사람유두종바이러스",
+   "vaccine": "HPV",
+   "dose": "1·2차",
+   "timing": [
+    "cohort_year",
+    12
+   ],
+   "label": "만 12세가 되는 해부터(출생연도 기준)",
+   "stage": "school",
+   "notes": [
+    "HPV는 6개월 간격으로 2회 맞습니다. 2026년 기준 지원 대상은 12~17세 여성 청소년과 12세 남성 청소년(출생연도 기준)이며, 대상은 해마다 공지됩니다."
+   ]
+  }
+ ],
+ "DISPLAY_NAME": {
+  "HepB": "B형간염",
+  "BCG(피내용)": "BCG(결핵)",
+  "DTaP": "DTaP",
+  "IPV": "폴리오",
+  "Hib": "Hib",
+  "PCV": "폐렴구균",
+  "RV": "로타바이러스",
+  "IIV": "인플루엔자",
+  "MMR": "MMR",
+  "VAR": "수두",
+  "HepA": "A형간염",
+  "불활성화 백신": "일본뇌염(불활성화)",
+  "약독화 생백신": "일본뇌염(생백신)",
+  "Tdap": "Tdap",
+  "HPV": "HPV"
+ },
+ "VACCINE_SOURCES": [
+  "NIP_STD",
+  "NIP_GUIDE"
+ ],
+ "VACCINE_SECTION_SOURCES": [
+  "NIP_STD",
+  "NIP_GUIDE",
+  "NIP_INTRO"
+ ],
+ "ROTA_FIRST_DOSE_MIN_DAYS": 42,
+ "ROTA_FIRST_DOSE_MAX_DAYS": 104,
+ "ROTA_COMPLETE_BY_MONTHS": 8,
+ "FLU_SEASONS": [
+  {
+   "name": "2026-2027절기",
+   "start": "2026-09-21",
+   "end": "2027-04-30",
+   "born_from": "2012-01-01",
+   "born_to": "2026-08-31",
+   "text": "2026-2027절기 어린이 인플루엔자 무료 접종 기간은 2027-04-30까지입니다(2회 접종 대상은 2026-09-21부터, 1회 접종 대상은 2026-09-28부터).",
+   "source": "FLU_2026"
+  }
+ ],
+ "NEXT_DOSE": {
+  "hepa": {
+   "name": "A형간염",
+   "first_min_months": 12,
+   "standard_first": null,
+   "max_first_age_years": null,
+   "doses": [
+    [
+     "A형간염 2차",
+     6,
+     "1차 뒤 6개월",
+     [
+      6,
+      12,
+      18
+     ],
+     null
+    ]
+   ],
+   "notes": [
+    "A형간염 2차 권장 시기는 백신에 따라 다릅니다. 하브릭스·보령 A형간염백신은 1차 뒤 6~12개월, 박타는 1차 뒤 6~18개월입니다."
+   ]
+  },
+  "je_inactivated": {
+   "name": "일본뇌염(불활성화)",
+   "first_min_months": 12,
+   "standard_first": [
+    12,
+    23
+   ],
+   "max_first_age_years": null,
+   "doses": [
+    [
+     "일본뇌염(불활성화) 2차",
+     1,
+     "1차 뒤 1개월",
+     null,
+     [
+      13,
+      23
+     ]
+    ],
+    [
+     "일본뇌염(불활성화) 3차(추가)",
+     12,
+     "1차 뒤 1년",
+     null,
+     [
+      24,
+      35
+     ]
+    ]
+   ],
+   "notes": [
+    "일본뇌염(불활성화) 4차는 만 6세, 5차는 만 12세에 맞습니다."
+   ]
+  },
+  "je_live": {
+   "name": "일본뇌염(생백신)",
+   "first_min_months": 12,
+   "standard_first": [
+    12,
+    23
+   ],
+   "max_first_age_years": null,
+   "doses": [
+    [
+     "일본뇌염(생백신) 2차",
+     12,
+     "1차 뒤 12개월",
+     null,
+     [
+      24,
+      35
+     ]
+    ]
+   ],
+   "notes": []
+  },
+  "flu": {
+   "name": "인플루엔자",
+   "first_min_months": 6,
+   "standard_first": null,
+   "max_first_age_years": 9,
+   "doses": [
+    [
+     "인플루엔자 2차",
+     "4w",
+     "1차 뒤 4주",
+     null,
+     null
+    ]
+   ],
+   "notes": [
+    "인플루엔자를 2회 맞는 것은 처음 맞는 해(9세 미만)뿐입니다. 다음 해부터는 해마다 1회 맞습니다."
+   ]
+  }
+ },
+ "NEXT_DOSE_ALIASES": {
+  "hepa": "hepa",
+  "a형간염": "hepa",
+  "hepatitisa": "hepa",
+  "je_inactivated": "je_inactivated",
+  "ijev": "je_inactivated",
+  "일본뇌염": "je_inactivated",
+  "일본뇌염불활성화": "je_inactivated",
+  "일본뇌염(불활성화)": "je_inactivated",
+  "일본뇌염사백신": "je_inactivated",
+  "je_live": "je_live",
+  "ljev": "je_live",
+  "일본뇌염생백신": "je_live",
+  "일본뇌염(생백신)": "je_live",
+  "flu": "flu",
+  "iiv": "flu",
+  "인플루엔자": "flu",
+  "독감": "flu"
+ },
+ "NEXT_DOSE_NOT_SUPPORTED": "다음 접종일은 A형간염, 일본뇌염, 인플루엔자만 계산합니다. DTaP·폴리오·Hib·폐렴구균은 늦어지면 접종 횟수와 간격이 달라지므로 의료기관에서 확인해야 합니다.",
+ "NEXT_DOSE_SOURCES": [
+  "NIP_STD",
+  "NIP_GUIDE"
+ ],
+ "CHECKUPS": [
+  {
+   "id": "chk1",
+   "kind": "건강검진",
+   "round": "1차",
+   "timing": [
+    "d",
+    14,
+    35
+   ],
+   "label": "생후 14~35일"
+  },
+  {
+   "id": "chk2",
+   "kind": "건강검진",
+   "round": "2차",
+   "timing": [
+    "m",
+    4,
+    6
+   ],
+   "label": "생후 4~6개월"
+  },
+  {
+   "id": "chk3",
+   "kind": "건강검진",
+   "round": "3차",
+   "timing": [
+    "m",
+    9,
+    12
+   ],
+   "label": "생후 9~12개월"
+  },
+  {
+   "id": "chk4",
+   "kind": "건강검진",
+   "round": "4차",
+   "timing": [
+    "m",
+    18,
+    24
+   ],
+   "label": "생후 18~24개월"
+  },
+  {
+   "id": "chk5",
+   "kind": "건강검진",
+   "round": "5차",
+   "timing": [
+    "m",
+    30,
+    36
+   ],
+   "label": "생후 30~36개월"
+  },
+  {
+   "id": "chk6",
+   "kind": "건강검진",
+   "round": "6차",
+   "timing": [
+    "m",
+    42,
+    48
+   ],
+   "label": "생후 42~48개월"
+  },
+  {
+   "id": "chk7",
+   "kind": "건강검진",
+   "round": "7차",
+   "timing": [
+    "m",
+    54,
+    60
+   ],
+   "label": "생후 54~60개월"
+  },
+  {
+   "id": "chk8",
+   "kind": "건강검진",
+   "round": "8차",
+   "timing": [
+    "m",
+    66,
+    71
+   ],
+   "label": "생후 66~71개월"
+  },
+  {
+   "id": "oral1",
+   "kind": "구강검진",
+   "round": "1차",
+   "timing": [
+    "m",
+    18,
+    29
+   ],
+   "label": "생후 18~29개월"
+  },
+  {
+   "id": "oral2",
+   "kind": "구강검진",
+   "round": "2차",
+   "timing": [
+    "m",
+    30,
+    41
+   ],
+   "label": "생후 30~41개월"
+  },
+  {
+   "id": "oral3",
+   "kind": "구강검진",
+   "round": "3차",
+   "timing": [
+    "m",
+    42,
+    53
+   ],
+   "label": "생후 42~53개월"
+  },
+  {
+   "id": "oral4",
+   "kind": "구강검진",
+   "round": "4차",
+   "timing": [
+    "m",
+    54,
+    65
+   ],
+   "label": "생후 54~65개월"
+  }
+ ],
+ "CHECKUP_SOURCES": [
+  "CHECKUP_RULE",
+  "CHECKUP_PORTAL"
+ ],
+ "CHECKUP_NOTE": "영유아 건강검진은 기간 안에 받으면 본인 부담이 없고, 기간이 지나면 그 차수 검진은 받을 수 없으니 끝나는 날 전에 예약하세요. (예방접종은 다릅니다: 늦어져도 지원 나이 안이면 이어서 맞습니다.)",
+ "BENEFIT": {
+  "retro_apply_days": 60,
+  "birth_report_months": 1,
+  "parent_pay_0": 1000000,
+  "parent_pay_1": 500000,
+  "child_allowance": 100000,
+  "child_allowance_until_age": 13,
+  "child_allowance_first_birth_year": 2017,
+  "first_meet_first": 2000000,
+  "first_meet_later": 3000000,
+  "first_meet_use_years": 2,
+  "pay_day": 25,
+  "birth_benefits_from": "2024-01-01",
+  "new_law_from": "2027-01-21",
+  "deadline_keep_days": 365
+ },
+ "version": "1.0.0",
+ "dates": {
+  "MIN_YEAR": 1900,
+  "MAX_YEAR": 2200
+ },
+ "engine": {
+  "MAX_AGE_YEARS": 13,
+  "MAX_FUTURE_DAYS": 300,
+  "ROTA_IDS": [
+   "rv1",
+   "rv2",
+   "rv3"
+  ]
+ },
+ "render": {
+  "RECENT_PAST_DAYS": 180,
+  "PROMOTE_PAST_DAYS": 730,
+  "FIRST_LINE_DEADLINE_DAYS": 90
+ },
+ "ics": {
+  "PRODID": "-//aittaemachum//child schedule//KO"
+ },
+ "tools": {
+  "JE_ALIASES": {
+   "inactivated": "inactivated",
+   "불활성화": "inactivated",
+   "불활성화백신": "inactivated",
+   "사백신": "inactivated",
+   "ijev": "inactivated",
+   "live": "live",
+   "생백신": "live",
+   "약독화생백신": "live",
+   "ljev": "live"
+  },
+  "SCOPE_ALIASES": {
+   "preschool": "preschool",
+   "취학전": "preschool",
+   "all": "all",
+   "전체": "all",
+   "12세": "all"
+  },
+  "CATEGORY_ALIASES": {
+   "all": [
+    "접종",
+    "검진",
+    "지원금"
+   ],
+   "전체": [
+    "접종",
+    "검진",
+    "지원금"
+   ],
+   "": [
+    "접종",
+    "검진",
+    "지원금"
+   ],
+   "vaccine": [
+    "접종"
+   ],
+   "접종": [
+    "접종"
+   ],
+   "예방접종": [
+    "접종"
+   ],
+   "checkup": [
+    "검진"
+   ],
+   "검진": [
+    "검진"
+   ],
+   "건강검진": [
+    "검진"
+   ],
+   "benefit": [
+    "지원금"
+   ],
+   "지원금": [
+    "지원금"
+   ]
+  },
+  "DETAIL_ALIASES": {
+   "full": "full",
+   "": "full",
+   "자세히": "full",
+   "전체": "full",
+   "short": "short",
+   "짧게": "short",
+   "간단히": "short",
+   "요약": "short"
+  }
+ },
+ "dispatch": {
+  "REQUIRED": {
+   "birth_date": [
+    "생년월일",
+    "아이 생년월일을 2025-06-15 같은 형식으로 알려 주세요."
+   ],
+   "vaccine": [
+    "백신 이름",
+    "A형간염, 일본뇌염(불활성화·생백신), 인플루엔자 중 어느 백신인지 알려 주세요."
+   ],
+   "first_dose_date": [
+    "1차 접종일",
+    "1차를 맞은 날을 2026-08-03 같은 형식으로 알려 주세요."
+   ],
+   "region": [
+    "사는 지역",
+    "사는 시·군·구를 알려 주세요. 예: 하남시, 서울 중랑구"
+   ],
+   "sex": [
+    "성별",
+    "남아인지 여아인지 알려 주세요."
+   ],
+   "user_key": [
+    "이용자 식별값",
+    "빌더가 주는 사용자 식별값을 user_key로 넣어 부르세요. 없으면 기억 없이 대화로 도와 드립니다."
+   ],
+   "done": [
+    "맞은 접종·검진",
+    "맞은 접종이나 받은 검진을 '6개월 접종 다 맞았어요'처럼 알려 주세요."
+   ]
+  },
+  "TOOL_ARGS": {
+   "get_due_now": {
+    "allowed": [
+     "birth_date",
+     "as_of",
+     "days_ahead",
+     "je_vaccine",
+     "rota_doses",
+     "birth_order",
+     "category",
+     "done",
+     "detail"
+    ],
+    "required": [
+     "birth_date"
+    ]
+   },
+   "get_child_schedule": {
+    "allowed": [
+     "birth_date",
+     "as_of",
+     "scope",
+     "je_vaccine",
+     "rota_doses",
+     "birth_order",
+     "category",
+     "done",
+     "detail"
+    ],
+    "required": [
+     "birth_date"
+    ]
+   },
+   "get_benefit_deadlines": {
+    "allowed": [
+     "birth_date",
+     "as_of",
+     "birth_order"
+    ],
+    "required": [
+     "birth_date"
+    ]
+   },
+   "get_next_dose": {
+    "allowed": [
+     "birth_date",
+     "vaccine",
+     "first_dose_date",
+     "as_of"
+    ],
+    "required": [
+     "birth_date",
+     "vaccine",
+     "first_dose_date"
+    ]
+   },
+   "export_calendar": {
+    "allowed": [
+     "birth_date",
+     "as_of",
+     "months_ahead",
+     "je_vaccine",
+     "rota_doses",
+     "birth_order",
+     "done"
+    ],
+    "required": [
+     "birth_date"
+    ]
+   },
+   "get_local_benefits": {
+    "allowed": [
+     "birth_date",
+     "region",
+     "as_of",
+     "keyword",
+     "detail"
+    ],
+    "required": [
+     "birth_date",
+     "region"
+    ]
+   },
+   "get_childcare_list": {
+    "allowed": [
+     "birth_date",
+     "region",
+     "keyword",
+     "kind",
+     "as_of"
+    ],
+    "required": [
+     "birth_date",
+     "region"
+    ]
+   },
+   "get_kindergarten": {
+    "allowed": [
+     "birth_date",
+     "region",
+     "keyword",
+     "kind",
+     "as_of"
+    ],
+    "required": [
+     "birth_date"
+    ]
+   },
+   "get_feeding_guide": {
+    "allowed": [
+     "birth_date",
+     "weight_kg",
+     "feeds_today",
+     "ml_today",
+     "max_feed_ml",
+     "wet_diapers_today",
+     "stools_today",
+     "hours_since_wet",
+     "as_of"
+    ],
+    "required": [
+     "birth_date"
+    ]
+   },
+   "get_crying_check": {
+    "allowed": [
+     "birth_date",
+     "temperature_c",
+     "signs",
+     "as_of"
+    ],
+    "required": [
+     "birth_date"
+    ]
+   },
+   "get_parenting_guide": {
+    "allowed": [
+     "birth_date",
+     "topic",
+     "as_of"
+    ],
+    "required": [
+     "birth_date"
+    ]
+   },
+   "get_briefing": {
+    "allowed": [
+     "birth_date",
+     "region",
+     "as_of"
+    ],
+    "required": [
+     "birth_date"
+    ]
+   },
+   "get_growth_check": {
+    "allowed": [
+     "birth_date",
+     "sex",
+     "height_cm",
+     "weight_kg",
+     "as_of"
+    ],
+    "required": [
+     "birth_date",
+     "sex"
+    ]
+   },
+   "get_parent_pay": {
+    "allowed": [
+     "birth_date",
+     "daycare",
+     "monthly_wage",
+     "leave_months",
+     "partner_leave_months",
+     "single_parent",
+     "public_servant",
+     "as_of"
+    ],
+    "required": [
+     "birth_date"
+    ]
+   },
+   "get_night_care": {
+    "allowed": [
+     "region",
+     "birth_date",
+     "signs",
+     "temperature_c",
+     "as_of",
+     "at",
+     "location",
+     "lat",
+     "lon"
+    ],
+    "required": []
+   },
+   "get_how_to": {
+    "allowed": [
+     "task",
+     "birth_date",
+     "birth_order",
+     "as_of"
+    ],
+    "required": []
+   },
+   "family_remember": {
+    "allowed": [
+     "user_key",
+     "birth_date",
+     "child",
+     "birth_order",
+     "region",
+     "consent",
+     "done"
+    ],
+    "required": [
+     "user_key",
+     "birth_date"
+    ]
+   },
+   "family_record": {
+    "allowed": [
+     "user_key",
+     "done",
+     "child"
+    ],
+    "required": [
+     "user_key",
+     "done"
+    ]
+   },
+   "family_briefing": {
+    "allowed": [
+     "user_key",
+     "as_of",
+     "days",
+     "child"
+    ],
+    "required": [
+     "user_key"
+    ]
+   },
+   "family_alerts": {
+    "allowed": [
+     "user_key",
+     "as_of",
+     "days"
+    ],
+    "required": [
+     "user_key"
+    ]
+   },
+   "family_show": {
+    "allowed": [
+     "user_key"
+    ],
+    "required": [
+     "user_key"
+    ]
+   },
+   "family_forget": {
+    "allowed": [
+     "user_key",
+     "child"
+    ],
+    "required": [
+     "user_key"
+    ]
+   }
+  }
+ }
+}

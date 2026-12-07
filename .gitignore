@@ -1,0 +1,7 @@
+ttaemachum/data/family/
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.tmp

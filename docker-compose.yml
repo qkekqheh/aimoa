@@ -1,0 +1,13 @@
+# 상시 서버 한 대에 띄우기: docker compose up -d
+# 인증키·비밀 값은 이 파일에 적지 말고 같은 폴더의 .env 파일(저장소에 올리지 않음)에 넣는다.
+services:
+  aittaemachum:
+    build: .
+    restart: always
+    ports:
+      - "8000:8000"
+    env_file: .env
+    volumes:
+      - family-data:/data
+volumes:
+  family-data:
