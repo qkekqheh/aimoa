@@ -689,7 +689,7 @@ def get_parent_pay(birth_date: str, daycare=None, monthly_wage=None, leave_month
     from . import money
     from .render import render_parent_pay
     try:
-        birth, ref, expected = resolve_inputs(birth_date, as_of)
+        birth, ref, expected = resolve_inputs(birth_date, as_of, approx_ok=True)   # 금액은 개월 수로 정해진다
         dc = _flag(daycare, "어린이집 이용")
         sp = bool(_flag(single_parent, "한부모"))
         ps = bool(_flag(public_servant, "공무원"))
@@ -2517,6 +2517,12 @@ def get_med_dose(medicine: str, birth_date: str | None = None, weight_kg=None, u
                                       f"⚠️ {age_days}일 전({l['t'][5:10].replace('-', '/')}) 기록이에요. 그 뒤로 많이 컸다면 지금 몸무게를 알려 주세요")
                         break
         if not birth_date:
+            _h = M.find(medicine)                 # 같은 이름의 다른 성분 제품이면 나이보다 어느 약인지가 먼저다
+            if len(_h) > 1 and len({M.ingredient(x) for x in _h}) > 1:
+                names = [x["itemName"] for x in _h[:5]]
+                return {"ok": True, "status": "ambiguous", "candidates": names,
+                        "markdown": f"## 해열제 1회 양: {medicine}\n\n**이름이 같은 제품이 여러 개라, 어느 약인지 먼저 확인할게요.** 성분이 달라 양이 완전히 달라요.\n\n"
+                        + "\n".join(f"- {n}" for n in names) + "\n\n- 상자에 적힌 이름 그대로 알려 주세요(예: \"" + names[0].split("(")[0] + "\"). 아이 생년월일(또는 개월 수)도 함께 알려 주세요.\n"}
             raise InputError("아이 나이를 알아야 합니다.", "생년월일을 알려 주세요(예: 2025-06-15).")
         today = parse_date(as_of, "기준일") if as_of else today_kst()
         from .dates import age_only, birth_from_age
