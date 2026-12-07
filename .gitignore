@@ -5,3 +5,4 @@ __pycache__/
 *.pyc
 .pytest_cache/
 *.tmp
+scripts/.stress_cache.pkl

@@ -154,13 +154,29 @@ def _log_error(tool_name: str, exc: Exception) -> None:
     print(f"[aimoa-error] tool={tool_name} type={type(exc).__name__} at={where} count={ERRORS[key]}", file=sys.stderr, flush=True)
 
 
+_BLANK_WORDS = {"null", "none", "undefined", "nil", "n/a", "na", "nan", "inf", "-inf", "infinity"}
+
+
+def _blank(v) -> bool:
+    """모델이 빈 값을 'null'·'undefined' 같은 글자로 넘겨도 빈 값으로 본다(답에 그대로 찍히지 않게)."""
+    if v is None:
+        return True
+    if isinstance(v, float) and (v != v or v in (float("inf"), float("-inf"))):
+        return True
+    if isinstance(v, str):
+        return v.strip() == "" or v.strip().lower() in _BLANK_WORDS
+    if isinstance(v, (list, dict)) and not v:
+        return True
+    return False
+
+
 def run_raw(tool_name: str, arguments: dict | None, base_url: str | None = None) -> dict:
     """도구를 실행해 dict(구조화된 결과)를 돌려준다. 모르는 인자는 버린다."""
     func = TOOL_FUNCS.get(tool_name)
     if func is None:
         raise UnknownTool(tool_name)
     args = dict(arguments or {})
-    kwargs = {k: args[k] for k in _allowed_args(func) if k in args and args[k] not in (None, "")}
+    kwargs = {k: args[k] for k in _allowed_args(func) if k in args and not _blank(args[k])}
     kwargs = _coerce(tool_name, kwargs)
     for name, (label, hint) in _REQUIRED.items():
         if name in _required_args(func) and name not in kwargs:
@@ -398,7 +414,10 @@ def run_text(tool_name: str, arguments: dict | None, base_url: str | None = None
     fmt = str((arguments or {}).get("format") or DEFAULT_FORMAT).lower()
     if fmt in ("json", "ics"):
         return text, err
-    return _care_net(arguments, _red_net(tool_name, arguments, text)), err
+    out = _care_net(arguments, _red_net(tool_name, arguments, text))
+    if fmt == "text":                                # 안전망·처음 안내·오류 안내까지 글자 모드로(마크다운 기호가 남지 않게)
+        out = to_plain(out)
+    return out, err
 
 
 def _run_text(tool_name: str, arguments: dict | None, base_url: str | None = None) -> tuple[str, bool]:
