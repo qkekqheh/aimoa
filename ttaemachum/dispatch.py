@@ -171,6 +171,13 @@ def _blank(v) -> bool:
 
 
 def run_raw(tool_name: str, arguments: dict | None, base_url: str | None = None) -> dict:
+    """입력의 지시처럼 보이는 문구를 지우고 실행한 뒤, 결과 글에서도 한 번 더 지운다(프롬프트 주입 방어)."""
+    from .safety_text import clean_any, clean_input
+    args = {k: clean_input(v) for k, v in (arguments or {}).items()} if isinstance(arguments, dict) else arguments
+    return clean_any(_run_raw(tool_name, args, base_url))
+
+
+def _run_raw(tool_name: str, arguments: dict | None, base_url: str | None = None) -> dict:
     """도구를 실행해 dict(구조화된 결과)를 돌려준다. 모르는 인자는 버린다."""
     func = TOOL_FUNCS.get(tool_name)
     if func is None:
@@ -491,14 +498,17 @@ def _care_net(arguments: dict | None, text: str) -> str:
 
 def run_text(tool_name: str, arguments: dict | None, base_url: str | None = None) -> tuple[str, bool]:
     """도구를 실행해 (글, 오류 여부)를 돌려준다. format 인자에 따라 글의 모양이 달라진다."""
+    from .safety_text import clean, clean_input
+    if isinstance(arguments, dict):                  # 이용자 입력의 지시처럼 보이는 문구는 도구가 쓰기 전에 지운다
+        arguments = {k: clean_input(v) for k, v in arguments.items()}
     text, err = _run_text(tool_name, arguments, base_url)
     fmt = str((arguments or {}).get("format") or DEFAULT_FORMAT).lower()
     if fmt in ("json", "ics"):
-        return text, err
+        return clean(text), err
     out = _care_net(arguments, _red_net(tool_name, arguments, text))
     if fmt == "text":                                # 안전망·처음 안내·오류 안내까지 글자 모드로(마크다운 기호가 남지 않게)
         out = to_plain(out)
-    return out, err
+    return clean(out), err                           # 공공 API 글(병원 공지·복지 설명)에 섞인 지시 문구도 지운다
 
 
 def _run_text(tool_name: str, arguments: dict | None, base_url: str | None = None) -> tuple[str, bool]:
