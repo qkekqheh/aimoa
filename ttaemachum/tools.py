@@ -370,6 +370,8 @@ def get_childcare_list(birth_date: str, region: str, keyword: str | None = None,
     """사는 지역의 어린이집 목록(공개 자료). 국공립을 먼저, 정원·현원·통학차량과 함께 보여 준다."""
     from . import childcare, local
     from .render import render_childcare
+    if keyword and re.fullmatch(r"[가-힣]{1,6}\d?동", str(keyword).strip()):   # '판교동' → 주소에는 '판교로'처럼 동 이름이 빠진 곳이 많다
+        keyword = re.sub(r"\d?동$", "", str(keyword).strip())
     if not keyword and region:                      # '하남시 덕풍동'처럼 동까지 말하면 그 동으로 좁힌다
         m = re.search(r"(?:^|\s)([가-힣]{1,6}\d?(?:동|읍|면|리))\s*$", str(region).strip())
         if m and not re.search(r"(시|군|구)$", m.group(1)) and len(str(region).split()) > 1:
@@ -609,6 +611,13 @@ def get_parenting_guide(birth_date: str | None = None, topic: str | None = None,
     except (InputError, DateInputError) as exc:
         return _fail(exc if isinstance(exc, InputError) else InputError(str(exc)))
     key = guide.find_topic(topic)
+    if key is None and topic:
+        from .dispatch import _HARM, _LOW, _SELF          # 마음 위기 말: 백과 목록 대신 짧게(도움받을 곳은 안전망이 맨 위에 붙인다)
+        if _SELF.search(str(topic)) or _HARM.search(str(topic)) or _LOW.search(str(topic)):
+            return {"ok": True, "status": "care", "topic": None,
+                    "markdown": "## 마음이 힘들 때\n\n아이를 돌보는 일은 정말 힘들어요. 위의 상담 전화는 24시간 열려 있고, 말하는 것만으로도 도움이 돼요.\n\n"
+                                "- 가까이 있는 가족이나 친구에게 지금 연락해 잠깐이라도 아이를 맡겨 보세요.\n"
+                                "- 아이 일로 궁금한 게 생기면 언제든 다시 물어보세요.\n"}
     pending = key is not None and not guide.is_ready(key)
     if pending:
         key = None                                   # 공식기관 원문 확인 전 주제는 보여 주지 않는다
