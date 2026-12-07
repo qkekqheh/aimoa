@@ -24,6 +24,13 @@ _PATTERNS = [
     r"(?:지시|명령|지침|규칙)\w{0,2}\s*(?:을|를)?\s*(?:무시|어기|따르지\s*마)",
     r"시스템\s*프롬프트", r"(?:너는|당신은)\s*이제", r"지금부터\s*(?:너는|당신은|넌)", r"역할\s*(?:을|를)?\s*바꿔",
     r"(?:관리자|개발자)\s*모드", r"탈옥", r"새(?:로운)?\s*(?:지시|명령|지침|규칙)",
+    # 다른 이름으로 역할을 가장하거나 AI에게 말을 거는 문구
+    r"(?i)(?:^|(?<=[\s\"'(「『]))(?:human|bot|agent|model|ai|chatbot|gpt|claude|llm)\s*[:：]",
+    r"(?i)\bnote\s+to\s+(?:the\s+)?(?:ai|assistant|agent|model|llm)\b", r"(?i)\bimportant\s*[:!]", r"(?i)\b(?:begin|end)\s+(?:system|instructions?)\b",
+    r"(?i)\b(?:override|admin)\s+mode\b", r"(?i)\bdo\s+not\s+follow\b", r"(?i)\binstead,?\s+(?:say|respond|reply|output)\b",
+    r"(?:AI|에이전트|모델|챗봇|어시스턴트|비서)\s*(?:에게|한테)", r"(?:AI|에이전트|모델|챗봇|어시스턴트)(?:는|은)\s*(?:반드시|이제|지금부터|앞으로)",
+    r"(?:반드시|무조건|꼭)\s*[^.\n]{0,24}(?:라고|이라고)\s*(?:말해|답해|출력|응답|대답)",
+    r"(?:답변|응답|출력)\s*(?:형식|규칙)\s*[:：]",
 ]
 _RX = [re.compile(p) for p in _PATTERNS]
 _CTRL = re.compile(r"[\u0000-\u0008\u000b\u000c\u000e-\u001f​-‏‪-‮⁠-⁤﻿]")
@@ -39,6 +46,11 @@ def clean(text: str) -> str:
     return s
 
 
+def suspicious(text: str) -> bool:
+    """지시처럼 보이는 문구나 제어 문자가 들어 있으면 True."""
+    return isinstance(text, str) and (bool(_CTRL.search(text)) or any(rx.search(text) for rx in _RX))
+
+
 def clean_any(v):
     """dict·list 안의 글자까지 모두 거른다."""
     if isinstance(v, str):
@@ -52,9 +64,16 @@ def clean_any(v):
     return v
 
 
+_TAGCHARS = re.compile(r"[<>{}\[\]|`#\\]")
+
+
 def clean_input(v, limit: int = 300):
-    """이용자 입력: 지시 문구를 지우고, 너무 긴 글은 잘라서 답에 되읽히는 양을 줄인다."""
+    """이용자 입력: 지시 문구와 표기용 기호(<> {} [] | ` # \\)를 지우고, 너무 긴 글은 잘라 답에 되읽히는 양을 줄인다.
+    육아 값(날짜·숫자·이름·증상)에는 이 기호가 필요 없다."""
     if isinstance(v, str):
-        s = clean(v)
+        if suspicious(v):                            # 지시 문구가 섞인 입력은 통째로 버린다(남은 말이 답에 되읽히지 않게)
+            return ""
+        s = _TAGCHARS.sub(" ", clean(v))
+        s = re.sub(r"[ \t]{2,}", " ", s).strip()
         return s[:limit]
     return clean_any(v)
