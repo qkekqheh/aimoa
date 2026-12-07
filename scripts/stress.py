@@ -98,7 +98,37 @@ LOGS = ["분유 120", "우유 200", "밥 먹었어", "모유 왼쪽 10분", "수
 TIMES = ["03:00", "3시", "새벽 3시", "오후 2시반", "23:59", "00:00", "24:00", "25:00", "어제 밤 11시", "방금", "10분 전", "", None]
 
 
+PREFIX = ["", "", "", "급해요 ", "아 진짜 ", "선생님 ", "저기요 ", "ㅠㅠ ", "새벽인데 ", "남편이 물어보래요 ", "질문있어요: "]
+SUFFIX = ["", "", "", "?", "??", "요", " 알려주세요", " ㅠㅠ", "!!", " 빨리요", ". 그리고 접종도 언제예요?", " 그리고 어린이집도 알려줘"]
+
+
+def noisy(text, rng):
+    """실제 부모 말투로 흔든다: 띄어쓰기 없음, 앞뒤 말 붙이기, 숫자 붙여 쓰기, 전각·영문 섞기."""
+    if not isinstance(text, str) or not text or rng.random() < 0.5:
+        return text
+    t = rng.choice(PREFIX) + text + rng.choice(SUFFIX)
+    r = rng.random()
+    if r < 0.2:
+        t = t.replace(" ", "")
+    elif r < 0.3:
+        t = t.replace("도", "℃", 1)
+    elif r < 0.4:
+        t = re.sub(r"(\d+)", lambda m: m.group(1).translate(str.maketrans("0123456789", "０１２３４５６７８９")), t)
+    elif r < 0.5:
+        t = t + " " + t
+    elif r < 0.55:
+        t = t.upper()
+    return t
+
+
 def gen_value(name: str, tool: str, rng: random.Random):
+    v = _gen_value(name, tool, rng)
+    if name in ("topic", "task", "signs", "kind", "medicine", "region", "keyword", "done", "new_kind", "note", "product", "at"):
+        v = noisy(v, rng)
+    return v
+
+
+def _gen_value(name: str, tool: str, rng: random.Random):
     if rng.random() < 0.07:
         return rng.choice(WEIRD)
     if name in ("birth_date",):
@@ -285,7 +315,7 @@ def family_flow(rng, bad, stats):
             if p[0] != "user_key" and rng.random() < 0.6:
                 args[p[0]] = gen_value(p[0], name, rng)
         if name == "baby_log":
-            args["kind"] = rng.choice(LOGS)
+            args["kind"] = noisy(rng.choice(LOGS), rng)
         run_one(name, args, bad, stats)
 
 

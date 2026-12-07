@@ -240,10 +240,56 @@ BRIEF_DROP = {"baby_stats": ("### 날짜별 표",),
 }
 
 
-def brief(md: str, tool_name: str) -> str:
-    """휴대폰 한 화면을 넘지 않게: 근거는 기관·자료 이름 한 줄로, 덜 급한 섹션은 뺀다."""
-    out, skip, src, sec, refs = [], False, [], "", []
+_CALL_119 = "판단이 어려우면 119에 전화해 상담받을 수 있어요(24시간, 필요하면 구급차). "
+
+
+def _alarm(tool_name: str, args: dict | None) -> bool:
+    """짧게 볼 때 119 안내를 보일지: 부모가 위험 신호를 말했거나, 체온이 높거나, 3개월 미만 열일 때만.
+    콧물·이유식처럼 가벼운 질문에 119가 먼저 보이면 놀란다(사용자 의견, 2026-12-07)."""
+    a = args or {}
+    from . import redflags
+    said = " ".join(str(v) for k, v in a.items() if isinstance(v, str) and k in ("topic", "signs", "kind", "note", "value", "task"))
+    if said and redflags.level(said):
+        return True
+    try:
+        temp = float(re.sub(r"[^0-9.]", "", str(a.get("temperature_c") or "")) or 0)
+    except ValueError:
+        temp = 0
+    if temp >= 39:
+        return True
+    if temp >= 38:
+        from .dates import age_only, parse_date, today_kst
+        try:
+            ag = age_only(a.get("birth_date"))
+            if ag:
+                months = ag[0] if ag[1] == "개월" else ag[0] * 12 if ag[1] in ("살", "세") else 0 if ag[1] in ("일", "주") else 99
+            else:
+                b = parse_date(str(a.get("birth_date")), "생년월일")
+                ref = parse_date(str(a["as_of"]), "기준일") if a.get("as_of") else today_kst()
+                months = (ref.year - b.year) * 12 + ref.month - b.month - (ref.day < b.day)
+            if months < 3:
+                return True
+        except Exception:
+            pass
+    return False
+
+
+_ORGS = ("질병관리청", "식품의약품안전처", "보건복지부", "국립중앙의료원", "건강보험심사평가원", "국민건강보험공단", "한국사회보장정보원",
+         "복지로", "정부24", "고용노동부", "행정안전부", "성평등가족부", "여성가족부", "교육부", "법원행정처", "한국소비자원", "아이사랑", "어린이집정보공개포털")
+
+
+def _org(src: str) -> str:
+    for o in _ORGS:
+        if o in src:
+            return o
+    return re.split(r"\s*「", src, 1)[0].replace(" 국가건강정보포털", "").replace("(공공데이터포털)", "").strip()
+
+
+def brief(md: str, tool_name: str, args: dict | None = None) -> str:
+    """휴대폰 한 화면을 넘지 않게: 출처는 맨 끝 한 줄로 짧게, 덜 급한 섹션과 걱정을 키우는 119 안내는 뺀다(자세히 보기에는 남는다)."""
     lines = md.split("\n")
+    alarm = _alarm(tool_name, args) or _first_aid_page(lines, emergency=True)
+    out, skip, src, sec, refs = [], False, [], "", []
     i = 0
     while i < len(lines):
         l = lines[i]
@@ -267,8 +313,31 @@ def brief(md: str, tool_name: str) -> str:
                     refs.append(f"{org} [「{m.group(2)}」]({m.group(3)})")
                 i += 1
             continue
+        if not alarm and l.startswith("> 🚨") and "그때 119" in l:      # 아무 신호도 말하지 않았으면 경고 상자는 자세히 보기로
+            i += 1
+            continue
+        if l.startswith("근거: "):                    # 도구가 직접 쓴 근거 줄도 기관 이름만 남긴다
+            src += [o for o in _ORGS if o in l]
+            i += 1
+            continue
+        if not alarm and tool_name != "get_parenting_guide" and l.startswith("- ") and "바로 119" in l:
+            i += 1
+            continue
+        if not alarm:
+            l = l.replace(_CALL_119, "").replace("일반 문의는 질병관리청 1339(24시간). ", "")
+            l = l.replace(", 갈지 판단이 어려우면 119 전화 상담(24시간)", "").replace(" 갈지 판단이 어려우면 119 전화 상담(24시간).", "")
+            l = l.replace("체온을 재 보고, 아래 '그때 119' 신호가 있는지 보세요.", "체온을 재 보세요.")
+            if l.strip() in ("- 줄인 글이에요. 전체는 \"자세히 보여 줘\"라고 하세요.",):
+                i += 1
+                continue
         if l.startswith("### "):
             skip = l.strip() in BRIEF_DROP.get(tool_name, ())
+            skip119 = not alarm and "119" in l and not _first_aid_page(lines)
+            if skip119:                              # 119 신호 목록만 건너뛰고, 목록이 끝나면(빈 줄·다른 줄) 다시 싣는다
+                i += 1
+                while i < len(lines) and lines[i].startswith("- "):
+                    i += 1
+                continue
         if l.startswith("### "):
             sec = l.strip()
         if not skip and not (l.startswith("- ") and sec in BRIEF_KEEP.get(tool_name, {})
@@ -281,11 +350,22 @@ def brief(md: str, tool_name: str) -> str:
     first_aid = tool_name == "get_parenting_guide" and any(out and out[0].startswith(f"## 육아대백과: {t['title']}") for t in FIRST_AID.values())
     if tool_name in SECTION_CAP and not first_aid:           # 응급처치 순서는 줄이면 안 된다(가슴 밀어내기가 잘린다)
         out = _cap_sections(out, SECTION_CAP[tool_name])
-    if refs:
-        out += ["", "더 알아보기(대학병원 공개 자료, 참고용): " + " · ".join(refs)]
-    if src:
-        out += ["", "근거: " + " · ".join(dict.fromkeys(src)) + " (주소·확인일은 \"자세히 보여 줘\")"]
+    out = [l for l in out if l.strip() != "- 줄인 글이에요. 전체는 \"자세히 보여 줘\"라고 하세요."]
+    while len(out) > 1 and not out[-1].strip() and not out[-2].strip():
+        out.pop()
+    if src:                                          # 출처는 공공누리 출처표시 의무라 남기되, 기관 이름만 짧게(문서명·주소·참고 링크는 자세히 보기)
+        out += ["", "출처: " + " · ".join(dict.fromkeys(_org(x) for x in src))]
+    out = [re.sub(r"\s*\(자세한 출처는 \"자세히 보여 줘\"\)", "", l) for l in out]
     return "\n".join(out)
+
+
+_EMERGENCY_AID = ("choking", "poison", "burn", "bite", "head")
+
+
+def _first_aid_page(lines: list[str], emergency: bool = False) -> bool:
+    from .guide import FIRST_AID
+    keys = _EMERGENCY_AID if emergency else tuple(FIRST_AID)
+    return bool(lines) and any(lines[0].startswith(f"## 육아대백과: {FIRST_AID[k]['title']}") for k in keys if k in FIRST_AID)
 
 
 _HEAD_INFO = re.compile(r"- (생년월일|기준일|체온|지역|태어난 날|찾는 말|자료): ")
@@ -442,14 +522,14 @@ def _run_text(tool_name: str, arguments: dict | None, base_url: str | None = Non
         msg = re.sub(r"'([^']{40})[^']+'", r"'\1…'", msg)          # 받은 값을 되읽을 때는 앞부분만
         if re.search(r"기억하고 있는 아이가 없|누구의 기록인지", msg):   # 처음 쓰는 부모: 오류가 아니라 시작 안내
             return ("## 처음 한 번만 아이를 알려 주세요\n\n"
-                    "아이모아는 새벽에 아이가 아플 때부터 놓치기 쉬운 기한까지, 공식 기관 기준으로 챙겨 드려요.\n\n"
+                    "아이모아는 새벽에 아이가 아플 때부터 놓치기 쉬운 기한까지 챙겨 드려요.\n\n"
                     "기록하려면 아이를 먼저 기억해 둬야 해요. 예: \"2025년 6월 15일생 딸이에요, 수원시 살아요. 기억해 주세요\"\n"
                     "- 보호자 확인과 동의(① 기억 ② 건강 기록)를 받은 뒤 바로 기록할 수 있어요.\n"
                     "- 이미 기억 코드가 있으면 \"내 코드 TT-…\"라고 알려 주세요."), True
         return fix_josa(f"처리하지 못했습니다: {msg}\n{fix}".strip()), True
     md = result["markdown"]
     if str((arguments or {}).get("detail") or "").lower() not in ("full", "자세히", "전체"):
-        md = brief(md, tool_name)
+        md = brief(md, tool_name, arguments)
     from .dates import age_only
     age = age_only((arguments or {}).get("birth_date"))
     if age:                                          # '15개월'처럼 나이만 들었을 때: 대략 계산했다는 걸 제목 바로 아래에

@@ -45,3 +45,27 @@ def test_blank_words_are_not_printed():
     assert "undefined" not in out and "null" not in out
     out, _ = run_text("baby_log", {"user_key": "TT-XXXXXXXX", "kind": "38.5도", "value": "1e309"})
     assert "inf" not in out
+
+
+def test_mild_questions_do_not_lead_with_119():
+    # 콧물·이유식·우는 아기처럼 가벼운 질문에는 119가 보이지 않는다(사용자 의견 2026-12-07)
+    import re
+    from ttaemachum.dispatch import run_text
+    for tool, args in [("get_parenting_guide", {"topic": "콧물이 나요", "birth_date": "2025-09-01"}),
+                       ("get_parenting_guide", {"topic": "이유식 언제 시작해요", "birth_date": "2026-06-01"}),
+                       ("get_parenting_guide", {"topic": "기저귀 발진", "birth_date": "2026-06-01"}),
+                       ("get_crying_check", {"birth_date": "2026-06-01"}),
+                       ("get_feeding_guide", {"birth_date": "2026-06-01", "weight_kg": 8})]:
+        out, _ = run_text(tool, args)
+        assert not re.search(r"(?<![\d-])119(?!\d)", out), (tool, args)
+        assert "공식" not in out and "원문" not in out, (tool, args)
+
+
+def test_real_danger_still_leads_with_119():
+    from ttaemachum.dispatch import run_text
+    for tool, args in [("get_parenting_guide", {"topic": "콧물이 나는데 입술이 파래요", "birth_date": "2025-09-01"}),
+                       ("get_parenting_guide", {"topic": "목에 사탕이 걸렸어요"}),
+                       ("get_crying_check", {"birth_date": "2026-11-01", "temperature_c": 38.2, "as_of": "2026-12-04"}),
+                       ("get_night_care", {"region": "수원시", "signs": "숨이 가빠요", "at": "03:00", "as_of": "2026-12-04"})]:
+        out, _ = run_text(tool, args)
+        assert "119" in out[:900], (tool, args)

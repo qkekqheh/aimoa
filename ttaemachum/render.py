@@ -696,7 +696,7 @@ def render_local(birth: date, as_of: date, expected: bool, sido: str, sgg: str |
     n_sgg, n_sido, n_nat = len(groups["sgg"]), len(groups["sido"]), len(groups["national"])
     counts = ([f"{sgg} {n_sgg}건"] if sgg else []) + [f"{sido} {n_sido}건", f"국가 {n_nat}건"]
     lines.append(f"**한눈에**: {', '.join(counts)}. 받을 수 있는지와 금액은 서비스마다 조건이 달라서, "
-                 "원문(자세히)이나 주민센터에서 확인하세요.")
+                 "'자세히 보여 줘'나 주민센터에서 확인하세요.")
     lines.append("")
     if core:
         lines.append("### 누구나 받는 것 (전국 공통, 이 아이 기준)")

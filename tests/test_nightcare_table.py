@@ -52,8 +52,12 @@ def test_region_asks_back(text, word):
 def test_brief_puts_open_places_first_without_repeating():
     out, err = run_text("get_night_care", {"region": "수원시", "as_of": A, "at": AT})
     assert not err
-    assert out.index("**지금 문 연 곳**") < out.index("그때 119")
+    assert "그때 119" not in out                 # 아무 신호도 말하지 않으면 119 상자는 자세히 보기에만(놀라지 않게)
     assert "아래에 있어요" not in out
+    hot, _ = run_text("get_night_care", {"region": "수원시", "as_of": A, "at": AT, "temperature_c": 39.5})
+    assert hot.index("**지금 문 연 곳**") < hot.index("그때 119")
+    full, _ = run_text("get_night_care", {"region": "수원시", "as_of": A, "at": AT, "detail": "full"})
+    assert "그때 119" in full
 
 
 def test_no_distance_without_user_location():

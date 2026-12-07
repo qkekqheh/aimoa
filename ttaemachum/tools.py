@@ -1156,7 +1156,7 @@ def family_remember(user_key: str | None = None, birth_date: str | None = None, 
     hc_line = ("- 건강 기록(체온·먹인 약·증상·병원·키·몸무게)도 저장하기로 하셨어요. 새벽에 \"열 38.5\", \"해열제 먹였어\"라고만 하면 바로 적어요."
                if hc else "- 건강 기록(체온·약·증상)은 저장하지 않아요. 나중에 원하시면 기록할 때 동의를 한 번 여쭐게요."
                if hc is False else "- 체온·약 같은 건강 기록은 따로 동의하실 때만 저장합니다.")
-    lines = ["## 육아 비서: 기억해 둘게요", "", "아이모아는 새벽에 아이가 아플 때부터 놓치기 쉬운 기한까지, 공식 기관 기준으로 챙겨 드려요.", "",
+    lines = ["## 육아 비서: 기억해 둘게요", "", "아이모아는 새벽에 아이가 아플 때부터 놓치기 쉬운 기한까지 챙겨 드려요.", "",
              f"- **{k['label']}**: {'출산 예정일' if expected else '생년월일'} {k['birth_date']} · {default_order_text(k['birth_order'])}"
              + (f" · {k['region']}" if k.get("region") else ""),
              *( [f"- 맞았다고 한 것: {', '.join(k['done'])}"] if k.get("done") else []), "",
@@ -1166,7 +1166,7 @@ def family_remember(user_key: str | None = None, birth_date: str | None = None, 
              "### 이렇게만 말해 보세요",
              *(MENU_EXPECTED if expected else MENU_TODDLER if (ref - birth).days >= 365 else MENU),
              *([] if expected or k.get("done") else [MENU_DONE_TIP]),
-             "- 진단·처방은 하지 않아요. 질병관리청·식약처 같은 공식 기관 안내를 찾아 연결해 드려요. 위급하면 119.", ""]
+             "- 진단·처방은 하지 않아요.", ""]
     if new_code:
         lines = lines[:2] + [f"**내 기억 코드: {new_code}** — 꼭 메모해 두세요. 다음에 \"내 코드 {new_code}\"처럼 말하면 기억한 내용을 이어서 씁니다.",
                              "- 쉽게 남겨 두는 법: 이 말풍선을 길게 눌러 '나와의 채팅'으로 보내 두세요. 대소문자·띄어쓰기는 틀려도 괜찮아요.",
@@ -1763,8 +1763,8 @@ def baby_log(user_key: str, kind: str, at: str | None = None, amount_ml=None, mi
         if amount_ml not in (None, ""):
             e["ml"] = (round(float(_num(amount_ml, "먹인 양", 0.1, 60, "mL")), 1) if k == "med"
                        else int(_num(amount_ml, "양", 1, 2000, "mL")))
-        if minutes not in (None, ""):
-            e["min"] = int(_num(minutes, "시간", 1, 1440, "분"))
+        if minutes not in (None, "") and k not in ("growth", "temp", "med", "memo", "symptom", "hospital") and not k.startswith("diaper"):
+            e["min"] = int(_num(minutes, "시간", 1, 1440, "분"))   # 키·체온·약·기저귀에는 '몇 분'이 없다
         if side:
             e["side"] = "왼쪽" if "왼" in side else "오른쪽" if "오" in side else "양쪽"
         if value not in (None, ""):
@@ -3045,7 +3045,7 @@ def check_recall(product: str) -> dict:
     if len(name) < 2:
         return _fail(InputError("어떤 제품인지 알아듣지 못했습니다.", "제품 이름이나 모델명을 알려 주세요(예: ○○ 카시트 ABC-100)."))
     lines = [f"## 리콜 확인: {name}", "",
-             "**이 화면에서는 아직 리콜 여부를 직접 조회하지 못해요.** 아래 공식 조회처에서 제품 이름이나 모델명으로 찾아보세요.", ""]
+             "**이 화면에서는 아직 리콜 여부를 직접 조회하지 못해요.** 아래 조회처에서 제품 이름이나 모델명으로 찾아보세요.", ""]
     lines += [f"- **{n}** — {d}: {u}" for n, d, u in RECALL_SOURCES] + [""]
     lines += ["### 찾을 때",
               "- 상자나 제품 라벨에 있는 **모델명**과 **KC 인증번호**로 찾으면 정확해요. 브랜드 이름만으로는 다른 제품이 섞여 나올 수 있어요.",

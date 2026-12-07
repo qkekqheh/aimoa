@@ -87,13 +87,14 @@ def test_reference_checked_date_shown_in_full_view():
     assert f"링크 확인일 {official.REF_CHECKED}" in md
 
 
-def test_brief_folds_references_to_one_line_before_sources():
+def test_brief_keeps_only_short_source_and_full_view_keeps_references():
+    # 짧게 볼 때는 '출처: 기관' 한 줄만(사용자 의견 2026-12-07), 참고 링크·문서명은 자세히 보기에
     from ttaemachum.dispatch import run_text
     out = run_text("get_parenting_guide", {"birth_date": BD, "topic": "열성 경련"})[0]
-    assert HEAD not in out
-    ref_line = next(l for l in out.split("\n") if l.startswith("더 알아보기"))
-    assert "snuh.org" in ref_line and "「열성 경련」" in ref_line
-    assert out.index(ref_line) < out.index("근거:")
+    assert HEAD not in out and "더 알아보기" not in out and "근거" not in out
+    assert out.rstrip().split("\n")[-1] == "출처: 질병관리청"
+    full = run_text("get_parenting_guide", {"birth_date": BD, "topic": "열성 경련", "detail": "full"})[0]
+    assert "snuh.org" in full and "「열성 경련」" in full
 
 
 def test_full_title_finds_its_own_topic():
