@@ -27,7 +27,7 @@ class GuideTest(unittest.TestCase):
         with mock.patch.dict(guide.TOPICS, {"solid_food": fake}):
             r = tools.get_parenting_guide("2026-06-01", "이유식", as_of="2026-12-15")
             self.assertIsNone(r["topic"])
-            self.assertIn("공식기관 원문을 확인하는 중", r["markdown"])
+            self.assertIn("아직 준비 중이라", r["markdown"])
             self.assertNotIn("꿀에는", r["markdown"])
             self.assertNotIn("이유식", r["topics"].values())
 

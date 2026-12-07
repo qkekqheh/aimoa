@@ -366,7 +366,7 @@ def brief(md: str, tool_name: str, args: dict | None = None) -> str:
     return "\n".join(out)
 
 
-_EMERGENCY_AID = ("choking", "poison", "burn", "bite", "head")
+_EMERGENCY_AID = ("choking", "poison", "burn")   # 물림·머리 부딪힘은 가벼운 경우가 많아, 위험 신호를 말했을 때만 119
 
 
 def _first_aid_page(lines: list[str], emergency: bool = False) -> bool:

@@ -1045,7 +1045,7 @@ def render_guide(birth: date, as_of: date, expected: bool, asked: str | None, ke
     if key is None:
         lines = ["## 육아대백과", *([] if age_unknown else hdr), ""]
         if pending:
-            lines += [f"'{asked}'에 대한 내용은 공식기관 원문을 확인하는 중이라 아직 보여 드리지 않습니다. "
+            lines += [f"'{asked}'에 대한 내용은 아직 준비 중이라 보여 드리지 않습니다. "
                       "영유아 건강검진이나 소아청소년과에서 상담하세요.", ""]
         elif asked:
             lines += [f"'{asked}'에 대한 내용은 아직 백과에 없습니다. 아래 주제 가운데 골라 주세요.", ""]
