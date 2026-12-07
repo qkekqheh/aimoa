@@ -543,6 +543,8 @@ def _num(value, name: str, lo: float, hi: float, unit: str) -> float | None:
         raise
     except ValueError:
         raise InputError(f"{name} '{value}'{_josa(str(value), '을', '를')} 숫자로 읽을 수 없습니다.", f"{name}{_josa(name, '을', '를')} 숫자로 알려 주세요.") from None
+    if v != v or v in (float("inf"), float("-inf")):   # '1e309'처럼 끝이 없는 수
+        raise InputError(f"{name} '{value}'{_josa(str(value), '을', '를')} 숫자로 읽을 수 없습니다.", f"{name}{_josa(name, '을', '를')} 숫자로 알려 주세요.")
     if not lo <= v <= hi:
         raise InputError(f"{name} {v:g}{unit}{_josa(unit or f'{v:g}', '은', '는')} 너무 크거나 작습니다({lo:g}~{hi:g}{unit}).",
                          f"{name}{_josa(name, '을', '를')} 다시 확인해 알려 주세요.")

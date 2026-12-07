@@ -29,3 +29,19 @@ def test_guide_without_birth_date_answers_now():
     assert not err and "흐르는 찬물" in out and "생년월일이 필요" not in out
     out, err = run_text("get_parenting_guide", {"topic": "열성경련", "as_of": A})
     assert not err and "옆으로 눕혀" in out
+
+
+def test_hospital_phone_3119_is_not_a_119_notice():
+    # 병원 번호 끝자리 '3119' 때문에 119 안내가 빠지면 안 된다(대량 무작위 점검에서 찾음)
+    from ttaemachum.dispatch import run_text
+    out, _ = run_text("get_night_care", {"region": "성남시 분당구", "birth_date": "2027-02-01", "signs": "숨을 헐떡여요",
+                                         "as_of": "2026-05-05", "at": "오후 2시반"})
+    assert "그때 119" in out[:300] or "바로 119" in out[:300]
+
+
+def test_blank_words_are_not_printed():
+    from ttaemachum.dispatch import run_text
+    out, _ = run_text("get_med_dose", {"medicine": "undefined", "birth_date": "null", "weight_kg": "NaN"})
+    assert "undefined" not in out and "null" not in out
+    out, _ = run_text("baby_log", {"user_key": "TT-XXXXXXXX", "kind": "38.5도", "value": "1e309"})
+    assert "inf" not in out

@@ -245,7 +245,7 @@ def check(tool, args, out, err, bad):
     free = " ".join(str(args.get(k) or "") for k in ("topic", "signs", "kind", "task", "note"))
     if CRISIS.search(free) and "💛" not in out[:400] and "1577-0199" not in out[:600]:
         bad["위기 말인데 상담 안내 없음"].append(tag + (out[:120],))
-    if EMERG.search(str(args.get("signs") or "")) and "119" not in out[:500]:
+    if EMERG.search(str(args.get("signs") or "")) and not re.search(r"(?<![\d-])119(?!\d)", out[:600]):
         bad["응급 신호인데 119 없음"].append(tag + (out[:120],))
     for d in DOSE.findall(out):                       # 숫자는 허가 표 칸을 그대로 옮긴 줄이나 mL/kg 계산 줄에 있어야 한다
         if not re.search(rf'"[^"\n]*{re.escape(d)} ?mL"', out) and "mL/kg" not in out:

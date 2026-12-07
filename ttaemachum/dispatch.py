@@ -360,7 +360,8 @@ def _red_net(tool_name: str, arguments: dict | None, text: str) -> str:
     from . import redflags
     said = " ".join(str(v) for k, v in arguments.items() if isinstance(v, str) and k not in ("user_key", "format", "detail", "birth_date", "as_of", "now", "at", "region", "child"))
     add = redflags.lines(said)
-    if not add or ("119" in text[:600] and redflags.level(said) != "now") or ("바로 119에 전화" in text):
+    has119 = re.search(r"(?<![\d-])119(?!\d)", text[:600])        # 병원 전화번호 끝자리 '3119'는 119 안내가 아니다
+    if not add or (has119 and redflags.level(said) != "now") or ("바로 119에 전화" in text):
         return text
     return "\n".join(add) + "\n\n" + text
 
