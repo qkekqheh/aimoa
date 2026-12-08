@@ -370,13 +370,14 @@ def get_childcare_list(birth_date: str, region: str, keyword: str | None = None,
     """사는 지역의 어린이집 목록(공개 자료). 국공립을 먼저, 정원·현원·통학차량과 함께 보여 준다."""
     from . import childcare, local
     from .render import render_childcare
-    if keyword and re.fullmatch(r"[가-힣]{1,6}\d?동", str(keyword).strip()):   # '판교동' → 주소에는 '판교로'처럼 동 이름이 빠진 곳이 많다
-        keyword = re.sub(r"\d?동$", "", str(keyword).strip())
     if not keyword and region:                      # '하남시 덕풍동'처럼 동까지 말하면 그 동으로 좁힌다
         m = re.search(r"(?:^|\s)([가-힣]{1,6}\d?(?:동|읍|면|리))\s*$", str(region).strip())
         if m and not re.search(r"(시|군|구)$", m.group(1)) and len(str(region).split()) > 1:
-            keyword = re.sub(r"\d?(동|읍|면|리)$", "", m.group(1)) if m.group(1).endswith("동") else m.group(1)
+            keyword = m.group(1)
             region = str(region).strip()[:m.start(1)].strip()
+    dong_stem = None                                # '판교동': 주소에 '판교동'이 있는 곳을 먼저, 없을 때만 '판교'로 넓힌다('판교로'는 다른 동에도 지나감)
+    if keyword and re.fullmatch(r"[가-힣]{1,6}\d?동", str(keyword).strip()):
+        dong_stem = re.sub(r"\d?동$", "", str(keyword).strip())
     try:
         birth, ref, expected = resolve_inputs(birth_date, as_of)
         data = childcare.load()
@@ -416,6 +417,9 @@ def get_childcare_list(birth_date: str, region: str, keyword: str | None = None,
     kw = str(keyword).strip() if keyword else None
     kd = str(kind).strip() if kind else None
     rows = childcare.find(data, sido, sgg, kw, kd)
+    if not rows and dong_stem:
+        kw = dong_stem
+        rows = childcare.find(data, sido, sgg, kw, kd)
     if str(data.get("data_date", "")).startswith("실시간"):
         rows = childcare.enrich(rows, sido, sgg)          # 운영키: 보여 줄 곳만 정원·현원·교사 수를 채운다
         if kd:
