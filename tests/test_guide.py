@@ -63,8 +63,8 @@ class GuideTest(unittest.TestCase):
         self.assertTrue(r["ok"])
         self.assertIsNone(r["topic"])
         self.assertIn("아직 백과에 없습니다", r["markdown"])
-        self.assertIn("- 안전한 잠자리", r["markdown"])
-        self.assertIn("- 분유량·오늘 수유 기록", r["markdown"])
+        self.assertIn("안전한 잠자리", r["markdown"])
+        self.assertIn("분유량·오늘 수유 기록", r["markdown"])
 
     def test_every_topic_covers_all_ages(self):
         for key, t in guide.TOPICS.items():
@@ -98,7 +98,7 @@ import pytest as _pt
 
 TOPIC_PHRASES = {"코가 막혀서 못 자요": "cold", "이가 나요": "oral_care", "이빨 나요": "oral_care", "변을 안 봐요": "stool",
                  "손발에 물집": "hfmd", "입병": "hfmd", "입안에 물집": "hfmd", "예방접종 맞고 열": "vaccine_reaction",
-                 "접종 뒤 열 나요": "vaccine_reaction", "침대에서 떨어졌어요": "safety", "넘어졌어요": "safety",
+                 "접종 뒤 열 나요": "vaccine_reaction", "침대에서 떨어졌어요": "head", "이마에 혹이 났어요": "head", "모기에 물렸어요": "bite", "강아지한테 손을 물렸어요": "bite", "생우유 언제부터 먹여요": "solid_food", "넘어졌어요": "safety",
                  "열이 떨어졌어요": "fever", "열이 안 떨어져": "fever", "열이 나요": "fever", "해열제 번갈아": "fever",
                  "기침을 컹컹해요": "croup", "얼굴이 노래요": "jaundice", "경기했어요": "febrile_seizure", "쌕쌕거려요": "rsv",
                  "똥이 초록색": "stool", "귀를 만져요": "otitis", "배변 훈련": "toilet", "아기 침대": "sleep_safety"}

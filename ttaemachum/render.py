@@ -1049,8 +1049,8 @@ def render_guide(birth: date, as_of: date, expected: bool, asked: str | None, ke
                       "영유아 건강검진이나 소아청소년과에서 상담하세요.", ""]
         elif asked:
             lines += [f"'{asked}'에 대한 내용은 아직 백과에 없습니다. 아래 주제 가운데 골라 주세요.", ""]
-        lines += ["### 볼 수 있는 주제", *[f"- {t['title']}" for t in guide.ready_topics().values()],
-                  *[f"- {name}" for name in guide.OTHER_TOOLS], ""]
+        titles = [t["title"] for t in guide.ready_topics().values()] + list(guide.OTHER_TOOLS)
+        lines += ["### 볼 수 있는 주제", "- " + " · ".join(titles), ""]          # 짧게 볼 때도 잘리지 않게 한 줄로
         lines += _follow_ups(["guide_sleep", "feeding", "crying"])
         return "\n".join(lines)
     topic = guide.TOPICS[key]
@@ -1100,6 +1100,13 @@ def render_guide(birth: date, as_of: date, expected: bool, asked: str | None, ke
             lead = f"{hit} 그 뒤 양은 아이가 보내는 배고픔·배부름 신호를 보고 맞춰요(아래 '먹이는 법')."
     if key == "fever" and asked and re.search(r"교차|번갈|섞어|같이\s*먹", str(asked)):
         lead = next((x for x in always if "교차복용" in x), lead)        # '해열제 번갈아 먹여도 돼?'에는 그 답을 먼저
+    constipation = key == "stool" and bool(asked) and bool(re.search(r"변비|딱딱|변을\s*안|똥\s*안|똥을\s*안|응가\s*안|응가를\s*안|안\s*나와", str(asked)))
+    if constipation:                                # '변비예요'에 설사 문장이 먼저 나오지 않게(원문 문장 순서만 바꾼다)
+        lead = next((p for s_ in topic["sections"] for p in s_["points"] if p.startswith("변비는")), lead)
+        now = [{**s_, "points": sorted([p for p in s_["points"] if p != lead], key=lambda p: "변비" not in p)} for s_ in now]
+    if key == "solid_food" and asked and re.search(r"우유|꿀", str(asked)):     # '생우유 언제부터?'·'꿀 먹여도 돼?'에는 그 문장을 먼저
+        want = "생우유" if "우유" in str(asked) else "꿀에는"
+        lead = next((x for x in always if x.startswith(want)), lead)
     if key == "febrile_seizure" and len(always) > 1:
         lead = f"{always[0]} {always[1]}"
     if asked and key == "safety":                          # 여러 사고를 다루는 주제: '화상'처럼 물은 사고의 문장을 먼저
@@ -1132,7 +1139,7 @@ def render_guide(birth: date, as_of: date, expected: bool, asked: str | None, ke
                   *(["- 생후 3개월 미만인데 38℃ 이상(컨디션과 상관없이)"] if months < 3 else []),
                   *(["- 접종 뒤 얼굴·입술이 붓거나 온몸에 두드러기가 나거나 숨쉬기 힘들어하면 바로 119"] if key == "vaccine_reaction" else []), "",
                   *(["**오늘 진료가 필요한 신호**: 잘 마시지 않거나 기저귀가 6시간 이상 젖지 않으면(탈수일 수 있음) 오늘 진료를 받으세요.", ""]
-                    if key in ("rsv", "norovirus", "hfmd", "stool") else [])]
+                    if key in ("rsv", "norovirus", "hfmd", "stool") and not constipation else [])]
     lines += [f"**먼저 챙길 일**: {lead}", ""]
     rest_always = [x for x in always[1:] if x not in lead]      # 먼저 줄에 이미 쓴 문장은 다시 쓰지 않는다
     if rest_always:
