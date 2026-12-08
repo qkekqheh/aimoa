@@ -491,7 +491,7 @@ def _wide_tables_to_list(md: str) -> str:
         cells = [c.strip() for c in l.strip().strip("|").split("|")] if l.startswith("|") else []
         if len(cells) >= 4 and i + 1 < len(lines) and re.match(r"^\|[\s:|-]+\|$", lines[i + 1].strip()):
             head = cells
-            labeled = any("백분위" in h for h in head)
+            labeled = any(re.search(r"백분위|본인부담|정부지원|중위소득", h) for h in head)
             i += 2
             while i < len(lines) and lines[i].startswith("|"):
                 row = [c.strip() for c in lines[i].strip().strip("|").split("|")]
@@ -611,7 +611,7 @@ def _red_net(tool_name: str, arguments: dict | None, text: str) -> str:
 # 아동학대 신고 112(국가아동권리보장원), 이물질 삼킴(공정거래위원회·한국소비자원 소비자안전주의보 2026-02).
 _SELF = re.compile(r"죽고\s*싶|자살|극단적|사라지고\s*싶|살기\s*싫|살고\s*싶지\s*않|자해|같이\s*죽|끝내고\s*싶")
 _HARM = re.compile(r"(아이|아기|애기|애)(를|한테|에게)?\s*(때리|때렸|던지|던졌|해치|해칠|세게\s*흔들|흔들어\s*버리)|(때릴|해칠|던질|흔들)\s*것\s*같|(때릴|해칠)\s*까\s*봐|화가\s*나서\s*(때|흔들|소리)|참을\s*수가?\s*없")
-_LOW = re.compile(r"산후\s*우울|육아\s*우울|우울(해|하|증|감)|눈물만|아무것도\s*하기\s*싫|못\s*버티|(마음|정신|내가|제가)[^.]{0,6}(너무\s*)?(힘들|지쳐|지쳤|버거|한계)")
+_LOW = re.compile(r"산후\s*우울|육아\s*우울|우울(해|하|증|감)|눈물만|아무것.?\s*하기\s*싫|너무\s*(지쳐|지쳤|힘들어\s*죽)|번아웃|(육아|애\s*보기|아기\s*보기)[^.]{0,6}(힘들|지쳐|지쳤)|못\s*버티|(마음|정신|내가|제가)[^.]{0,6}(너무\s*)?(힘들|지쳐|지쳤|버거|한계)")
 _SWALLOW = re.compile(r"(동전|자석|건전지|배터리|구슬|단추|핀|못|세제|락스|담배|약을?\s*(통째|여러|많이)|어른\s*약)[^.]{0,12}(삼켰|삼킨|먹었|먹은|넘겼|입에\s*넣)|병째\s*(마셨|먹었)|(엄마|아빠|할머니)\s*약을?\s*(먹었|삼켰)|"
                       r"(삼켰|삼킨|먹었|먹은)[^.]{0,8}(동전|자석|건전지|배터리|구슬|단추|세제|락스|담배)")
 _CHEM = re.compile(r"세제|락스|담배|어른\s*약|(엄마|아빠|할머니)\s*약|약을?\s*(통째|여러|많이)|병째")
@@ -689,7 +689,8 @@ def _run_text(tool_name: str, arguments: dict | None, base_url: str | None = Non
                     "기록하려면 아이를 먼저 기억해 둬야 해요. 예: \"2025년 6월 15일생 딸이에요, 수원시 살아요. 기억해 주세요\"\n"
                     "- 보호자 확인과 동의(① 기억 ② 건강 기록)를 받은 뒤 바로 기록할 수 있어요.\n"
                     "- 이미 기억 코드가 있으면 \"내 코드 TT-…\"라고 알려 주세요."), True
-        return fix_josa(f"처리하지 못했습니다: {msg}\n{fix}".strip()), True
+        from .haeyo import haeyo
+        return fix_josa(haeyo(f"처리하지 못했어요: {msg}\n{fix}".strip())), True
     md = result["markdown"]
     if str((arguments or {}).get("detail") or "").lower() not in ("full", "자세히", "전체"):
         easy = tool_name == "get_parenting_guide" and result.get("topic") and not result.get("age_unknown")

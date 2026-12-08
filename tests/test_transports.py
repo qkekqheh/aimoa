@@ -99,7 +99,7 @@ class MinimalMcp(unittest.TestCase):
 
     def test_missing_birth_date_is_a_friendly_answer(self):
         _, _, reply = rpc("tools/call", {"name": "get_due_now", "arguments": {}})
-        self.assertTrue(reply["result"]["content"][0]["text"].startswith("처리하지 못했습니다"))
+        self.assertTrue(reply["result"]["content"][0]["text"].startswith("처리하지 못했어요"))
 
     def test_plain_http_routes(self):
         status, _, payload = mcp_min.handle_http("GET", "/health")

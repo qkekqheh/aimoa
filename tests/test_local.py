@@ -186,3 +186,8 @@ def test_incheon_2026_districts():
         local.resolve_region("인천 중구", d)
     assert "영종구" in str(e.value)
     assert local.resolve_region("서울 중구", d) == ("서울특별시", "중구")
+
+
+def test_region_without_welfare_rows_still_found():
+    from ttaemachum import local
+    assert local.resolve_region("대구 수성구", local.load()) == ("대구광역시", "수성구")

@@ -410,7 +410,7 @@ class InputGuards(unittest.TestCase):
         finally:
             dispatch.TOOL_FUNCS["get_due_now"] = original
         self.assertTrue(failed)
-        self.assertTrue(text.startswith("처리하지 못했습니다"))
+        self.assertTrue(text.startswith("처리하지 못했어요"))
 
 
 class AnswerGuides(unittest.TestCase):

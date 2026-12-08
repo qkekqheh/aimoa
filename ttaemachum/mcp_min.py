@@ -74,7 +74,7 @@ def handle_message(msg, base_url: str | None = None) -> dict | None:
         except UnknownTool:
             return _error(msg_id, -32602, f"Unknown tool: {name}")
         except Exception as exc:                       # 계산 중 예기치 못한 오류도 글로 돌려준다
-            text = f"처리하지 못했습니다: 도구 실행 중 오류가 났습니다({type(exc).__name__}). 입력값을 확인해 주세요."
+            text = f"처리하지 못했어요: 도구 실행 중 오류가 났어요({type(exc).__name__}). 입력값을 확인해 주세요."
         result = {"content": [{"type": "text", "text": text}], "isError": False}
     elif method in ("resources/list", "resources/templates/list", "prompts/list"):
         key = {"resources/list": "resources", "resources/templates/list": "resourceTemplates",

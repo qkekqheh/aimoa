@@ -3090,7 +3090,7 @@ def get_idolbom(birth_date: str | None = None, household_size=None, monthly_inco
     grp = I.age_group(birth)
     lines = [f"## 아이돌봄서비스({I.YEAR}년)",
              (f"(기준일: {ref.isoformat()} · 아이 나이를 알려 주시면 이용할 수 있는지까지 확인해 드려요)" if no_birth else
-              f"(기준일: {ref.isoformat()} ({age_text(birth, ref)}))" if birth <= ref else f"(출생 예정: {birth.isoformat()})"), ""]
+              f"({re.sub(r'^(생후 [^,]+), (만 \d+세)$', r'\1(\2)', age_text(birth, ref))} · {ref.isoformat()} 기준)" if birth <= ref else f"(출생 예정: {birth.isoformat()})"), ""]
     if birth > ref or m < 3:
         lines += ["**생후 3개월부터 이용할 수 있어요.** 그 전이라도 유형과 비용은 미리 볼 수 있어요.", ""]
     elif infant and m > 36:

@@ -143,6 +143,15 @@ def _match_sgg(rest: str, names: set[str]) -> list[str]:
     return []
 
 
+def _all_sgg_codes() -> list[str]:
+    import json
+    from pathlib import Path
+    try:
+        return list(json.loads((Path(__file__).parent / "data" / "sgg_codes.json").read_text(encoding="utf-8")))
+    except Exception:                                 # noqa: BLE001
+        return []
+
+
 def resolve_region(text: str, data: dict, table: dict[str, set[str]] | None = None) -> tuple[str, str | None]:
     """'경기도 하남시', '하남', '서울 중랑구', '세종' → (시·도, 시·군·구 또는 None).
     table을 주면 그 시·도 → 시·군·구 표로 찾는다(어린이집 자료처럼 다른 자료에도 쓴다)."""
@@ -166,7 +175,14 @@ def resolve_region(text: str, data: dict, table: dict[str, set[str]] | None = No
     if _norm(raw) in ("광주", "광주시"):
         raise RegionError("'광주'는 광주광역시와 경기도 광주시 두 곳이 있습니다.",
                           "광주광역시인지 경기도 광주시인지 알려 주세요.")
-    table = table if table is not None else regions(data)
+    if table is None:                                 # 복지 자료에 서비스가 없는 시·군·구(예: 대구 수성구)도 찾도록 전국 시·군·구 표를 더한다
+        table = {k: set(v) for k, v in regions(data).items()}
+        for key in _all_sgg_codes():
+            sd, sg = key.split("|", 1)
+            if not sg or " " in sg or (sd == "인천광역시" and sg in ("중구", "동구", "서구")):   # 세종(시·군·구 없음)·인천 개편 전 이름은 빼기
+                continue
+            if sd in table or not table:
+                table.setdefault(sd, set()).add(sg)
     sido, rest = _match_sido(raw)
     # '부산진구', '서울' 없이 '중구'처럼 시·도 줄임말과 시군구 이름이 겹치면 시군구로 다시 읽는다
     if sido and rest and not _match_sgg(rest, table.get(sido, set())):

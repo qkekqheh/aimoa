@@ -301,7 +301,7 @@ def family_flow(rng, bad, stats):
                                           "health_consent": rng.choice(["예", "아니오"])})
     m = re.search(r"TT-[A-Z0-9]{8}", out)
     if not m:
-        if not out.startswith("처리하지 못했습니다") and not re.search(r"태어|날짜|확인", out):
+        if not out.startswith(("처리하지 못했습니다", "처리하지 못했어요")) and not re.search(r"태어|날짜|확인", out):
             bad["기억 코드 없음"].append(("family_remember", b, out[:120]))
         return
     u = m.group(0)
