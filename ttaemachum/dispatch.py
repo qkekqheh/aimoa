@@ -766,6 +766,7 @@ def _run_text(tool_name: str, arguments: dict | None, base_url: str | None = Non
         note = f"({shown} 기준으로 계산했어요.)"
         parts = md.split("\n", 1)
         md = parts[0] + "\n\n" + note + ("\n" + parts[1] if len(parts) > 1 else "")
+        md = re.sub(r"(?m)^\((\d+개월|\d+일|생후 \d+일) 아(이|기) 기준\)\n\n?", "", md)   # 같은 나이 줄을 두 번 쓰지 않는다
     if result.get("quick_replies") and tool_name == "baby_today":   # 바로가기 안내는 하루 요약에만(기록할 때마다 붙으면 길어진다)
         md = md.rstrip() + "\n\n바로 기록하려면 이렇게만 보내세요: " + " · ".join(f"\"{q}\"" for q in result["quick_replies"][:5]) + "\n"
     if fmt == "text":
