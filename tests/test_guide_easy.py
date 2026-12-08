@@ -77,3 +77,10 @@ def test_benefit_brief_is_short_and_full_keeps_detail():
     full, _ = run_text("get_benefit_deadlines", {"birth_date": "2026-08-20", "as_of": "2026-12-08", "detail": "full"})
     assert len(out.splitlines()) <= 22 and "자세히 보여 줘" in out and "매월 25일" not in out
     assert "매월 25일" in full
+
+
+def test_vague_time_logs_now():
+    from datetime import datetime
+    from ttaemachum.tools import _log_time
+    now = datetime(2026, 12, 9, 0, 5)
+    assert _log_time("밤새", now) == now and _log_time("아까", now) == now

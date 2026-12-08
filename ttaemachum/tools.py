@@ -1584,6 +1584,8 @@ def _log_time(at: str | None, now):
     if at is None or str(at).strip() in ("", "지금", "방금", "now", "막", "아까 방금"):
         return now
     s = re.sub(r"\s+", " ", str(at).strip())
+    if not re.search(r"\d|반", s):                    # '밤새', '아까', '새벽에'처럼 숫자 없는 말은 지금으로 기록(고치는 법은 답에 안내)
+        return now
     m = re.fullmatch(r"(?:(\d+)\s*시간)?\s*(?:(\d+|반)\s*분?)?\s*전", s)
     if m and (m.group(1) or m.group(2)):
         mins = int(m.group(1) or 0) * 60 + (30 if m.group(2) == "반" else int(m.group(2) or 0))
