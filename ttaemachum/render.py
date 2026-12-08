@@ -685,6 +685,7 @@ def _service_line(s: dict, short: bool) -> str:
     return "".join(parts)
 
 
+_CONDITIONAL = re.compile(r"한부모|장애|이주|다문화|미등록|기초생활|차상위|저소득|입양|위탁|조손|북한이탈|새터민|청소년|미혼|결혼이민|외국인|난민|보훈|국가유공")
 SECTION_LIMIT = 5  # 한 구역에 보여 줄 서비스 수(카톡 한두 화면에 맞게)
 
 
@@ -703,8 +704,7 @@ def render_local(birth: date, as_of: date, expected: bool, sido: str, sgg: str |
     lines.append("")
     n_sgg, n_sido, n_nat = len(groups["sgg"]), len(groups["sido"]), len(groups["national"])
     counts = ([f"{sgg} {n_sgg}건"] if sgg else []) + [f"{sido} {n_sido}건", f"국가 {n_nat}건"]
-    lines.append(f"**한눈에**: {', '.join(counts)}. 받을 수 있는지와 금액은 서비스마다 조건이 달라서, "
-                 "'자세히 보여 줘'나 주민센터에서 확인하세요.")
+    lines.append(f"**한눈에**: {' · '.join(counts)}. 금액과 조건은 서비스마다 달라요. 자세한 내용은 '자세히 보여 줘'나 주민센터에서 확인하세요.")
     lines.append("")
     if core:
         lines.append("### 누구나 받는 것 (전국 공통, 이 아이 기준)")
@@ -727,20 +727,28 @@ def render_local(birth: date, as_of: date, expected: bool, sido: str, sgg: str |
     sections = ([(f"{sgg} 지원", groups["sgg"])] if sgg else []) + \
                [(f"{sido} 지원", groups["sido"]), ("국가 지원", groups["national"])]
     for title, items in sections:
+        general = [x for x in items if not _CONDITIONAL.search(x.get("name", ""))]     # 대부분의 가정이 받을 수 있는 것을 먼저
+        special = [x for x in items if x not in general]
+        limit = SECTION_LIMIT if (not short or title.startswith(sgg or "\x00")) else 3
         lines.append(f"### {title} ({len(items)}건)")
-        if items:
-            lines += [_service_line(s, short) for s in items[:SECTION_LIMIT]]
-            if len(items) > SECTION_LIMIT:
-                lines.append(f"- 그 밖에 {len(items) - SECTION_LIMIT}건이 더 있습니다. '출산지원금만', '돌봄 관련'처럼 찾는 말을 주시면 좁혀 드려요.")
-        else:
-            lines.append("- 이 조건에 맞는 서비스가 자료에 없습니다.")
+        if general:
+            lines += [_service_line(s, short) for s in general[:limit]]
+            if len(general) > limit:
+                lines.append(f"- 그 밖에 {len(general) - limit}건이 더 있어요. '출산지원금만', '돌봄 관련'처럼 찾는 말을 주시면 좁혀 드려요.")
+        if special:
+            names = " · ".join(sorted({m.group(0) for x in special for m in [_CONDITIONAL.search(x["name"])] if m}))
+            cats = sorted({m.group(0) for x in special for m in [_CONDITIONAL.search(x["name"])] if m})
+            lines.append(f"- 조건이 있는 지원 {len(special)}건({' · '.join(cats[:4])} 등)은 \"{cats[0]} 지원\"처럼 말해 주시면 보여 드려요."
+                         if short else f"- 조건이 있는 지원({names} 등): " + ", ".join(x["name"] for x in special[:8]))
+        if not items:
+            lines.append("- 이 조건에 맞는 서비스가 자료에 없어요.")
         lines.append("")
     if not sgg and sido not in ("세종특별자치시",):
         lines += ["시·군·구를 알려 주시면 그 지역 지원도 함께 보여 드립니다.", ""]
     keys = ["due", "local_keyword"] + (["detail_local"] if short else [])
     lines += _follow_ups(keys)
     lines += ["**근거**", f"- {source_text} 오픈 API, {data_date or '날짜 모름'} 내려받음",
-              "- 기관이 이 두 곳에 올리지 않은 지원은 빠져 있을 수 있습니다. 시·군·구청 누리집이나 주민센터에서도 확인하세요.",
+              "- 빠진 지원이 있을 수 있어요. 시·군·구청 누리집이나 주민센터에서도 확인하세요.",
               "- 자료를 내려받은 뒤 바뀐 내용은 반영되지 않았을 수 있습니다. 신청 전 원문을 확인하세요."]
     return "\n".join(lines)
 

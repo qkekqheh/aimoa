@@ -300,6 +300,7 @@ def _org(src: str) -> str:
     return re.split(r"\s*「", src, 1)[0].replace(" 국가건강정보포털", "").replace("(공공데이터포털)", "").strip()
 
 
+_KEEP_TONE = ("get_parenting_guide", "get_med_dose", "get_crying_check", "get_night_care", "get_feeding_guide", "get_growth_check")
 _EASY_KEEP = ("※ ", "- 걱정되는 점", "- 판단이 어려우면", "- 밤·휴일", "- 📅", "- 만드는 법", "- 더 볼 수 있어요", "태어나기 전이라",
               "**오늘 진료가 필요한 신호**", "> ")
 
@@ -339,6 +340,52 @@ def easy_guide(md: str, key: str, months: int, asked: str | None) -> str:
         i += 1
     if not placed:
         out += place()
+    return "\n".join(out)
+
+
+def due_brief(md: str) -> str:
+    """'지금 챙길 일' 첫 화면: 지금 맞을 것은 마감이 가까운 순 3개·곧 시작 2개만, 지원금은 빼고, 지난 일은 한 줄로(자세히 보기에는 모두)."""
+    lines = md.split("\n")
+    out, i = [], 0
+    def left(l):
+        m = re.search(r"\((\d+)일 남음\)", l)
+        return int(m.group(1)) if m else (0 if "오늘까지" in l else 99999)
+    while i < len(lines):
+        l = lines[i]
+        now_sec = l.startswith("### 지금 권장 기간인")
+        soon_sec = l.startswith("### 앞으로") and "시작하는 일" in l
+        if now_sec or soon_sec:
+            i += 1
+            items = []
+            while i < len(lines) and lines[i].startswith("- "):
+                items.append(lines[i]); i += 1
+            cap = 3 if now_sec else 2
+            if now_sec:
+                items.sort(key=left)
+            out.append("### 지금 맞을 수 있는 접종·검진" if now_sec else "### 곧 시작해요")
+            if len(items) <= cap + 1:
+                out += items
+            else:
+                out += items[:cap] + [f"- 그 밖에 {len(items) - cap}건은 \"자세히 보여 줘\"로 볼 수 있어요"]
+            continue
+        if l.startswith(("### 지금 받을 수 있는 지원금", "### 받게 될 지원금")):
+            i += 1
+            while i < len(lines) and lines[i].startswith("- "):
+                i += 1
+            continue
+        if l.startswith("### 기간이 지난 일"):
+            i += 1
+            n_past = 0
+            while i < len(lines) and lines[i].startswith("- "):
+                m = re.search(r"앞선 항목 (\d+)건", lines[i])
+                n_past += int(m.group(1)) if m else (lines[i].split(" — ")[0].count(" · ") + 1 if "기간이 끝났어요" in lines[i] else 0)
+                i += 1
+            if n_past:
+                out += ["### 지난 접종·검진",
+                        f"- 권장 기간이 지난 것이 {n_past}건 있어요. 이미 했다면 \"지금까지 다 맞았어\"라고 한 번만 알려 주세요. 다음부터 빼고 보여 드려요.",
+                        "- 아직이라면 처음부터 다시 맞지 않고 늦어진 차수부터 이어서 맞아요. 목록은 \"자세히 보여 줘\"로 볼 수 있어요."]
+            continue
+        out.append(l); i += 1
     return "\n".join(out)
 
 
@@ -403,7 +450,7 @@ def brief(md: str, tool_name: str, args: dict | None = None) -> str:
         i += 1
     out = [l for l in out if not l.startswith(BRIEF_DROP_LINES.get(tool_name, ("\x00",)))]
     out = _lead_first(out)
-    out = _cap_follow_ups(out, 2)
+    out = _cap_follow_ups(out, 1)
     from .guide import FIRST_AID
     first_aid = tool_name == "get_parenting_guide" and any(out and out[0].startswith(f"## 육아대백과: {t['title']}") for t in FIRST_AID.values())
     if tool_name in SECTION_CAP and not first_aid:           # 응급처치 순서는 줄이면 안 된다(가슴 밀어내기가 잘린다)
@@ -414,7 +461,20 @@ def brief(md: str, tool_name: str, args: dict | None = None) -> str:
     if src:                                          # 출처는 공공누리 출처표시 의무라 남기되, 기관 이름만 짧게(문서명·주소·참고 링크는 자세히 보기)
         out += ["", "출처: " + " · ".join(dict.fromkeys(_org(x) for x in src))]
     out = [re.sub(r"\s*\(자세한 출처는 \"자세히 보여 줘\"\)", "", l) for l in out]
-    return "\n".join(out)
+    return _gloss("\n".join(out))
+
+
+_GLOSS = {"DTaP": "디프테리아·파상풍·백일해", "Tdap": "파상풍·디프테리아·백일해", "Hib": "b형 헤모필루스 인플루엔자",
+          "MMR": "홍역·유행성이하선염·풍진", "RSV": "호흡기세포융합바이러스"}
+
+
+def _gloss(md: str) -> str:
+    """영어 약어는 처음 한 번만 우리말을 붙인다(조부모·처음 돌보는 분도 읽기 쉽게)."""
+    for k, v in _GLOSS.items():
+        m = re.search(rf"(?<![A-Za-z]){k}(?![A-Za-z(])(?!\s*\()", md)
+        if m and v not in md:
+            md = md[:m.end()] + f"({v})" + md[m.end():]
+    return md
 
 
 _EMERGENCY_AID = ("choking", "poison", "burn")   # 물림·머리 부딪힘은 가벼운 경우가 많아, 위험 신호를 말했을 때만 119
@@ -599,7 +659,12 @@ def _run_text(tool_name: str, arguments: dict | None, base_url: str | None = Non
         easy = tool_name == "get_parenting_guide" and result.get("topic") and not result.get("age_unknown")
         if easy:
             md = easy_guide(md, result["topic"], int(result.get("months") or 0), (arguments or {}).get("topic"))
+        if tool_name == "get_due_now":
+            md = due_brief(md)
         md = brief(md, tool_name, arguments)
+        if tool_name not in _KEEP_TONE:                  # 우리 글은 '~해요'체로(기관 문장을 옮긴 도구는 그대로)
+            from .haeyo import haeyo
+            md = haeyo(md)
         if easy:
             md = re.sub(r"(?m)^출처: (.+)$", r'출처: \1 (쉽게 풀어 정리했어요 · 더 자세히는 "자세히 보여 줘")', md, count=1)
     from .dates import age_only

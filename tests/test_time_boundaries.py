@@ -55,4 +55,4 @@ def test_code_with_spaces_anywhere_and_member_count(monkeypatch, tmp_path):
     spouse = re.search(r"TT-[A-Z0-9]{8}", o).group(0)
     run_text("family_forget", {"user_key": spouse})                   # 배우자가 연결을 끊으면
     o, _ = run_text("family_forget", {"user_key": code})              # 대표 가족은 '함께 쓰는 중' 확인 없이 바로 지운다
-    assert "모든 기록을 지웠습니다" in o
+    assert "모든 기록을 지웠" in o

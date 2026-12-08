@@ -23,7 +23,7 @@ def test_vaccine_day_says_doctor_decides():
 
 def test_benefit_late_says_this_month():
     out, _ = run_text("get_benefit_deadlines", {"birth_date": "2026-08-20", "as_of": "2026-12-07"})
-    assert "이번 달 말일(2026-12-31) 전에 신청" in out and "110만원이 더 빠집니다" in out
+    assert "이번 달 말일(2026-12-31) 전에 신청" in out and "110만원이 더 빠져요" in out
 
 
 def test_night_care_uses_records(tmp_path, monkeypatch):
