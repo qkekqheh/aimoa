@@ -280,4 +280,8 @@ def lines_for(key: str, months: int, asked: str | None = None, limit: int = 5) -
     ordered = hit + rest + tail
     if key in ("choking", "febrile_seizure", "poison"):       # 응급처치 순서는 바꾸거나 자르지 않는다
         return [r[2] for r in rows]
-    return [r[2] for r in ordered[:limit]]
+    picked = ordered[:limit]
+    must = [r for r in rows if "진료" in r[2] and r not in picked]   # 안심시키는 말만 남지 않게: 진료가 필요한 신호 줄은 늘 함께
+    if must and any(("집에서" in r[2] or "괜찮" in r[2]) for r in picked):
+        picked = picked[:limit - 1] + must[:1] if len(picked) >= limit else picked + must[:1]
+    return [r[2] for r in picked]

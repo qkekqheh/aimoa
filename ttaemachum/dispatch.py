@@ -382,6 +382,8 @@ def due_brief(md: str) -> str:
                 out += items
             else:
                 out += items[:cap] + [f"- 그 밖에 {len(items) - cap}건은 \"자세히 보여 줘\"로 볼 수 있어요"]
+            if any("건강검진" in x for x in items):     # 질병관리청 '영유아 건강검진' 안내
+                out.append("- 검진 전에 문진표·발달선별검사지를 건강iN 누리집이나 The건강보험 앱에서 집에서 미리 써 가면 좋아요(질병관리청 안내).")
             continue
         if l.startswith(("### 지금 받을 수 있는 지원금", "### 받게 될 지원금")):
             i += 1
@@ -701,6 +703,12 @@ def _run_text(tool_name: str, arguments: dict | None, base_url: str | None = Non
         md = brief(md, tool_name, arguments)
         if tool_name in ("get_crying_check", "get_night_care"):
             md = _temp_site_note(md, (arguments or {}).get("temperature_c"))
+        if tool_name in ("get_night_care", "get_childcare_list", "get_kindergarten") and str((arguments or {}).get("format") or "").lower() not in ("text", "plain", "kakao"):   # 휴대폰에서 눌러 바로 걸리게
+            md = re.sub(r"(?<![\w/\[(:-])(0\d{1,3}-\d{3,4}-\d{4}|1\d{3}-\d{4})(?![\w\]])",
+                        lambda m: f"[{m.group(1)}](tel:{m.group(1).replace('-', '')})", md)
+        first = md.find("🚨")                             # 경고 그림이 겹치면 무뎌진다: 첫 번째만 남긴다
+        if first >= 0:
+            md = md[:first + 1] + md[first + 1:].replace("🚨 ", "").replace("🚨", "")
         if tool_name not in _KEEP_TONE:                  # 우리 글은 '~해요'체로(기관 문장을 옮긴 도구는 그대로)
             from .haeyo import haeyo
             md = haeyo(md)

@@ -1191,7 +1191,8 @@ def family_remember(user_key: str | None = None, birth_date: str | None = None, 
              *( [f"- 맞았다고 한 것: {', '.join(k['done'])}"] if k.get("done") else []), "",
              "- 저장한 것: 부르는 말, 생년월일, 출생 순위, 사는 시·군·구, 맞았다고 말한 접종·검진.",
              "- 저장하지 않는 것: 이름·주민등록번호·주소·연락처.", hc_line,
-             "- 언제든 '기억한 거 지워 줘'라고 하면 지웁니다. 1년 동안 쓰지 않으면 자동으로 지워집니다.", "",
+             "- 언제든 '기억한 거 지워 줘'라고 하면 지웁니다. 1년 동안 쓰지 않으면 자동으로 지워집니다.",
+             *([f"- '{k['label']}' 대신 아이 애칭으로 불러도 돼요(예: \"콩이로 불러 줘\"). 실명은 쓰지 않는 게 좋아요."] if k["label"] in ("첫째", "둘째", "셋째", "아이") else []), "",
              "### 이렇게만 말해 보세요",
              *(MENU_EXPECTED if expected else MENU_TODDLER if (ref - birth).days >= 365 else MENU),
              *([] if expected or k.get("done") else [MENU_DONE_TIP]),
@@ -1925,9 +1926,16 @@ def _baby_log(user_key: str, kind: str, at: str | None = None, amount_ml=None, m
         warn += _dose_over_check(kid, em)
         warn += _antipyretic_check(kid, em)
         warn += _daily_med_check(kid, em)
+    if e["kind"] == "med" and _antipyretic_class(em.get("value")) and not any(
+            l["kind"] == "growth" and "kg" in str(l.get("value", "")) for l in kid.get("logs", [])):
+        weight_tip = "몸무게를 알려 주시면(예: \"몸무게 11kg\") 먹인 양이 허가 표의 양에 맞는지도 확인해 드려요."
+    else:
+        weight_tip = None
     if e["kind"] == "med" and re.search(r"챔프(?!\s*(시럽|이부펜))", str(em.get("value") or "")) and "이부펜" not in str(em.get("value") or ""):
         warn = [w for w in warn if "계열이에요" not in w]       # '챔프'만으로는 성분을 알 수 없다(챔프시럽·챔프이부펜시럽)
         warn.append("'챔프시럽'(아세트아미노펜)인지 '챔프이부펜시럽'(이부프로펜)인지 알려 주시면 다음에 먹일 수 있는 시각을 챙겨 드려요.")
+    if e["kind"] == "med" and weight_tip:
+        warn.append(weight_tip)
     elif e["kind"] == "med" and not _antipyretic_class(em.get("value")) and not re.search(r"[가-힣A-Za-z]{2,}", re.sub(r"해열제|감기약|약|시럽|물약|먹였|줬|먹임|어|요|\d+(\.\d+)?\s*(mL|ml|미리|cc)?", "", str(em.get("value") or ""))):
         warn.append("어떤 약이었는지 알려 주시면(예: \"챔프시럽이었어\") 다음에 먹일 수 있는 시각과 하루 횟수를 챙겨 드려요.")
     if e["kind"] == "med":
