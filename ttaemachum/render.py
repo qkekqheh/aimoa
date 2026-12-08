@@ -610,6 +610,10 @@ def render_benefits(birth: date, as_of: date, expected: bool, items: list[Item],
             day = "오늘" if days == 0 else f"{days}일 뒤({it.end.isoformat()})"
             closed = " 주민센터가 쉬는 날이면 복지로·정부24 온라인으로 신청하세요." if it.end.weekday() >= 5 or days == 0 else ""
             alert.append(f"{it.title}: {day}까지입니다.{closed}")
+        if it.id == "retro_apply" and state == "지남":      # 60일이 지났으면 '이번 달 말일 전 신청'을 맨 위 한 줄로
+            m = re.search(r"이번 달 말일\((\d{4}-\d{2}-\d{2})\) 전에 신청하세요\..*?(\d+만원)이 더 빠집니다", " ".join(it.notes))
+            if m:
+                alert.append(f"아동수당·부모급여는 {m.group(1)}까지 신청하세요. 넘기면 {m.group(2)}이 더 빠집니다.")
     out: list[str] = ["## 출생신고와 지원금 기한", *_header(birth, as_of, expected),
                       f"- 출생 순위: {order_text}", "",
                       *([f"**⚠️ 지금 바로**: {' '.join(alert)}", ""] if alert else []),

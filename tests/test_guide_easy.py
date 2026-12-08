@@ -51,3 +51,15 @@ def test_age_unknown_development_has_no_age_specific_milestone():
     from ttaemachum.dispatch import run_text
     out, _ = run_text("get_parenting_guide", {"topic": "발달"})
     assert "이 시기" not in out and "고개를 가눠" not in out
+
+
+def test_benefit_late_key_line_on_top():
+    from ttaemachum.dispatch import run_text
+    out, _ = run_text("get_benefit_deadlines", {"birth_date": "2026-08-20", "as_of": "2026-12-08"})
+    top = out[:600]
+    assert "2026-12-31까지 신청하세요" in top and "110만원" in top
+
+
+def test_now_119_not_doubled():
+    from ttaemachum import redflags
+    assert redflags.lines("아기 목에 사탕이 걸렸어요 숨을 못 쉬어요") in ([redflags.NOW_LINE], [redflags.BOX], [])

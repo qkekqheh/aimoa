@@ -56,7 +56,7 @@ def level(text: str) -> str | None:
 def lines(text: str) -> list[str]:
     lv = level(text)
     if lv == "now":
-        return [NOW_LINE, BOX]
+        return [NOW_LINE]          # 지금 119면 신호 목록을 또 보이지 않는다(겹치는 🚨 줄 없애기)
     if lv == "sign":
         return [BOX]
     return []
