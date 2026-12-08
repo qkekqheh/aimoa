@@ -150,6 +150,8 @@ def to_plain(md: str) -> str:
         i += 1
     text = "\n".join(o.replace("**", "").replace("`", "") for o in out)
     # [글](주소) → 글 주소 (카카오 채팅은 주소를 그대로 눌러 열 수 있다)
+    text = re.sub(r"\s*·\s*\[길찾기\]\(https?://[^)\s]+\)", "", text)          # 글자만 보이는 화면에서 긴 지도 주소는 뺀다
+    text = re.sub(r"\[([^\]]+)\]\(tel:[^)]+\)", r"\1", text)
     text = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", lambda m: m.group(2) if m.group(1) == m.group(2) else f"{m.group(1)} {m.group(2)}", text)
     return re.sub(r"\n{3,}", "\n\n", text)
 

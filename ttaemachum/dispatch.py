@@ -320,6 +320,34 @@ _EASY_KEEP = ("※ ", "- 걱정되는 점", "- 판단이 어려우면", "- 밤·
               "**오늘 진료가 필요한 신호**", "> ")
 
 
+_NEXT_ASK = {   # 주제마다 이어서 물어볼 만한 말(같은 꼬리말이 반복되지 않게)
+    "fever": ('"챔프시럽 몇 ml? 11kg"', "몸무게에 맞는 해열제 1회 양을 찾아 줘요"),
+    "cold": ('"지금 진료하는 병원 알려 줘"', "밤·휴일에 문 연 곳을 찾아 줘요"),
+    "stool": ('"지금 진료하는 병원 알려 줘"', "밤·휴일에 문 연 곳을 찾아 줘요"),
+    "norovirus": ('"지금 진료하는 병원 알려 줘"', "밤·휴일에 문 연 곳을 찾아 줘요"),
+    "solid_food": ('"이유식 만드는 법"', "손질·보관·준비물을 알려 줘요"),
+    "solid_making": ('"이유식 얼마나 먹여?"', "이 나이의 횟수와 양을 알려 줘요"),
+    "breastfeed": ('"분유 얼마나 먹여?"', "몸무게에 맞는 하루 양을 알려 줘요"),
+    "development": ('"지금 챙길 일 알려 줘"', "이 나이의 검진·접종 기한을 보여 줘요"),
+    "vaccine_day": ('"다음 접종 언제야?"', "다음 접종일을 계산해 줘요"),
+    "vaccine_reaction": ('"다음 접종 언제야?"', "다음 접종일을 계산해 줘요"),
+}
+
+
+def _easy_tail(md: str, key: str) -> str:
+    """육아대백과 짧은 답의 꼬리말을 한 줄로, 이어서 물어볼 말은 주제에 맞게."""
+    md = re.sub(r"(?m)^- 걱정되는 점은 영유아 건강검진이나 소아청소년과에서 상담하세요\. 밤·휴일에 문 연 병원은 '지금 진료하는 병원 알려 줘'로 찾아 드려요\.$",
+                "- 걱정되면 소아청소년과나 영유아 건강검진에서 상담하세요.", md)
+    nxt = _NEXT_ASK.get(key)
+    if nxt:
+        md = re.sub(r'(?m)^- "육아대백과에 뭐가 있어\?" — .*$', f"- {nxt[0]} — {nxt[1]}", md)
+    else:
+        md = re.sub(r'(?ms)^### 이어서 물어볼 수 있어요\n- "육아대백과에 뭐가 있어\?" — [^\n]*\n\n?', "", md)
+    md = re.sub(r"(?m)^\(생후 (\d+개월)(?: \d+일)?\(만 \d+세\) · \d{4}-\d{2}-\d{2} 기준\)$", r"(\1 아이 기준)", md)
+    md = re.sub(r"(?m)^\(생후 (\d+일) · \d{4}-\d{2}-\d{2} 기준\)$", r"(생후 \1 아기 기준)", md)
+    return md
+
+
 def easy_guide(md: str, key: str, months: int, asked: str | None) -> str:
     """육아대백과 짧은 답: 원문 대신 '쉽게 보기' 핵심 줄(원문 사실만 다시 쓴 것)을 보여 준다.
     119 신호·진료 신호·우리 안내 줄과 출처는 그대로 둔다. 원문은 '자세히 보여 줘'(detail=full)."""
@@ -713,6 +741,7 @@ def _run_text(tool_name: str, arguments: dict | None, base_url: str | None = Non
             from .haeyo import haeyo
             md = haeyo(md)
         if easy:
+            md = _easy_tail(md, result["topic"])
             md = re.sub(r"(?m)^출처: (.+)$", r'출처: \1 (쉽게 풀어 정리했어요 · 더 자세히는 "자세히 보여 줘")', md, count=1)
     from .dates import age_only
     age = age_only((arguments or {}).get("birth_date"))

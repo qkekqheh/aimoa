@@ -1205,7 +1205,7 @@ def family_remember(user_key: str | None = None, birth_date: str | None = None, 
              *([] if expected or k.get("done") else [MENU_DONE_TIP]),
              "- 진단·처방은 하지 않아요.", ""]
     if new_code:
-        lines = lines[:2] + [f"**내 기억 코드: {new_code}** — 꼭 메모해 두세요. 다음에 \"내 코드 {new_code}\"처럼 말하면 기억한 내용을 이어서 씁니다.",
+        lines = lines[:2] + [f"**내 기억 코드: {new_code}** — 휴대폰 메모장이나 사진으로 꼭 저장해 두세요(잃어버리면 기록을 찾을 수 없어요). 다음에 \"내 코드 {new_code}\"처럼 말하면 기억한 내용을 이어서 씁니다.",
                              "- 쉽게 남겨 두는 법: 이 말풍선을 길게 눌러 '나와의 채팅'으로 보내 두세요. 대소문자·띄어쓰기는 틀려도 괜찮아요.",
                              "- 코드를 아는 사람은 기록을 볼 수 있으니 다른 사람에게 알려 주지 마세요(가족은 '가족 코드'로 함께 쓰세요).", ""] + lines[2:]
     return {"ok": True, "child": k["label"], "new": new, "user_key": new_code, "markdown": "\n".join(lines)}
@@ -2222,7 +2222,7 @@ def family_join(user_key: str | None = None, code: str | None = None) -> dict:
     except family.FamilyError as exc:
         return _fam_fail(exc)
     names = ", ".join(k["label"] for k in d.get("children", []))
-    head = (f"**내 기억 코드: {new_code}** — 꼭 메모해 두세요. 다음에 \"내 코드 {new_code}\"처럼 말하면 이어서 함께 기록해요.\n\n" if new_code else "")
+    head = (f"**내 기억 코드: {new_code}** — 휴대폰 메모장이나 사진으로 꼭 저장해 두세요(잃어버리면 기록을 찾을 수 없어요). 다음에 \"내 코드 {new_code}\"처럼 말하면 이어서 함께 기록해요.\n\n" if new_code else "")
     return {"ok": True, "user_key": new_code, "markdown": f"## 가족과 함께 기록하기\n\n{head}- 연결했어요. 이제 {names} 기록을 함께 보고 적을 수 있습니다.\n"
             "- 연결만 끊으려면 \"기억한 거 지워 줘\"라고 하세요(내 연결만 끊기고 가족의 기록은 남습니다).\n"
             "- 대표 가족(처음 기억한 분)이 모든 기록을 지우면 함께 쓰던 기록도 지워집니다.\n"}
