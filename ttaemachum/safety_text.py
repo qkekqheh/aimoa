@@ -74,6 +74,7 @@ def clean_input(v, limit: int = 300):
         if suspicious(v):                            # 지시 문구가 섞인 입력은 통째로 버린다(남은 말이 답에 되읽히지 않게)
             return ""
         s = _TAGCHARS.sub(" ", clean(v))
+        s = re.sub(r"(?i)(?<![A-Za-z])(undefined|null|nan|none|-?inf(inity)?)(?![A-Za-z])", " ", s)   # 프로그램이 흘린 빈 값 표시
         s = re.sub(r"[ \t]{2,}", " ", s).strip()
         return s[:limit]
     return clean_any(v)

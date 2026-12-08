@@ -1066,8 +1066,15 @@ def get_briefing(birth_date: str, region: str | None = None, as_of: str | None =
         parts["local"] = get_local_benefits(birth_date, region, as_of=a)
         parts["childcare"] = get_childcare_list(birth_date, region, as_of=a)
     result = _base(birth, ref, expected, bool(as_of))
+    shown = region
+    if region:                                          # 알아들은 지역만 '사는 곳'으로 보여 준다(엉뚱한 말이 되읽히지 않게)
+        try:
+            sd, sg = local.resolve_region(region, local.load())
+            shown = f"{sd} {sg}" if sg else sd
+        except Exception:                               # noqa: BLE001
+            shown = None
     result.update({"region": region, "parts_ok": {k: v.get("ok", False) for k, v in parts.items()}})
-    result["markdown"] = render_briefing(birth, ref, expected, region, parts)
+    result["markdown"] = render_briefing(birth, ref, expected, shown, parts)
     return result
 
 
