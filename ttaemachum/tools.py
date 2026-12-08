@@ -1649,6 +1649,44 @@ def _antipyretic_class(name: str):
     return next(((c, h) for c, h, words in ANTIPYRETIC if any(w.lower() in n for w in words)), None)
 
 
+def _dose_over_check(kid: dict, e: dict) -> list[str]:
+    """기록한 해열제 양이 허가 표의 1회 양보다 많으면 알린다(몸무게 기록이 있을 때만, 계산하지 않고 표의 칸과 견준다)."""
+    from datetime import datetime
+    from . import medicine
+    text = str(e.get("value") or "")
+    ml = e.get("ml")
+    if not ml:
+        m = re.search(r"(\d+(?:\.\d+)?)\s*(?:mL|ml|미리|cc|씨씨)", text)
+        ml = float(m.group(1)) if m else None
+    if not ml:
+        return []
+    w = None
+    for l in reversed(kid.get("logs", [])):
+        mw = l["kind"] == "growth" and re.search(r"(\d+(?:\.\d+)?)\s*kg", str(l.get("value", "")))
+        if mw:
+            w = float(mw.group(1)); break
+    if w is None:
+        return []
+    try:
+        name = re.sub(r"\d+(?:\.\d+)?\s*(?:mL|ml|미리|cc|씨씨)|먹였\S*|줬\S*", "", text).strip()
+        items = medicine.find(name)
+        if len(items) != 1 and len({medicine.ingredient(i) for i in items}) != 1:
+            return []
+        b = date.fromisoformat(kid["birth_date"]); t = datetime.fromisoformat(e["t"]).date()
+        months = (t.year - b.year) * 12 + t.month - b.month - (t.day < b.day)
+        d = medicine.dose(items[0], months, w)
+    except Exception:                                  # noqa: BLE001
+        return []
+    if d.get("status") != "ok" or d.get("unit", "mL") != "mL":
+        return []
+    lo, hi = d["ml"] if isinstance(d["ml"], (tuple, list)) else (d["ml"], d["ml"])
+    if float(ml) > float(hi) + 0.05:
+        rng = f"{float(lo):g}mL" if lo == hi else f"{float(lo):g}~{float(hi):g}mL"
+        return [f"기록한 양({float(ml):g}mL)이 {d['item']} 허가 표의 1회 양({rng}, 몸무게 {w:g}kg 칸)보다 많아요. "
+                "다음부터는 표의 양을 지켜 주세요. 걱정되면 약국이나 소아청소년과에 바로 전화해 물어보세요."]
+    return []
+
+
 def _antipyretic_check(kid: dict, e: dict) -> list[str]:
     """해열제를 기록하면: 같은 계열을 정해진 간격보다 일찍 먹였는지, 두 계열을 번갈아 쓰는지 알려 준다."""
     from datetime import datetime, timedelta
@@ -1858,13 +1896,17 @@ def baby_log(user_key: str, kind: str, at: str | None = None, amount_ml=None, mi
         warn.append("주민등록번호·전화번호는 저장하지 않아 지웠어요.")
     em = {**e, "value": e.get("value") or e.get("note")} if e["kind"] == "med" else e   # 약 이름을 메모에만 말해도 알아본다
     if e["kind"] == "med":
+        warn += _dose_over_check(kid, em)
         warn += _antipyretic_check(kid, em)
         warn += _daily_med_check(kid, em)
-    if e["kind"] == "med" and not _antipyretic_class(em.get("value")) and not re.search(r"[가-힣A-Za-z]{2,}", re.sub(r"해열제|감기약|약|시럽|물약|먹였|줬|먹임|어|요|\d+(\.\d+)?\s*(mL|ml|미리|cc)?", "", str(em.get("value") or ""))):
+    if e["kind"] == "med" and re.search(r"챔프(?!\s*(시럽|이부펜))", str(em.get("value") or "")) and "이부펜" not in str(em.get("value") or ""):
+        warn = [w for w in warn if "계열이에요" not in w]       # '챔프'만으로는 성분을 알 수 없다(챔프시럽·챔프이부펜시럽)
+        warn.append("'챔프시럽'(아세트아미노펜)인지 '챔프이부펜시럽'(이부프로펜)인지 알려 주시면 다음에 먹일 수 있는 시각을 챙겨 드려요.")
+    elif e["kind"] == "med" and not _antipyretic_class(em.get("value")) and not re.search(r"[가-힣A-Za-z]{2,}", re.sub(r"해열제|감기약|약|시럽|물약|먹였|줬|먹임|어|요|\d+(\.\d+)?\s*(mL|ml|미리|cc)?", "", str(em.get("value") or ""))):
         warn.append("어떤 약이었는지 알려 주시면(예: \"챔프시럽이었어\") 다음에 먹일 수 있는 시각과 하루 횟수를 챙겨 드려요.")
     if e["kind"] == "med":
         warn.append("해열제 1회 양이 헷갈리면 \"[약 이름] 몇 ml?\"라고 물어보세요. 식약처 허가 용법에서 찾아 드려요. 처방약은 처방대로 먹이세요.")
-    lines += [f"**{w}**" for w in warn] + ([""] if warn else [])
+    lines += [(f"- **{w}**" if re.search(r"응급실|119|밖에 안 됐|과량|넘|많아요|번갈아", w) else f"- {w}") for w in warn] + ([""] if warn else [])
     try:
         from . import family as _f
         _, _d = _f.load_family(user_key)

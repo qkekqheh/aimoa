@@ -235,10 +235,18 @@ def tidy(md: str) -> str:
             seen.add(key)
         if not key and out and not out[-1].strip():
             continue
+        if line.count("**") % 2:                          # 공공데이터 글에 섞인 '**'가 굵은 글씨를 깨뜨리지 않게
+            line = line.replace(" ** ", " · ")
+            if line.count("**") % 2:
+                i = line.rfind("**")
+                line = line[:i] + line[i + 2:]
         out.append(line)
     return fix_josa("\n".join(out).strip()) + "\n"
 
 
+BRIEF_DROP_LINES = {   # 짧게 볼 때 빼는 설명 줄(급할 때 읽을 것만 남긴다, '자세히 보여 줘'에는 그대로)
+    "get_night_care": ("- **소아 병상**", "- 응급실 실시간 병상은", "- 가 보셨다면"),
+}
 BRIEF_KEEP = {"get_crying_check": {"### 열이 날 때 집에서 (질병관리청)": ("체중에 맞춰", "간격을 두고", "설명서 보는 법", "잘 떨어지지 않거나")}}
 BRIEF_DROP = {"baby_stats": ("### 날짜별 표",),
                  # 짧게(기본) 볼 때 빼는 섹션 — '자세히 보여 줘'(detail=full)에서는 모두 나온다
@@ -351,6 +359,7 @@ def brief(md: str, tool_name: str, args: dict | None = None) -> str:
                              and not any(w in l for w in BRIEF_KEEP[tool_name][sec])):
             out.append(l)
         i += 1
+    out = [l for l in out if not l.startswith(BRIEF_DROP_LINES.get(tool_name, ("\x00",)))]
     out = _lead_first(out)
     out = _cap_follow_ups(out, 2)
     from .guide import FIRST_AID
@@ -392,7 +401,13 @@ def _lead_first(lines: list[str]) -> list[str]:
     if lead_i is not None:
         lead = [lines[lead_i].replace("**먼저 챙길 일**:", "**먼저**:")]
         rest = lines[j:lead_i] + lines[lead_i + 1:]
-    small = [" · ".join(h for h in head if not h.startswith(("생년월일", "자료")))] if head else []
+    def _nice(h: str) -> str:                       # '기준일: 2026-12-08 (생후 17개월 23일, 만 1세)' → '생후 17개월 23일(만 1세) · 2026-12-08 기준'
+        m = re.match(r"기준일: (\S+) \((.+)\)$", h)
+        if m:
+            age = re.sub(r"^(생후 [^,]+), (만 \d+세)$", r"\1(\2)", m.group(2))
+            return f"{age} · {m.group(1)} 기준"
+        return h
+    small = [" · ".join(_nice(h) for h in head if not h.startswith(("생년월일", "자료")))] if head else []
     while rest and not rest[0].strip():
         rest = rest[1:]
     out = [lines[0], ""] + (lead + [""] if lead else []) + ([f"({small[0]})", ""] if small and small[0] else []) + rest
@@ -543,10 +558,11 @@ def _run_text(tool_name: str, arguments: dict | None, base_url: str | None = Non
     from .dates import age_only
     age = age_only((arguments or {}).get("birth_date"))
     if age:                                          # '15개월'처럼 나이만 들었을 때: 대략 계산했다는 걸 제목 바로 아래에
-        note = f"(생후 {age[0]}{age[1]} 기준으로 계산했어요.)"
+        shown = f"만 {age[0] // 12}세" if age[1] == "개월" and age[0] >= 24 else f"생후 {age[0]}{age[1]}"
+        note = f"({shown} 기준으로 계산했어요.)"
         parts = md.split("\n", 1)
         md = parts[0] + "\n\n" + note + ("\n" + parts[1] if len(parts) > 1 else "")
-    if result.get("quick_replies"):              # 카카오 바로가기 버튼으로 쓸 수 있게 맨 끝 한 줄
+    if result.get("quick_replies") and tool_name == "baby_today":   # 바로가기 안내는 하루 요약에만(기록할 때마다 붙으면 길어진다)
         md = md.rstrip() + "\n\n바로 기록하려면 이렇게만 보내세요: " + " · ".join(f"\"{q}\"" for q in result["quick_replies"][:5]) + "\n"
     if fmt == "text":
         return to_plain(tidy(md)), False

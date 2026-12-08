@@ -495,9 +495,16 @@ def render_due(birth: date, as_of: date, expected: bool, items: list[Item], days
         out.append("### 태어나면 바로 챙길 접종" if expected
                    else "### 지금 권장 기간인 접종·검진 (이미 했다면 넘어가세요)")
         for g in group_visits(parts["now_open"]):
-            state = _birth_relative(g, birth) if expected else _status_text(g, as_of)
-            out.append(f"- **{_titles(g['items'])}** — {g['label']} · "
-                       f"{_period_text(g['start'], g['end'], g['show_end'])} · {state}")
+            if expected:
+                state = _birth_relative(g, birth)
+                out.append(f"- **{_titles(g['items'])}** — {g['label']} · "
+                           f"{_period_text(g['start'], g['end'], g['show_end'])} · {state}")
+            elif g["end"] and g["show_end"]:            # 읽기 쉽게: 마감일과 남은 날만(시작일·월령 범위는 '전체 일정표'에)
+                left = (g["end"] - as_of).days
+                out.append(f"- **{_titles(g['items'])}** — {g['end'].isoformat()}까지 ("
+                           + ("오늘까지" if left == 0 else f"{left}일 남음") + ")")
+            else:
+                out.append(f"- **{_titles(g['items'])}** — 지금 맞을 수 있어요 ({g['label']})")
         shown += parts["now_open"]
         out.append("")
 
@@ -505,8 +512,8 @@ def render_due(birth: date, as_of: date, expected: bool, items: list[Item], days
         out.append(f"### 태어난 뒤 {days_ahead}일 안에 시작하는 일" if expected
                    else f"### 앞으로 {days_ahead}일 안에 시작하는 일")
         for g in group_visits(parts["upcoming"]):
-            when = f"출생 {(g['start'] - birth).days}일 뒤" if expected else f"D-{(g['start'] - as_of).days}"
-            out.append(f"- **{_titles(g['items'])}** — {g['start'].isoformat()}부터 ({when}) · {g['label']}")
+            when = f"출생 {(g['start'] - birth).days}일 뒤" if expected else f"{(g['start'] - as_of).days}일 뒤"
+            out.append(f"- **{_titles(g['items'])}** — {g['start'].isoformat()}부터 ({when})")
         shown += parts["upcoming"]
         out.append("")
 
@@ -687,7 +694,8 @@ def render_local(birth: date, as_of: date, expected: bool, sido: str, sgg: str |
     place = f"{sido} {sgg}" if sgg else sido
     lines = ["## 우리 지역 육아 지원", f"- 지역: {place}"]
     lines += _header(birth, as_of, expected)
-    lines.append(f"- 대상: {'·'.join(targets)}" + (f" · 찾는 말: {keyword}" if keyword else ""))
+    if keyword:
+        lines.append(f"- 찾는 말: {keyword}")
     names = {"복지로": "복지로(한국사회보장정보원)", "보조금24": "정부24 보조금24(행정안전부)"}
     used = [names[k] for k in names if any(k in x.get("sources", ["복지로"]) for g in groups.values() for x in g)]
     source_text = "·".join(used) or names["복지로"]
@@ -708,8 +716,12 @@ def render_local(birth: date, as_of: date, expected: bool, sido: str, sgg: str |
                 lines.append(f"- ⚠️ **{c['title']}**: {c['end']}까지({left}). 이날까지 신청해야 태어난 달 치부터 받습니다.")
         core = [c for c in core if c["id"] != "retro_apply"]
         for c in core:
-            span = f"{c['start']} ~ {c['end']}" if c["kind"] == "period" else f"{c['end']}까지"
-            lines.append(f"- **{c['title']}** — {c['when']} · {span}" + (" · 지금 받을 수 있는 기간" if c["status"] == "지금" and c["kind"] == "period" else ""))
+            if c["kind"] == "period" and c["status"] == "지금":       # 읽기 쉽게: 지금 받는지와 언제까지인지만
+                lines.append(f"- **{c['title']}** — 지금 받는 기간 ({c['end'][:7]}까지)")
+            elif c["kind"] == "period":
+                lines.append(f"- **{c['title']}** — {c['start'][:7]}부터 ({c['when']})")
+            else:
+                lines.append(f"- **{c['title']}** — {c['end']}까지")
         newborn = expected or (as_of - birth).days < 60
         lines += ["- 신청: 주민센터 또는 복지로·정부24" + ("('출생신고 어떻게 해?'로 신청 방법을 볼 수 있어요)" if newborn else ""), ""]
     sections = ([(f"{sgg} 지원", groups["sgg"])] if sgg else []) + \

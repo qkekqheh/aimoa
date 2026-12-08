@@ -292,7 +292,7 @@ def test_memory_code_fallback(T):
 
 def test_antipyretic_interval_and_alternation(T):
     N = "2026-11-30T23:30"
-    m = T.baby_log("user-0001", "약", value="챔프 5ml", at="20:00", health_consent="예", now=N)["markdown"]
+    m = T.baby_log("user-0001", "약", value="챔프시럽 5ml", at="20:00", health_consent="예", now=N)["markdown"]
     assert "다음에 또 먹인다면 00:00 이후" in m
     m = T.baby_log("user-0001", "약", value="타이레놀", at="22:30", now=N)["markdown"]
     assert "정해진 간격보다 자주 먹이면 약물 과량 위험" in m and "02:30 이후" in m
@@ -570,3 +570,12 @@ def test_med_name_only_in_note(T):
     T.family_remember("user-0001", birth_date="2026-09-01", consent="예", health_consent="예")
     r = T.baby_log("user-0001", "해열제", at="10:00", note="챔프시럽 3mL", now=NOW)
     assert "14:00 이후" in r["markdown"] and "어떤 약이었는지" not in r["markdown"]
+
+
+def test_over_dose_warning(T):
+    T.family_remember("user-0003", birth_date="2025-09-01", consent="예", health_consent="예")
+    T.baby_log("user-0003", "성장", value="11kg", at="09:00", now=NOW)
+    r = T.baby_log("user-0003", "해열제", at="10:00", note="챔프시럽 5mL", now=NOW)
+    assert "많아요" in r["markdown"] and "3.5mL" in r["markdown"]
+    r2 = T.baby_log("user-0003", "해열제", at="15:00", note="챔프시럽 3.5mL", now=NOW)
+    assert "많아요" not in r2["markdown"]
