@@ -1924,7 +1924,7 @@ def _baby_log(user_key: str, kind: str, at: str | None = None, amount_ml=None, m
         birth = date.fromisoformat(kid["birth_date"])
         months = (nw.year - birth.year) * 12 + nw.month - birth.month - (nw.day < birth.day)
         warn.append("생후 3개월 미만 아기가 38℃ 이상이면 바로 응급실로 가세요(질병관리청)." if months < 3 else
-                    "열이 있습니다(38.0℃ 이상). 처지거나 숨이 가쁘면 바로 응급실, 열이 5일 이상 이어지면 진료를 받으세요(질병관리청).")
+                    "열이 있어요(38.0℃ 이상). 처지거나 숨이 가쁘면 바로 응급실, 열이 5일 이상 이어지면 진료를 받으세요(질병관리청).")
     months_now = (nw.year - date.fromisoformat(kid["birth_date"]).year) * 12 + nw.month - date.fromisoformat(kid["birth_date"]).month
     if e["kind"] == "solid" and months_now < 4:
         warn.append("아직 생후 4개월 전이에요. 질병관리청: \"모유 수유 아기는 생후 6개월 이후에, 분유를 먹는 아기는 4~6개월에 시작하며\". 시작 시기는 영유아검진 때 소아청소년과와 상의하세요.")
