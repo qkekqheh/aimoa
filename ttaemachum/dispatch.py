@@ -393,6 +393,24 @@ def easy_guide(md: str, key: str, months: int | None, asked: str | None) -> str:
     return "\n".join(out)
 
 
+_BENEFIT_KEEP = ("- 어디서:", "- 지자체가 따로")
+
+
+def benefit_brief(md: str) -> str:
+    """지원금 기한 첫 화면: 맨 위 '지금 바로'와 기한 표, 신청하는 곳만. 긴 설명 줄은 '자세히 보여 줘'로."""
+    out, cut = [], 0
+    for l in md.split("\n"):
+        if l.startswith("- ") and not l.startswith("- **") and not l.startswith("- 출생 순위") \
+                and not l.startswith(_BENEFIT_KEEP) and not l.startswith('- "'):
+            cut += 1
+            continue
+        out.append(l)
+    md = "\n".join(out)
+    if cut:
+        md = re.sub(r"(?m)^(- 지자체가 따로[^\n]*)$", r'\1\n- 지급일·어린이집 다닐 때 금액·자세한 기준은 "자세히 보여 줘"', md, count=1)
+    return re.sub(r"\n{3,}", "\n\n", md)
+
+
 def due_brief(md: str) -> str:
     """'지금 챙길 일' 첫 화면: 지금 맞을 것은 마감이 가까운 순 3개·곧 시작 2개만, 지원금은 빼고, 지난 일은 한 줄로(자세히 보기에는 모두)."""
     lines = md.split("\n")
@@ -744,6 +762,8 @@ def _run_text(tool_name: str, arguments: dict | None, base_url: str | None = Non
                 md = re.sub(r"\n{3,}", "\n\n", md)
         if tool_name == "get_due_now":
             md = due_brief(md)
+        if tool_name == "get_benefit_deadlines":
+            md = benefit_brief(md)
         md = brief(md, tool_name, arguments)
         if tool_name in ("get_crying_check", "get_night_care"):
             md = _temp_site_note(md, (arguments or {}).get("temperature_c"))
