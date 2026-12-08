@@ -579,3 +579,12 @@ def test_over_dose_warning(T):
     assert "많아요" in r["markdown"] and "3.5mL" in r["markdown"]
     r2 = T.baby_log("user-0003", "해열제", at="15:00", note="챔프시럽 3.5mL", now=NOW)
     assert "많아요" not in r2["markdown"]
+
+
+def test_default_child_is_last_logged(T):
+    T.family_remember("user-0004", birth_date="2025-06-15", child="첫째", consent="예")
+    T.family_remember("user-0004", birth_date="2026-09-01", child="둘째", consent="예")
+    T.baby_log("user-0004", "분유", amount_ml=120, child="둘째", at="13:00", now=NOW)
+    r = T.baby_log("user-0004", "응가", at="14:00", now=NOW)
+    assert r["ok"] and "둘째로 적었어요" in r["markdown"]
+    r2 = T.baby_log("user-0005", "응가", at="14:00", now=NOW)

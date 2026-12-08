@@ -300,6 +300,21 @@ def _org(src: str) -> str:
     return re.split(r"\s*「", src, 1)[0].replace(" 국가건강정보포털", "").replace("(공공데이터포털)", "").strip()
 
 
+def _temp_site_note(md: str, temp) -> str:
+    """경계쯤의 체온이면, 잰 곳마다 열의 기준이 다르다는 한 줄을 덧붙인다(질병관리청 열의 기준)."""
+    try:
+        t = float(re.sub(r"[^0-9.]", "", str(temp or "")) or 0)
+    except ValueError:
+        return md
+    if t > 50:                                       # 화씨
+        t = (t - 32) * 5 / 9
+    if not 37.0 <= t < 38.5:
+        return md
+    note = "- 열의 기준은 잰 곳마다 달라요: 겨드랑이 37.2℃, 귀·입 37.8℃, 항문 38.0℃ 이상이면 열이에요(질병관리청)."
+    i = md.find("### 이어서")
+    return (md[:i] + note + "\n\n" + md[i:]) if i >= 0 else md.rstrip() + "\n\n" + note + "\n"
+
+
 _KEEP_TONE = ("get_parenting_guide", "get_med_dose", "get_crying_check", "get_night_care", "get_feeding_guide", "get_growth_check")
 _EASY_KEEP = ("※ ", "- 걱정되는 점", "- 판단이 어려우면", "- 밤·휴일", "- 📅", "- 만드는 법", "- 더 볼 수 있어요", "태어나기 전이라",
               "**오늘 진료가 필요한 신호**", "> ")
@@ -461,11 +476,32 @@ def brief(md: str, tool_name: str, args: dict | None = None) -> str:
     if src:                                          # 출처는 공공누리 출처표시 의무라 남기되, 기관 이름만 짧게(문서명·주소·참고 링크는 자세히 보기)
         out += ["", "출처: " + " · ".join(dict.fromkeys(_org(x) for x in src))]
     out = [re.sub(r"\s*\(자세한 출처는 \"자세히 보여 줘\"\)", "", l) for l in out]
-    return _gloss("\n".join(out))
+    return _gloss(_wide_tables_to_list("\n".join(out)))
 
 
 _GLOSS = {"DTaP": "디프테리아·파상풍·백일해", "Tdap": "파상풍·디프테리아·백일해", "Hib": "b형 헤모필루스 인플루엔자",
           "MMR": "홍역·유행성이하선염·풍진", "RSV": "호흡기세포융합바이러스"}
+
+
+def _wide_tables_to_list(md: str) -> str:
+    """휴대폰에서 칸이 4개 이상인 표는 좁고 화면낭독기로 읽기 어렵다: 짧게 볼 때는 목록으로 바꾼다."""
+    lines, out, i = md.split("\n"), [], 0
+    while i < len(lines):
+        l = lines[i]
+        cells = [c.strip() for c in l.strip().strip("|").split("|")] if l.startswith("|") else []
+        if len(cells) >= 4 and i + 1 < len(lines) and re.match(r"^\|[\s:|-]+\|$", lines[i + 1].strip()):
+            head = cells
+            labeled = any("백분위" in h for h in head)
+            i += 2
+            while i < len(lines) and lines[i].startswith("|"):
+                row = [c.strip() for c in lines[i].strip().strip("|").split("|")]
+                rest = [(h, v) for h, v in zip(head[1:], row[1:]) if v and v != "-"]
+                body = " · ".join(f"{h} {v}" if labeled else v for h, v in rest)
+                out.append(f"- **{row[0]}** — {body}" if body else f"- **{row[0]}**")
+                i += 1
+            continue
+        out.append(l); i += 1
+    return "\n".join(out)
 
 
 def _gloss(md: str) -> str:
@@ -662,6 +698,8 @@ def _run_text(tool_name: str, arguments: dict | None, base_url: str | None = Non
         if tool_name == "get_due_now":
             md = due_brief(md)
         md = brief(md, tool_name, arguments)
+        if tool_name in ("get_crying_check", "get_night_care"):
+            md = _temp_site_note(md, (arguments or {}).get("temperature_c"))
         if tool_name not in _KEEP_TONE:                  # 우리 글은 '~해요'체로(기관 문장을 옮긴 도구는 그대로)
             from .haeyo import haeyo
             md = haeyo(md)

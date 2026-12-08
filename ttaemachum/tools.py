@@ -1757,7 +1757,33 @@ def _daily_med_check(kid: dict, e: dict) -> list[str]:
 def baby_log(user_key: str, kind: str, at: str | None = None, amount_ml=None, minutes=None, side: str | None = None,
              value=None, note: str | None = None, child: str | None = None, health_consent: str | None = None,
              now: str | None = None) -> dict:
-    """육아 기록 한 건을 남긴다(수유·잠·기저귀·체온·약·성장·메모)."""
+    """육아 기록 한 건을 남긴다(수유·잠·기저귀·체온·약·성장·메모).
+    아이가 여럿인데 누구인지 말하지 않으면, 최근 6시간 안에 기록한 아이로 적고 그 사실을 알린다(매번 되묻지 않게)."""
+    auto = None
+    if not str(child or "").strip():
+        try:
+            from datetime import datetime
+            from . import family as _fm
+            _, _d = _fm.load_family(user_key)
+            kids = _d.get("children", [])
+            if len(kids) > 1:
+                nw = datetime.fromisoformat(now) if now else datetime.fromisoformat(__import__("ttaemachum.dates", fromlist=["x"]).kst_str("%Y-%m-%dT%H:%M"))
+                last = max(((l["t"], k["label"]) for k in kids for l in k.get("logs", [])), default=None)
+                if last and (nw - datetime.fromisoformat(last[0])).total_seconds() <= 6 * 3600:
+                    auto = child = last[1]
+        except Exception:                               # noqa: BLE001
+            auto = None
+    r = _baby_log(user_key, kind, at, amount_ml, minutes, side, value, note, child, health_consent, now)
+    if auto and r.get("ok") and r.get("markdown"):
+        others = "둘째" if auto != "둘째" else "첫째"
+        head, _, rest = r["markdown"].partition("\n")
+        r["markdown"] = f"{head}\n\n- 방금 기록한 {auto}로 적었어요. 다른 아이면 \"{others}야\"라고 해 주세요.\n{rest}"
+    return r
+
+
+def _baby_log(user_key: str, kind: str, at: str | None = None, amount_ml=None, minutes=None, side: str | None = None,
+              value=None, note: str | None = None, child: str | None = None, health_consent: str | None = None,
+              now: str | None = None) -> dict:
     from datetime import datetime
     from . import family
     unitless = False
@@ -2563,7 +2589,7 @@ def place_report(place_name: str, status: str | None = None) -> dict:
 
 _WARN_BOX = ("> 🚨 **반드시 약 상자·설명서의 용법·용량과 한 번 더 맞춰 보세요.**\n"
              "> - 함께 든 계량컵·주사기로 재세요. 밥숟가락은 양이 정확하지 않아요.\n"
-             "> - 감기약·코감기약에도 같은 성분이 들어 있을 수 있어요. 성분 이름을 꼭 확인하세요.\n"
+             "> - 감기약·코감기약에도 같은 성분이 들어 있을 수 있어요. 성분 이름을 꼭 확인하세요. 2세 미만 아기의 감기약은 진료 뒤 처방받아 먹여요.\n"
              "> - 처방받은 약이 있거나, 숫자가 설명서와 다르면 설명서·약사·의사 안내를 따르세요.")
 
 
@@ -2687,7 +2713,7 @@ def get_med_dose(medicine: str, birth_date: str | None = None, weight_kg=None, u
         amount = f"{lo:g}{unit}" if lo == hi else f"{lo:g}~{hi:g}{unit}"
         lines += [f"# 1회 {amount}", ""]
         if lo != hi:
-            lines += [f"- {lo:g}{unit}부터 {hi:g}{unit}까지 **범위 안이면 모두 허가된 양**이에요. 열이 잘 안 떨어져도 {hi:g}{unit}를 넘기지 마세요."]
+            lines += [f"- {lo:g}{unit}부터 {hi:g}{unit}까지 **범위 안이면 모두 허가된 양**이에요. 열이 잘 안 떨어져도 {hi:g}{unit}를 넘기지 마세요. 범위 안에서 얼마를 쓸지 헷갈리면 약사에게 물어보세요."]
         if d["basis"] == "table":
             lines += [f"- 허가 용법·용량 표(식약처)의 이 칸: \"{d['sentence']}\"" + (f" — {w_note}" if w_note and d.get("used") == "weight" else "")]
             if d.get("row_note"):

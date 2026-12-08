@@ -1600,8 +1600,9 @@ def render_night_brief(region, place, rows, data, urgent, see, open_rows, known,
         if gu and mine:
             lines += [f"- 서울시 {gu}: " + " · ".join(("우리아이 안심의원 " if "안심의원" in m else "우리아이 안심병원 " if "안심병원" in m else "")
                                                    + m.split(": ", 1)[1] + ("(평일 저녁)" if "안심의원" in m else "(24시간)" if "안심병원" in m else "") for m in mine)]
-    if not location and open_rows and not urgent:
-        lines += ["- 동 이름이나 역 이름을 알려 주시면 가까운 순으로 다시 골라 드려요."]
+    _shown = list(open_rows or []) + (list(ers) if night_er else [])
+    if not location and _shown and not urgent and not any("km" in r for r in _shown if isinstance(r, dict)):
+        lines += ["- 지금 있는 동네나 역 이름을 알려 주시면 가까운 순으로, 거리와 함께 다시 골라 드려요."]
     lines += [("- 응급실 실시간 병상은 응급의료포털 E-Gen(https://www.e-gen.or.kr)에서도 볼 수 있어요. 갈지 판단이 어려우면 119 전화 상담(24시간)." if night_er else
                "- 진료 끝나는 시각보다 **접수가 먼저 마감**되는 곳이 많아요. 가기 전에 전화로 접수 마감 시각을 물어보세요. 실시간 확인은 응급의료포털 E-Gen(https://www.e-gen.or.kr), 갈지 판단이 어려우면 119 전화 상담(24시간)."), ""]
     if (open_rows or night_er) and not urgent:

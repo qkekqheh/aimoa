@@ -746,7 +746,7 @@ class AnswerForms(unittest.TestCase):
         self.assertIn("- 시기: 출생 직후 / 기간: 2025-06-15 ~ 2025-07-14 / 맞을 접종: B형간염 1차 / 상태: 기간 지남", text)
         text, _ = run_text("get_next_dose", {"birth_date": "2025-06-15", "vaccine": "hepa", "first_dose_date": "2026-08-03",
                                              "as_of": "2026-12-15", "format": "text"})
-        self.assertIn("- 다음 접종: A형간염 2차 / 맞을 수 있는 가장 이른 날: 2027-02-03 (1차 뒤 6개월) / ", text)
+        self.assertIn("- A형간염 2차 — 2027-02-03 (1차 뒤 6개월) · ", text)
 
     def test_default_format_switch(self):
         from ttaemachum import dispatch

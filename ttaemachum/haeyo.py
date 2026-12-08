@@ -47,6 +47,9 @@ def _conv(text: str) -> str:
         prev = m.group(1)
         return prev + ("이에요" if _has_jong(prev) else "예요") + m.group(2)
 
+    for w, r in (("다릅니다", "달라요"), ("모릅니다", "몰라요"), ("고릅니다", "골라요"), ("부릅니다", "불러요"),
+                 ("오릅니다", "올라요"), ("흐릅니다", "흘러요"), ("엽니다", "열어요"), ("만듭니다", "만들어요"), ("듭니다", "들어요")):
+        text = text.replace(w, r)
     text = re.sub(r"([가-힣])입니다([.!]?)", imnida, text)
     text = re.sub(r"([가-힣])습니다([.!]?)", seumnida, text)
     text = re.sub(r"([가-힣])니다([.!]?)", lambda m: bnida(m) if _split(m.group(1)) and _split(m.group(1))[2] == _JONG_B else m.group(0), text)
