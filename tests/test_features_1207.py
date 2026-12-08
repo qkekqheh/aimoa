@@ -18,7 +18,7 @@ def test_vaccine_reaction_still_routes():
 
 def test_vaccine_day_says_doctor_decides():
     out, err = run_text("get_parenting_guide", {"topic": "감기인데 접종 맞아도 돼요?", "as_of": "2026-12-07"})
-    assert not err and "예진 의사가 정해요" in out and "경미한 급성 질환" in out
+    assert not err and "예진 의사가 정해요" in out and "감기·미열" in out
 
 
 def test_benefit_late_says_this_month():

@@ -28,7 +28,7 @@ def test_guide_without_birth_date_answers_now():
     out, err = run_text("get_parenting_guide", {"topic": "뜨거운 물에 데었어요", "as_of": A})
     assert not err and "흐르는 찬물" in out and "생년월일이 필요" not in out
     out, err = run_text("get_parenting_guide", {"topic": "열성경련", "as_of": A})
-    assert not err and "옆으로 눕혀" in out
+    assert not err and "옆으로 눕히" in out
 
 
 def test_hospital_phone_3119_is_not_a_119_notice():

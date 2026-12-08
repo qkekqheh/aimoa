@@ -29,3 +29,25 @@ def test_basis_in_source_and_numbers_backed(key, row):
     joined = " ".join(basis)
     for n in re.findall(r"\d+(?:\.\d+)?", row[2]):
         assert n in joined, f"근거에 없는 숫자 {n}: {row[2]}"
+
+
+def test_age_unknown_gets_short_easy_answer():
+    from ttaemachum.dispatch import run_text
+    out, err = run_text("get_parenting_guide", {"topic": "열"})
+    assert not err and len(out.splitlines()) <= 26 and "합니다" not in out
+    assert "3개월 전" in out and "응급실" in out          # 나이에 따라 응급인 줄은 빠지지 않는다
+    assert "몇 개월인지" in out
+
+
+def test_age_unknown_choking_shows_both_ages_in_order():
+    from ttaemachum.dispatch import run_text
+    out, _ = run_text("get_parenting_guide", {"topic": "숨 막혔어요"})
+    assert "돌 전 아기" in out and "돌 지난 아이" in out and "배를 5번" in out
+    assert out.index("등을 5번 두드려요") < out.index("두 손가락으로 5번")
+    assert "몇 개월인지" not in out                       # 응급 상황엔 묻지 않는다
+
+
+def test_age_unknown_development_has_no_age_specific_milestone():
+    from ttaemachum.dispatch import run_text
+    out, _ = run_text("get_parenting_guide", {"topic": "발달"})
+    assert "이 시기" not in out and "고개를 가눠" not in out

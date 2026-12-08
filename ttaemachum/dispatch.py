@@ -348,7 +348,7 @@ def _easy_tail(md: str, key: str) -> str:
     return md
 
 
-def easy_guide(md: str, key: str, months: int, asked: str | None) -> str:
+def easy_guide(md: str, key: str, months: int | None, asked: str | None) -> str:
     """육아대백과 짧은 답: 원문 대신 '쉽게 보기' 핵심 줄(원문 사실만 다시 쓴 것)을 보여 준다.
     119 신호·진료 신호·우리 안내 줄과 출처는 그대로 둔다. 원문은 '자세히 보여 줘'(detail=full)."""
     from . import guide_easy
@@ -361,6 +361,13 @@ def easy_guide(md: str, key: str, months: int, asked: str | None) -> str:
     while i < len(lines) and not lines[i].startswith(("### ", "**먼저")):
         out.append(lines[i]); i += 1
     def place():
+        if months is None and key == "choking":       # 나이를 모르면 돌 전·돌 지난 아이 순서를 둘 다, 순서 그대로
+            rows = guide_easy.EASY["choking"]
+            allage = [r[2] for r in rows if r[0] == 0 and r[1] is None]
+            return ([f"**먼저**: {allage[0]}", "",
+                     "### 돌 전 아기(1세 미만)", *[f"- {r[2]}" for r in rows if r[1] == 12], "",
+                     "### 돌 지난 아이(1세 이상)", *[f"- {r[2]}" for r in rows if r[0] == 12], ""] +
+                    ([f"- {x}" for x in allage[1:]] + [""] if len(allage) > 1 else []))
         return ([f"**먼저**: {easy[0]}", ""] +
                 ([("### 이렇게 하세요" if first_aid else "### 꼭 알아 둘 것"), *[f"- {x}" for x in easy[1:]], ""] if len(easy) > 1 else []))
     keep_sec = False
@@ -723,9 +730,18 @@ def _run_text(tool_name: str, arguments: dict | None, base_url: str | None = Non
         return fix_josa(haeyo(f"처리하지 못했어요: {msg}\n{fix}".strip())), True
     md = result["markdown"]
     if str((arguments or {}).get("detail") or "").lower() not in ("full", "자세히", "전체"):
-        easy = tool_name == "get_parenting_guide" and result.get("topic") and not result.get("age_unknown")
+        easy = tool_name == "get_parenting_guide" and result.get("topic") and not (
+            False)
         if easy:
-            md = easy_guide(md, result["topic"], int(result.get("months") or 0), (arguments or {}).get("topic"))
+            unk = bool(result.get("age_unknown"))
+            md = easy_guide(md, result["topic"], None if unk else int(result.get("months") or 0), (arguments or {}).get("topic"))
+            if unk:
+                from . import guide_easy
+                ageless = all(r[0] == 0 and r[1] is None for r in guide_easy.EASY.get(result["topic"], []))
+                ask = "" if ageless or result["topic"] in ("choking", "febrile_seizure", "poison", "burn", "bite", "head") else \
+                    "- 아이가 몇 개월인지 알려 주시면 그 나이에 맞춰 다시 골라 드려요."   # 응급 상황엔 묻지 않는다
+                md = md.replace("- 개월 수를 모르셔서 모든 시기 내용을 보여 드려요. 몇 개월인지 알려 주시면 그 시기만 골라 드려요.", ask)
+                md = re.sub(r"\n{3,}", "\n\n", md)
         if tool_name == "get_due_now":
             md = due_brief(md)
         md = brief(md, tool_name, arguments)

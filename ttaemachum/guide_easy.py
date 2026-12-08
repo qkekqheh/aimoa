@@ -265,21 +265,30 @@ EASY: dict[str, list[tuple]] = {
 EASY_NOTE = "질병관리청 등 공식 자료를 쉽게 풀어 정리했어요. 원문은 \"자세히 보여 줘\"라고 하세요."
 
 
-def lines_for(key: str, months: int, asked: str | None = None, limit: int = 5) -> list[str]:
-    """이 나이에 맞는 핵심 줄. 물은 말과 관련된 줄을 먼저, 최대 limit줄."""
+def lines_for(key: str, months: int | None, asked: str | None = None, limit: int = 5) -> list[str]:
+    """이 나이에 맞는 핵심 줄. 물은 말과 관련된 줄을 먼저, 최대 limit줄.
+    months=None(나이 모름): 모든 나이에 맞는 줄과, 나이에 따라 응급인 줄(예: 3개월 미만 발열)만."""
     q = "".join(str(asked or "").split())
     allrows = EASY.get(key, [])
-    inwin = lambda r: r[0] <= months and (r[1] is None or months < r[1])
+    if months is None:
+        urgent = lambda r: any(w in r[2] for w in ("응급", "119"))
+        inwin = lambda r: (r[0] == 0 and r[1] is None) or urgent(r)
+        if key not in ("choking", "febrile_seizure", "poison"):
+            allrows = sorted(allrows, key=lambda r: not urgent(r))
+    else:
+        inwin = lambda r: r[0] <= months and (r[1] is None or months < r[1])
     asked_rows = [r for r in allrows if r[4] and any(w.replace(" ", "") in q for w in r[4])]
     if any(inwin(r) for r in asked_rows):           # 이 나이에 맞는 답이 있으면 그것만, 없으면 나이와 상관없이 물은 것을 보여 준다
         asked_rows = [r for r in asked_rows if inwin(r)]
-    rows = [r for r in allrows if (r[0] <= months and (r[1] is None or months < r[1])) or r in asked_rows]
+    rows = [r for r in allrows if inwin(r) or r in asked_rows]
     hit = [r for r in rows if r in asked_rows]
     rest = [r for r in rows if r not in hit and not r[4]]
     tail = [r for r in rows if r not in hit and r not in rest]
     ordered = hit + rest + tail
     if key in ("choking", "febrile_seizure", "poison"):       # 응급처치 순서는 바꾸거나 자르지 않는다
         return [r[2] for r in rows]
+    if months is None and len(ordered) < 3 and key != "development":            # 나이 모름인데 줄이 너무 적으면 나머지를 원래 순서대로 채운다
+        ordered += [r for r in allrows if r not in ordered and "이 시기" not in r[2]][:3 - len(ordered)]
     picked = ordered[:limit]
     must = [r for r in rows if "진료" in r[2] and r not in picked]   # 안심시키는 말만 남지 않게: 진료가 필요한 신호 줄은 늘 함께
     if must and any(("집에서" in r[2] or "괜찮" in r[2]) for r in picked):
