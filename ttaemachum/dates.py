@@ -72,6 +72,10 @@ def parse_date(text: str, field: str = "날짜") -> date:
         raise DateInputError(
             f"'{raw}'처럼 개월 수만으로는 날짜(접종·지원금 기한)를 계산할 수 없어요. "
             f"{field}을 알려 주세요. 예: 2025-06-15")
+    rel = {"재작년": -2, "작년": -1, "지난해": -1, "올해": 0, "금년": 0, "내년": 1}
+    mrel = re.match(r"^\s*(재작년|작년|지난해|올해|금년|내년)\s*", raw)
+    if mrel:                                                             # '작년 6월 15일' → 연도를 채운다(한국 시각 기준)
+        raw = f"{today_kst().year + rel[mrel.group(1)]}년 " + raw[mrel.end():]
     txt = re.sub(r"T\d{1,2}:\d{2}.*$", "", raw)                       # 2025-06-15T00:00:00
     txt = re.sub(r"\s*[(（][월화수목금토일]요?일?[)）]\s*$", "", txt)   # 2025-06-15 (일)
     txt = re.sub(r"\s*(에\s*)?(태어났\w*|태어남|출생|생|일생|예정)\s*$", "", txt)
@@ -136,11 +140,23 @@ def age_text(birth: date, on: date) -> str:
 _AGE = re.compile(r"^\s*(?:생후\s*)?(\d{1,3})\s*(개월|달|주|일)\s*(?:째|차|된|됐어요|아기|아이|이에요|예요)?\s*$")
 
 
+_YEARS = re.compile(r"^\s*(?:만\s*)?(\d{1,2})\s*(?:살|세)\s*(?:이에요|예요|아이|아기)?\s*$")
+_DOL = {"돌": 12, "첫돌": 12, "두돌": 24, "세돌": 36, "네돌": 48}
+
+
 def age_only(text) -> tuple[int, str] | None:
-    """'15개월', '생후 3주', '생후 20일'처럼 나이만 말한 경우 (숫자, 단위)를 돌려준다. 날짜면 None."""
+    """'15개월', '생후 3주', '생후 20일'처럼 나이만 말한 경우 (숫자, 단위)를 돌려준다. 날짜면 None.
+    '5살'·'만 5세'는 그 나이의 가운데(5년 6개월), '돌'·'두 돌'은 12·24개월로 읽는다."""
     if text is None or isinstance(text, date):
         return None
-    m = _AGE.match(str(text))
+    t = str(text).strip()
+    y = _YEARS.match(t)
+    if y and 1 <= int(y.group(1)) <= 12:
+        return int(y.group(1)) * 12 + 6, "개월"
+    d = re.sub(r"\s|(이에요|예요|쯤|무렵|아기|아이|지났어요|됐어요)$", "", t)
+    if d in _DOL:
+        return _DOL[d], "개월"
+    m = _AGE.match(t)
     if not m:
         return None
     unit = {"달": "개월"}.get(m.group(2), m.group(2))

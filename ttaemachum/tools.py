@@ -555,6 +555,20 @@ def _num(value, name: str, lo: float, hi: float, unit: str) -> float | None:
     return v
 
 
+def _temp(value) -> float | None:
+    """체온. 화씨로 말하면(95~110°F, 예: 98.6) 섭씨로 바꾼다. 둘 다 아니면 범위 오류."""
+    try:
+        return _num(value, "체온", 30, 45, "℃")
+    except InputError:
+        try:
+            f = float(_clean_number(value, "체온", "℉"))
+        except Exception:                          # noqa: BLE001
+            raise InputError(f"체온 '{value}'{_josa(str(value), '을', '를')} 숫자로 읽을 수 없습니다.", "체온을 숫자로 알려 주세요.") from None
+        if 95 <= f <= 110:
+            return round((f - 32) * 5 / 9, 1)
+        raise
+
+
 def get_feeding_guide(birth_date: str, weight_kg=None, feeds_today=None, ml_today=None, max_feed_ml=None,
                       wet_diapers_today=None, stools_today=None, hours_since_wet=None, as_of: str | None = None) -> dict:
     """월령·체중에 맞는 분유량 기준과, 오늘 기록(먹은 양·횟수·기저귀)을 기준과 견준 결과."""
@@ -593,7 +607,7 @@ def get_crying_check(birth_date: str, temperature_c=None, signs: str | None = No
         birth, ref, expected = resolve_inputs(birth_date, as_of, approx_ok=True)
         if expected:
             raise InputError("아직 태어나기 전입니다.", "태어난 뒤 생년월일로 다시 물어봐 주세요.")
-        t = _num(temperature_c, "체온", 30, 45, "℃")
+        t = _temp(temperature_c)
     except InputError as exc:
         return _fail(exc)
     urgent, see = care.crying_flags(birth, ref, t, signs)
@@ -877,7 +891,7 @@ def get_night_care(region: str | None = None, birth_date: str | None = None, sig
     urgent, see, birth, ref = [], [], None, None
     place, rows, data = None, [], nightcare.load()
     try:
-        t = _num(temperature_c, "체온", 30, 45, "℃")
+        t = _temp(temperature_c)
         if birth_date:
             birth, ref, expected = resolve_inputs(birth_date, as_of, approx_ok=True)
             if not expected:
