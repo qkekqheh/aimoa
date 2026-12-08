@@ -558,3 +558,15 @@ def test_unknown_phrase_suggests_closest_kind():
     with pytest.raises(Exception) as e:
         T._log_kind("숨 잘 쉬고 자")
     assert "잠" in str(getattr(e.value, "hint", "") or getattr(e.value, "fix", "") or e.value.args)
+
+
+def test_second_child_order_and_region_from_sibling(T):
+    T.family_remember("user-0002", birth_date="2025-06-15", child="첫째", consent="예", region="하남시")
+    r = T.family_remember("user-0002", birth_date="2026-09-01", child="둘째", consent="예")
+    assert "둘째 · 경기도 하남시" in r["markdown"]
+
+
+def test_med_name_only_in_note(T):
+    T.family_remember("user-0001", birth_date="2026-09-01", consent="예", health_consent="예")
+    r = T.baby_log("user-0001", "해열제", at="10:00", note="챔프시럽 3mL", now=NOW)
+    assert "14:00 이후" in r["markdown"] and "어떤 약이었는지" not in r["markdown"]

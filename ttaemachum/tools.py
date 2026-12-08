@@ -849,9 +849,10 @@ def _sick_record_line(kid: dict, at: str | None, as_of: str | None) -> str | Non
     meds = [l for l in logs if l["kind"] == "med"]
     if meds:
         m = meds[-1]
-        cls = _antipyretic_class(m.get("value"))
+        mname = m.get("value") or m.get("note") or ""
+        cls = _antipyretic_class(mname)
         nxt = (datetime.fromisoformat(m["t"]) + timedelta(hours=cls[1])).strftime("%H:%M") if cls else None
-        bits.append(f"해열제 {m.get('value')} {hm(m)}" + (f"(같은 계열 다음은 {nxt} 이후, 질병관리청 간격)" if nxt else ""))
+        bits.append(f"해열제 {mname} {hm(m)}".replace("  ", " ") + (f"(같은 계열 다음은 {nxt} 이후, 질병관리청 간격)" if nxt else ""))
     return ("**기록해 두신 것(최근 24시간)**: " + " · ".join(bits)
             + ". 병원에 가면 \"진료 요약 보여 줘\"라고 하세요. 의사에게 보여 줄 한 화면으로 정리해 드려요.")
 
@@ -1162,6 +1163,16 @@ def family_remember(user_key: str | None = None, birth_date: str | None = None, 
         if region:
             sido, sgg = local.resolve_region(region, local.load())
             place = f"{sido} {sgg}" if sgg else sido
+        try:                                            # 출생 순위·사는 곳을 말하지 않았으면 형제에게서 채운다
+            sibs = [x for x in family.load(user_key).get("children", []) if x.get("label") != (child or "").strip()]
+        except Exception:                               # noqa: BLE001
+            sibs = []
+        if order == 1 and str(birth_order or 1).strip() in ("1", "", "None"):
+            by_label = {"둘째": 2, "셋째": 3, "넷째": 4, "다섯째": 5}.get(re.sub(r"\s", "", str(child or "")))
+            older = sum(1 for x in sibs if x.get("birth_date") and x["birth_date"] < birth.isoformat())
+            order = by_label or (older + 1 if older else 1)
+        if not place:
+            place = next((x.get("region") for x in sibs if x.get("region")), None)
         k, new = family.save_child(user_key, birth, label=child, birth_order=order, region=place, consent=_yes(consent))
         if done:
             k = family.add_done(user_key, k["label"], done_tokens(done))
@@ -1648,7 +1659,7 @@ def _antipyretic_check(kid: dict, e: dict) -> list[str]:
     out = []
     prev = [l for l in kid.get("logs", []) if l is not e and l["kind"] == "med" and l["t"] < e["t"]
             and (t - datetime.fromisoformat(l["t"])).total_seconds() < 24 * 3600]
-    same = [l for l in prev if (_antipyretic_class(l.get("value")) or ("",))[0] == cls[0]]
+    same = [l for l in prev if (_antipyretic_class(l.get("value") or l.get("note")) or ("",))[0] == cls[0]]
     if same:
         last = datetime.fromisoformat(same[-1]["t"])
         gap = (t - last).total_seconds() / 3600
@@ -1658,7 +1669,7 @@ def _antipyretic_check(kid: dict, e: dict) -> list[str]:
                        f"체온이 다시 오른다고 정해진 간격보다 자주 먹이면 약물 과량 위험이 있습니다. "
                        f"{cls[0]}은 {cls[1]}시간 이상 간격을 두고 복용해야 합니다(질병관리청). 아직 안 먹였다면 {ok.strftime('%H:%M')} 이후에, "
                        f"이미 먹였다면 다음은 {(t + timedelta(hours=cls[1])).strftime('%H:%M')} 이후예요. 걱정되면 약사나 119(24시간 전화 상담)에 문의하세요.")
-    other = [l for l in prev if (_antipyretic_class(l.get("value")) or ("",))[0] not in ("", cls[0])]
+    other = [l for l in prev if (_antipyretic_class(l.get("value") or l.get("note")) or ("",))[0] not in ("", cls[0])]
     if other:
         out.append("아세트아미노펜과 이부프로펜을 번갈아 쓰고 있어요. 두 가지 해열제를 번갈아 쓰는 교차복용은 일반적으로 권장하지 않습니다(질병관리청). "
                    "꼭 필요하면 각각의 약마다 시간 간격(아세트아미노펜 4∼6시간, 이부프로펜 6∼8시간)을 반드시 지켜야 합니다.")
@@ -1678,7 +1689,7 @@ def _daily_med_check(kid: dict, e: dict) -> list[str]:
     t = datetime.fromisoformat(e["t"])
     same = [l for l in kid.get("logs", []) if l["kind"] == "med" and l["t"] <= e["t"]
             and (t - datetime.fromisoformat(l["t"])).total_seconds() < 24 * 3600
-            and (_med_name(l.get("value")) or re.sub(r"\s", "", str(l.get("value") or ""))) == (_med_name(name) or re.sub(r"\s", "", name))]
+            and (_med_name(l.get("value") or l.get("note")) or re.sub(r"\s", "", str(l.get("value") or l.get("note") or ""))) == (_med_name(name) or re.sub(r"\s", "", name))]
     n = len(same)
     known = [l["ml"] for l in same if l.get("ml")]
     total = sum(known)
@@ -1845,10 +1856,11 @@ def baby_log(user_key: str, kind: str, at: str | None = None, amount_ml=None, mi
         warn.append(f"한 번에 {e['ml']}mL로 적혔어요. 잘못 적었다면 \"방금 거 고쳐 줘, {e['ml'] // 10}mL\"처럼 알려 주세요.")
     if "[주민번호 지움]" in str(e) or "[전화번호 지움]" in str(e):
         warn.append("주민등록번호·전화번호는 저장하지 않아 지웠어요.")
+    em = {**e, "value": e.get("value") or e.get("note")} if e["kind"] == "med" else e   # 약 이름을 메모에만 말해도 알아본다
     if e["kind"] == "med":
-        warn += _antipyretic_check(kid, e)
-        warn += _daily_med_check(kid, e)
-    if e["kind"] == "med" and not _antipyretic_class(e.get("value")) and not re.search(r"[가-힣A-Za-z]{2,}", re.sub(r"해열제|감기약|약|시럽|물약|먹였|줬|먹임|어|요", "", str(e.get("value") or ""))):
+        warn += _antipyretic_check(kid, em)
+        warn += _daily_med_check(kid, em)
+    if e["kind"] == "med" and not _antipyretic_class(em.get("value")) and not re.search(r"[가-힣A-Za-z]{2,}", re.sub(r"해열제|감기약|약|시럽|물약|먹였|줬|먹임|어|요|\d+(\.\d+)?\s*(mL|ml|미리|cc)?", "", str(em.get("value") or ""))):
         warn.append("어떤 약이었는지 알려 주시면(예: \"챔프시럽이었어\") 다음에 먹일 수 있는 시각과 하루 횟수를 챙겨 드려요.")
     if e["kind"] == "med":
         warn.append("해열제 1회 양이 헷갈리면 \"[약 이름] 몇 ml?\"라고 물어보세요. 식약처 허가 용법에서 찾아 드려요. 처방약은 처방대로 먹이세요.")
