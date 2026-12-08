@@ -55,7 +55,7 @@ class GuideTest(unittest.TestCase):
     def test_fever_topic_has_no_dosing(self):
         md = tools.get_parenting_guide("2026-11-01", "열", as_of="2026-12-15")["markdown"]
         self.assertIn("38℃ 이상", md)
-        self.assertIn("용량은 이 서비스에서 안내하지 않습니다", md)
+        self.assertIn("식약처 허가 표에서 찾아 드려요", md)
         self.assertNotIn("mg", md)
 
     def test_unknown_topic_lists_topics(self):
