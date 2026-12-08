@@ -1319,7 +1319,11 @@ def family_alerts(user_key: str, as_of: str | None = None, days: int = 7) -> dic
         from . import family
         try:
             for k in family.load_family(user_key)[1].get("children", []):
-                msgs += [f"[아이모아] {k['label']}: {a['title']}. {a['text']}" for a in baby_watch(k, _now_kst()) if a["level"] == "warn" or a["kind"] in ("stool", "feed_gap")]
+                try:                                        # 한 아이의 기록이 이상해도 기한 알림은 보내야 한다
+                    watch = baby_watch(k, _now_kst())
+                except Exception:                           # noqa: BLE001
+                    watch = []
+                msgs += [f"[아이모아] {k['label']}: {a['title']}. {a['text']}" for a in watch if a["level"] == "warn" or a["kind"] in ("stool", "feed_gap")]
         except family.FamilyError:
             pass
     return {"ok": True, "as_of": r["as_of"], "messages": msgs,
