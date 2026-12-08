@@ -300,6 +300,48 @@ def _org(src: str) -> str:
     return re.split(r"\s*「", src, 1)[0].replace(" 국가건강정보포털", "").replace("(공공데이터포털)", "").strip()
 
 
+_EASY_KEEP = ("※ ", "- 걱정되는 점", "- 판단이 어려우면", "- 밤·휴일", "- 📅", "- 만드는 법", "- 더 볼 수 있어요", "태어나기 전이라",
+              "**오늘 진료가 필요한 신호**", "> ")
+
+
+def easy_guide(md: str, key: str, months: int, asked: str | None) -> str:
+    """육아대백과 짧은 답: 원문 대신 '쉽게 보기' 핵심 줄(원문 사실만 다시 쓴 것)을 보여 준다.
+    119 신호·진료 신호·우리 안내 줄과 출처는 그대로 둔다. 원문은 '자세히 보여 줘'(detail=full)."""
+    from . import guide_easy
+    easy = guide_easy.lines_for(key, months, asked)
+    if not easy:
+        return md
+    first_aid = key in ("choking", "poison", "burn", "bite", "head", "febrile_seizure")
+    lines = md.split("\n")
+    out, i, placed = [], 0, False
+    while i < len(lines) and not lines[i].startswith(("### ", "**먼저")):
+        out.append(lines[i]); i += 1
+    def place():
+        return ([f"**먼저**: {easy[0]}", ""] +
+                ([("### 이렇게 하세요" if first_aid else "### 꼭 알아 둘 것"), *[f"- {x}" for x in easy[1:]], ""] if len(easy) > 1 else []))
+    keep_sec = False
+    while i < len(lines):
+        l = lines[i]
+        if l.startswith("### "):
+            keep_sec = "119" in l or l.startswith(("### 이어서 물어볼 수 있어요", "### 준비물 체크리스트"))
+            if not placed and not ("119" in l):
+                out += place(); placed = True
+            if keep_sec:
+                out.append(l)
+        elif l.startswith("**먼저"):
+            if not placed:
+                out += place(); placed = True
+        elif l.startswith(("**근거", "**출처")):
+            out += lines[i:]
+            break
+        elif keep_sec or l.startswith(_EASY_KEEP) or not l.strip():
+            out.append(l)
+        i += 1
+    if not placed:
+        out += place()
+    return "\n".join(out)
+
+
 def brief(md: str, tool_name: str, args: dict | None = None) -> str:
     """휴대폰 한 화면을 넘지 않게: 출처는 맨 끝 한 줄로 짧게, 덜 급한 섹션과 걱정을 키우는 119 안내는 뺀다(자세히 보기에는 남는다)."""
     lines = md.split("\n")
@@ -416,7 +458,7 @@ def _lead_first(lines: list[str]) -> list[str]:
 
 # 휴대폰 한 화면: 긴 백과 글은 소제목마다 앞의 몇 줄만(나머지는 "자세히 보여 줘")
 SECTION_CAP = {"get_parenting_guide": 3}
-_NO_CAP = ("### 준비물 체크리스트", "### 이어서 물어볼 수 있어요", "### 꼭 알아 둘 것")
+_NO_CAP = ("### 준비물 체크리스트", "### 이어서 물어볼 수 있어요", "### 꼭 알아 둘 것", "### 이렇게 하세요")
 
 
 def _cap_sections(lines: list[str], n: int) -> list[str]:
@@ -554,7 +596,12 @@ def _run_text(tool_name: str, arguments: dict | None, base_url: str | None = Non
         return fix_josa(f"처리하지 못했습니다: {msg}\n{fix}".strip()), True
     md = result["markdown"]
     if str((arguments or {}).get("detail") or "").lower() not in ("full", "자세히", "전체"):
+        easy = tool_name == "get_parenting_guide" and result.get("topic") and not result.get("age_unknown")
+        if easy:
+            md = easy_guide(md, result["topic"], int(result.get("months") or 0), (arguments or {}).get("topic"))
         md = brief(md, tool_name, arguments)
+        if easy:
+            md = re.sub(r"(?m)^출처: (.+)$", r'출처: \1 (쉽게 풀어 정리했어요 · 더 자세히는 "자세히 보여 줘")', md, count=1)
     from .dates import age_only
     age = age_only((arguments or {}).get("birth_date"))
     if age:                                          # '15개월'처럼 나이만 들었을 때: 대략 계산했다는 걸 제목 바로 아래에

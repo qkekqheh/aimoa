@@ -352,13 +352,13 @@ def test_moonlight_and_intake_notice():
 def test_fever_guide_calm_lead_and_alternation():
     from ttaemachum.dispatch import run_text
     t = run_text("get_parenting_guide", {"birth_date": "2025-06-15", "topic": "열이 날 때", "as_of": "2026-12-01"})[0]
-    assert "**먼저**: 체온 숫자보다 아이의 컨디션이 더 중요합니다." in t
+    assert "**먼저**: 체온 숫자보다 아이 상태가 더 중요해요." in t
     t = run_text("get_parenting_guide", {"birth_date": "2025-06-15", "topic": "해열제 번갈아 먹여도 돼?", "as_of": "2026-12-01"})[0]
-    assert "**먼저**: 미온수 마사지나 두 가지 해열제를 번갈아 쓰는 교차복용은 일반적으로 권장하지 않습니다." in t
+    assert "**먼저**: 두 해열제를 번갈아 먹이거나" in t
     t = run_text("get_parenting_guide", {"birth_date": "2026-10-15", "topic": "열", "as_of": "2026-12-01"})[0]
-    assert "**먼저**: 생후 3개월 미만" in t                                   # 3개월 미만은 그대로 응급 안내가 먼저
+    assert "**먼저**: 생후 3개월 전 아기가 38℃" in t                                   # 3개월 미만은 그대로 응급 안내가 먼저
     t = run_text("get_parenting_guide", {"birth_date": "2026-05-15", "topic": "이유식 얼마나 먹여?", "as_of": "2026-12-01"})[0]
-    assert "**먼저**: 하루 1회, 한두 숟가락" in t
+    assert "**먼저**: 하루 1번, 한두 숟가락" in t
 
 
 def test_text_format_has_no_markdown_symbols():

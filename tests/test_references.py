@@ -92,7 +92,7 @@ def test_brief_keeps_only_short_source_and_full_view_keeps_references():
     from ttaemachum.dispatch import run_text
     out = run_text("get_parenting_guide", {"birth_date": BD, "topic": "열성 경련"})[0]
     assert HEAD not in out and "더 알아보기" not in out and "근거" not in out
-    assert out.rstrip().split("\n")[-1] == "출처: 질병관리청"
+    assert out.rstrip().split("\n")[-1].startswith("출처: 질병관리청")
     full = run_text("get_parenting_guide", {"birth_date": BD, "topic": "열성 경련", "detail": "full"})[0]
     assert "snuh.org" in full and "「열성 경련」" in full
 
