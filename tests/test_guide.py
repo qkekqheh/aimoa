@@ -32,7 +32,7 @@ class GuideTest(unittest.TestCase):
             self.assertNotIn("이유식", r["topics"].values())
 
     def test_shown_topics_use_only_official_sources(self):
-        self.assertEqual(set(guide.ready_topics()), {"sleep_safety", "solid_food", "solid_making", "development", "fever", "safety", "oral_care", "hfmd", "vaccine_reaction", "rsv", "norovirus", "jaundice", "otitis", "atopy", "toilet", "stool", "febrile_seizure", "cold", "croup", "choking", "poison", "burn", "bite", "head", "diaper_rash", "breastfeed", "vaccine_day"})
+        self.assertEqual(set(guide.ready_topics()), {"sleep_safety", "solid_food", "solid_making", "development", "fever", "safety", "oral_care", "hfmd", "vaccine_reaction", "rsv", "norovirus", "jaundice", "otitis", "atopy", "toilet", "stool", "febrile_seizure", "cold", "croup", "choking", "poison", "burn", "bite", "head", "diaper_rash", "breastfeed", "vaccine_day", "swallow"})
         for key in guide.ready_topics():
             for sid in guide.TOPICS[key]["source_ids"]:
                 src = guide.OFFICIAL_SOURCES[sid]

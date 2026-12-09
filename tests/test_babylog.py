@@ -241,7 +241,7 @@ def test_review_regressions(T):
     assert _log_time("어제 밤 12시", nw).strftime("%m-%d %H:%M") == "11-30 00:00"
     assert _foods("오이랑 당근") == ["오이", "당근"] and _foods("소고기 30g 먹었어") == ["소고기"] and _foods("소고기죽") == ["소고기"]
     assert _log_kind("토요일 메모") == "memo"
-    assert guide.find_topic("큐브 장난감 삼켰어요") == "safety" and guide.find_topic("준비물") is None
+    assert guide.find_topic("큐브 장난감 삼켰어요") == "swallow" and guide.find_topic("준비물") is None
     # 링크 부활 막기
     T.family_join("user-dad1", T.family_share("user-0001")["code"])
     T.family_forget("user-0001", confirm="예")
@@ -588,3 +588,12 @@ def test_default_child_is_last_logged(T):
     r = T.baby_log("user-0004", "응가", at="14:00", now=NOW)
     assert r["ok"] and "둘째로 적었어요" in r["markdown"]
     r2 = T.baby_log("user-0005", "응가", at="14:00", now=NOW)
+
+
+def test_vague_time_no_next_dose_and_empty_rows(T):
+    T.family_remember("user-0001", birth_date="2026-09-01", consent="예", health_consent="예")
+    r = T.baby_log("user-0001", "약", at="밤새", amount_ml=5, value="챔프시럽", now=NOW)
+    md = r["markdown"]
+    assert "'밤새'라고 하셔서" in md and "다음에 또 먹인다면" not in md and "먹인 시각을 알아야" in md
+    md = T.baby_today("user-0001", now=NOW)["markdown"]
+    assert "기록 없음" in md and "| 0번" not in md and "소변 0 · 대변 0" not in md

@@ -997,7 +997,10 @@ def _fever_home(months: int | None, temp: float | None, urgent: list[str], see: 
 def render_crying(birth: date, as_of: date, temp: float | None, urgent: list[str], see: list[str],
                   colic: str | None) -> str:
     from .care import CALL_TEXT, CHECKS, CRYING_SOURCE_IDS, SHAKE_TEXT, SOOTHE, months_old
-    lines = ["## 아기가 울 때", *_header(birth, as_of, False)]
+    infant_fever = any(u.startswith("생후 3개월 미만") for u in urgent)
+    title = ("## 생후 3개월 미만 아기 열" if infant_fever else
+             "## 열이 나고 보챌 때" if temp is not None and temp >= 38 else "## 아기가 울 때")
+    lines = [title, *_header(birth, as_of, False)]
     if temp is not None:
         lines.append(f"- 체온: {temp:g}℃")
     lines.append("")

@@ -42,6 +42,8 @@ SOURCES: dict[str, dict] = {
                   "page_updated": "2026-05-12", "checked": "2026-12-07", "how": "direct", "license": KOGL4},
     "kdca_head": {"org": "질병관리청 국가건강정보포털", "title": "외상성 뇌손상", "url": _KDCA + "5864",
                   "page_updated": "2026-07-22", "checked": "2026-12-07", "how": "direct", "license": KOGL4},
+    "kca_swallow": {"org": "공정거래위원회·한국소비자원", "title": "삼킴·질식 안전사고 소비자안전주의보", "url": "https://news.seoul.go.kr/economy/archives/572526",
+                    "page_updated": "2026-05-11", "checked": "2026-12-09", "how": "direct", "license": KOGL4},
     "kdca_diaper": {"org": "질병관리청 국가건강정보포털", "title": "기저귀피부염", "url": _KDCA + "6480",
                     "page_updated": "2026-07-21", "checked": "2026-12-07", "how": "direct", "license": KOGL4},
     "kdca_nip_caution": {"org": "질병관리청 예방접종도우미", "title": "예방접종 주의사항 및 금기사항",

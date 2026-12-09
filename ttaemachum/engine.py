@@ -5,6 +5,8 @@
 """
 from __future__ import annotations
 
+import re
+
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
@@ -96,6 +98,9 @@ def resolve_inputs(birth_date: str, as_of: str | None = None, approx_ok: bool = 
         age = age_only(birth_date)
         if age and approx_ok:
             birth = birth_from_age(age[0], age[1], ref)
+        elif approx_ok and (ym := re.fullmatch(r"\s*(\d{4})\s*(?:년|-|\.|/)\s*(\d{1,2})\s*(?:월)?\s*(?:생|에\s*태어났\w*|출생)?\s*", str(birth_date or ""))) \
+                and 1 <= int(ym.group(2)) <= 12:
+            birth = date(int(ym.group(1)), int(ym.group(2)), 15)   # 연·월만: 개월 수로 정해지는 답이라 그 달 가운데로 본다
         else:
             birth = parse_date(birth_date, "생년월일")
     except DateInputError as exc:

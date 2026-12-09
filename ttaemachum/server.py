@@ -180,8 +180,8 @@ def get_local_benefits(
 
 @_tool("get_childcare_list")
 def get_childcare_list(
-    birth_date: BirthDate,
     region: Region,
+    birth_date: BirthDate = None,
     keyword: ChildcareKeyword = None,
     kind: ChildcareKind = None,
     as_of: AsOf = None,

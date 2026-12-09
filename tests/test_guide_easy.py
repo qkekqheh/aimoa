@@ -68,7 +68,7 @@ def test_now_119_not_doubled():
 def test_age_line_not_twice():
     from ttaemachum.dispatch import run_text
     out, _ = run_text("get_parenting_guide", {"topic": "목에 사탕이 걸렸어요", "birth_date": "8개월"})
-    assert "8개월 기준으로 계산했어요" in out and "(8개월 아이 기준)" not in out
+    assert "8개월 기준이에요" in out and "(8개월 아이 기준)" not in out
 
 
 def test_benefit_brief_is_short_and_full_keeps_detail():

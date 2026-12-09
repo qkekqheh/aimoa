@@ -49,6 +49,12 @@ EASY: dict[str, list[tuple]] = {
         (0, None, "개나 고양이에게 물렸으면 비누와 흐르는 물로 씻고 눌러 피를 멈춘 뒤, 병원에서 파상풍·광견병 예방 여부를 확인받아요.",
          ["비누와 흐르는 물로 씻고 압박하여 지혈", "파상풍 예방", "광견병 예방 평가"], ("개한테", "개에게", "강아지", "고양이")),
     ],
+    "swallow": [
+        (0, None, "숨을 잘 쉬어도 억지로 토하게 하거나 손가락을 넣어 빼내지 말고, 바로 병원(응급실)에 가세요.",
+         ["억지로 토하게 하거나 손가락을 넣어 빼내려 해서는 안 된다", "즉시 병원을 방문해 진료받아야 한다"], ()),
+        (0, None, "억지로 토하게 하면 식도가 더 다칠 수 있어요.", ["억지로 토하게 하면 오히려 식도가 손상"], ()),
+        (0, None, "숨을 잘 쉬는 경우에도 무리하게 빼내려 하지 말고 병원에서 진료받으세요.", ["질식 증세가 없다면 무리한 배출을 시도하지 말고"], ()),
+    ],
     "head": [
         (0, None, "부딪힌 뒤 의식을 잃었거나, 머리 아파하거나, 토하면 바로 병원에 가세요.",
          ["의식을 잃는 사고나 넘어짐 후 두통, 구토 등의 증상이 나타나면 즉시 병원"], ()),
@@ -138,7 +144,7 @@ EASY: dict[str, list[tuple]] = {
          ["5개월에도 뒤집지 못한다", "6개월까지 소리 내어 웃거나"], ()),
         (8, 12, "기지 않거나, 한쪽 팔다리를 끌며 기면 의사와 상담해요.", ["기지 않는다", "한쪽 팔다리를 잘 사용하지 않고 끌면서"], ()),
         (12, 24, "18개월까지 걷지 못하거나 단어를 15개도 말하지 못하면 의사와 상담해요.",
-         ["18개월이 될 때까지 걷지 못한다", "최소한 15개의 단어"], ()),
+         ["18개월이 될 때까지 걷지 못한다", "최소한 15개의 단어"], ("말을못", "말못", "말을안", "말이늦", "말이느", "단어", "못걸", "걷지못", "안걸")),
         (0, 4, "큰 소리에 반응이 없거나, 3개월에 고개를 잘 못 가누면 의사와 상담해요.", ["큰 소리에 반응이 없다", "3개월에 머리를 잘 가누지 못한다"], ()),
         (24, 36, "자주 넘어지고 계단을 힘들어하거나, 짧은 말로도 소통하지 못하면 의사와 상담해요.",
          ["자주 넘어지고, 층계를 잘 오르내리지 못하고", "짧은 구문을 사용하는 의사소통을 못한다"], ()),
@@ -273,7 +279,7 @@ def lines_for(key: str, months: int | None, asked: str | None = None, limit: int
     if months is None:
         urgent = lambda r: any(w in r[2] for w in ("응급", "119"))
         inwin = lambda r: (r[0] == 0 and r[1] is None) or urgent(r)
-        if key not in ("choking", "febrile_seizure", "poison"):
+        if key not in ("choking", "febrile_seizure", "poison", "swallow"):
             allrows = sorted(allrows, key=lambda r: not urgent(r))
     else:
         inwin = lambda r: r[0] <= months and (r[1] is None or months < r[1])
@@ -285,11 +291,14 @@ def lines_for(key: str, months: int | None, asked: str | None = None, limit: int
     rest = [r for r in rows if r not in hit and not r[4]]
     tail = [r for r in rows if r not in hit and r not in rest]
     ordered = hit + rest + tail
-    if key in ("choking", "febrile_seizure", "poison"):       # 응급처치 순서는 바꾸거나 자르지 않는다
+    if key in ("choking", "febrile_seizure", "poison", "swallow"):       # 응급처치 순서는 바꾸거나 자르지 않는다
         return [r[2] for r in rows]
     if months is None and len(ordered) < 3 and key != "development":            # 나이 모름인데 줄이 너무 적으면 나머지를 원래 순서대로 채운다
         ordered += [r for r in allrows if r not in ordered and "이 시기" not in r[2]][:3 - len(ordered)]
     picked = ordered[:limit]
+    if key == "development" and any(r[4] and r in hit and "상담" in r[2] for r in picked):
+        # 늦다고 걱정하는 부모에게는 '보통 이맘때 하는 것' 줄을 빼고 상담 기준을 먼저(두 줄의 단어 수가 달라 헷갈린다)
+        picked = [r for r in picked if "상담" in r[2] or r[2].startswith("누구든")]
     must = [r for r in rows if "진료" in r[2] and r not in picked]   # 안심시키는 말만 남지 않게: 진료가 필요한 신호 줄은 늘 함께
     if must and any(("집에서" in r[2] or "괜찮" in r[2]) for r in picked):
         picked = picked[:limit - 1] + must[:1] if len(picked) >= limit else picked + must[:1]

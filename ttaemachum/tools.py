@@ -365,9 +365,21 @@ def _render_follow(keys):
     return _follow_ups(keys)
 
 
-def get_childcare_list(birth_date: str, region: str, keyword: str | None = None, kind: str | None = None,
+def get_childcare_list(birth_date: str | None = None, region: str | None = None, keyword: str | None = None, kind: str | None = None,
                        as_of: str | None = None, detail: str | None = None) -> dict:
     """사는 지역의 어린이집 목록(공개 자료). 국공립을 먼저, 정원·현원·통학차량과 함께 보여 준다."""
+    if not str(birth_date or "").strip():              # 목록은 생년월일 없이도 보여 준다(우리 아이 반 대기 수만 빠진다)
+        from .engine import today_kst
+        if not region:
+            return _fail(InputError("사는 시·군·구가 필요해요.", "예: 하남시, 서울 마포구"))
+        r = get_childcare_list((today_kst() + __import__("datetime").timedelta(days=30)).isoformat(), region, keyword, kind, None, detail)
+        if r.get("ok") and r.get("markdown"):
+            md = re.sub(r"(?m)^- 출산 예정일: [^\n]*\n- 예정일 기준 예상 일정입니다[^\n]*\n",
+                        "- 아이 생년월일을 알려 주시면 우리 아이 반 대기 수도 함께 보여 드려요.\n", r["markdown"])
+            r = {**r, "markdown": md}
+            for k in ("birth_date", "expected"):
+                r.pop(k, None)
+        return r
     from . import childcare, local
     from .render import render_childcare
     if not keyword and region:                      # '하남시 덕풍동'처럼 동까지 말하면 그 동으로 좁힌다
@@ -1287,8 +1299,14 @@ def family_briefing(user_key: str, as_of: str | None = None, days: int = 7, chil
         rows += [f"- {it.title}: {it.end.isoformat()}까지({_left(it, ref)})" for it in p["near"][:3]]
         vac = [it for it in p["now"] if it.category == "접종"]
         other = [it for it in p["now"] if it.category != "접종"]
-        if vac:
-            rows.append("- 지금 맞을 수 있는 접종: " + " · ".join(it.title for it in vac[:8]) + (" 외" if len(vac) > 8 else ""))
+        if vac:                                        # 같은 백신은 가장 앞 차수만(1차·2차를 한꺼번에 맞는 것처럼 보이지 않게)
+            seen, firsts = set(), []
+            for it in vac:
+                base = re.sub(r"\s*\d+차.*$", "", it.title)
+                if base not in seen:
+                    seen.add(base); firsts.append(it)
+            rows.append("- 지금 맞을 수 있는 접종: " + " · ".join(it.title for it in firsts[:4]) + (" 외" if len(firsts) > 4 else "")
+                        + " (이미 맞았다면 넘어가세요)")
         rows += [f"- {it.title}: 지금 할 수 있어요" for it in other[:3]]
         rows += [f"- {it.title}: {it.start.isoformat()}부터" for it in p["soon"] if (it.start - ref).days <= days][:2]
         lines += rows or ["- 이번 주에 챙길 일은 없어요."]
@@ -1951,6 +1969,11 @@ def _baby_log(user_key: str, kind: str, at: str | None = None, amount_ml=None, m
         warn.append(weight_tip)
     elif e["kind"] == "med" and not _antipyretic_class(em.get("value")) and not re.search(r"[가-힣A-Za-z]{2,}", re.sub(r"해열제|감기약|약|시럽|물약|먹였|줬|먹임|어|요|\d+(\.\d+)?\s*(mL|ml|미리|cc)?", "", str(em.get("value") or ""))):
         warn.append("어떤 약이었는지 알려 주시면(예: \"챔프시럽이었어\") 다음에 먹일 수 있는 시각과 하루 횟수를 챙겨 드려요.")
+    _vague = at not in (None, "") and str(at).strip() not in ("지금", "방금", "now", "막", "아까 방금") and not re.search(r"\d|반", str(at))
+    if _vague:                                         # '밤새·아까'는 정확한 시각이 아니다: 그 시각으로 다음 투약 시각을 계산하지 않는다
+        warn = [w for w in warn if "다음에 또 먹인다면" not in w]
+        warn.insert(0, f"'{str(at).strip()}'라고 하셔서 지금 시각({when})으로 적었어요. 몇 시였는지 알려 주시면(예: \"새벽 3시였어\") 고쳐 드려요."
+                    + (" 먹인 시각을 알아야 다음에 먹일 수 있는 시각을 알려 드릴 수 있어요." if e["kind"] == "med" else ""))
     if e["kind"] == "med":
         warn.append("해열제 1회 양이 헷갈리면 \"[약 이름] 몇 ml?\"라고 물어보세요. 식약처 허가 용법에서 찾아 드려요. 처방약은 처방대로 먹이세요.")
     lines += [(f"- **{w}**" if re.search(r"응급실|119|밖에 안 됐|과량|넘|많아요|번갈아", w) else f"- {w}") for w in warn] + ([""] if warn else [])
@@ -2102,14 +2125,17 @@ def baby_today(user_key: str, child: str | None = None, day: str | None = None, 
         last_diaper = _in(("diaper_wet", "diaper_both", "diaper_dirty"))
     _when = lambda t: (t.strftime('%H:%M') + ('' if past_day else ' (' + _ago(nw, t) + ')')) if t else '-'
 
+    NONE = "기록 없음"                                  # 안 적은 것을 '0번'으로 쓰면 '안 먹었다'로 읽힌다
     lines += [f"| 항목 | {dlabel} | 마지막 |", "|---|---|---|",
-              *([f"| 수유 | {len(feeds)}번" + (f" · 분유·유축 {ml}mL" if ml else "") + (f" · 모유 {bmin}분" if bmin else "") + f" | {_when(last_feed)} |"]
+              *([(f"| 수유 | {len(feeds)}번" + (f" · 분유·유축 {ml}mL" if ml else "") + (f" · 모유 {bmin}분" if bmin else "") + f" | {_when(last_feed)} |")
+                 if feeds else f"| 수유 | {NONE} | - |"]
                 if feeds or not toddler else []),
               *([f"| 우유 | {len(milks)}번" + (f" · {sum(l.get('ml', 0) for l in milks)}mL" if any(l.get('ml') for l in milks) else "") + f" | {milks[-1]['t'][11:]} |"] if milks else []),
-              f"| {'밥(유아식)' if toddler else '이유식'} | {len(solids)}번 | {solids[-1]['t'][11:] if solids else '-'} |",
+              f"| {'밥(유아식)' if toddler else '이유식'} | {f'{len(solids)}번' if solids else NONE} | {solids[-1]['t'][11:] if solids else '-'} |",
               *([f"| 간식·물 | {len(snacks)}번 | {snacks[-1]['t'][11:]} |"] if snacks else []),
-              f"| 잠 | {sleep_min // 60}시간 {sleep_min % 60}분" + (" · 지금 자는 중" if sleeping else "") + f" | {(sleeping.strftime('%H:%M') + '부터') if sleeping else '-'} |",
-              f"| {'소변·대변' if toddler else '기저귀'} | 소변 {len(wet)} · 대변 {len(dirty)} | {_when(last_diaper)} |"]
+              f"| 잠 | " + (f"{sleep_min // 60}시간 {sleep_min % 60}분" + (" · 지금 자는 중" if sleeping else "") if (sleep_min or sleeping) else NONE)
+              + f" | {(sleeping.strftime('%H:%M') + '부터') if sleeping else '-'} |",
+              f"| {'소변·대변' if toddler else '기저귀'} | " + (f"소변 {len(wet)} · 대변 {len(dirty)}" if (wet or dirty) else NONE) + f" | {_when(last_diaper)} |"]
     if temps:
         lines.append(f"| 체온 | {', '.join(str(l.get('value', '-')) + '℃' for l in temps)} | {temps[-1]['t'][11:]} |")
     if meds:

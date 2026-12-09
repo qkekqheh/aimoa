@@ -35,7 +35,7 @@ def test_age_only(text, want):
     ("get_growth_check", {"sex": "남", "height_cm": 79, "weight_kg": 10.5})])
 def test_month_age_tools_work_with_age_only(tool, args):
     out, err = run_text(tool, {"birth_date": "15개월", "as_of": AS_OF, **args})
-    assert not err and "(생후 15개월 기준으로 계산했어요.)" in out
+    assert not err and "(생후 15개월 기준이에요.)" in out and "15개월 14일" not in out
 
 
 @pytest.mark.parametrize("tool", ["get_due_now", "get_benefit_deadlines", "get_child_schedule"])

@@ -355,7 +355,7 @@ def easy_guide(md: str, key: str, months: int | None, asked: str | None) -> str:
     easy = guide_easy.lines_for(key, months, asked)
     if not easy:
         return md
-    first_aid = key in ("choking", "poison", "burn", "bite", "head", "febrile_seizure")
+    first_aid = key in ("choking", "poison", "burn", "bite", "head", "febrile_seizure", "swallow")
     lines = md.split("\n")
     out, i, placed = [], 0, False
     while i < len(lines) and not lines[i].startswith(("### ", "**먼저")):
@@ -452,7 +452,7 @@ def due_brief(md: str) -> str:
                 i += 1
             if n_past:
                 out += ["### 지난 접종·검진",
-                        f"- 권장 기간이 지난 것이 {n_past}건 있어요. 이미 했다면 \"지금까지 다 맞았어\"라고 한 번만 알려 주세요. 다음부터 빼고 보여 드려요.",
+                        f"- 맞은 접종을 아직 몰라서, 권장 시기가 지난 {n_past}건을 따로 모아 두었어요. 이미 맞았다면 \"지금까지 다 맞았어\"라고 한 번만 알려 주시면 빼고 보여 드려요.",
                         "- 아직이라면 처음부터 다시 맞지 않고 늦어진 차수부터 이어서 맞아요. 목록은 \"자세히 보여 줘\"로 볼 수 있어요."]
             continue
         out.append(l); i += 1
@@ -568,7 +568,7 @@ def _gloss(md: str) -> str:
     return md
 
 
-_EMERGENCY_AID = ("choking", "poison", "burn")   # 물림·머리 부딪힘은 가벼운 경우가 많아, 위험 신호를 말했을 때만 119
+_EMERGENCY_AID = ("choking", "poison", "burn", "swallow")   # 물림·머리 부딪힘은 가벼운 경우가 많아, 위험 신호를 말했을 때만 119
 
 
 def _first_aid_page(lines: list[str], emergency: bool = False) -> bool:
@@ -696,7 +696,7 @@ def _care_net(arguments: dict | None, text: str) -> str:
                "> - 세제·담배·어른 약을 먹었으면 숨쉬기가 괜찮아도 **119**에 전화해 지금 무엇을 해야 하는지 물어보세요. 먹은 물건이나 통을 챙겨 가세요."]
               if _CHEM.search(said) else
               ["> 🚨 **억지로 토하게 하거나 손가락을 넣어 빼내지 마세요**(식도를 다칠 수 있어요). 숨쉬기 힘들어하면 바로 **119**.",
-               "> - 자석·건전지(특히 동전 모양 건전지)는 숨쉬기가 괜찮아도 **바로 병원(응급실)** 으로 가세요. 침을 계속 흘리거나 토하거나 삼키기 힘들어하면 더 서두르세요.",
+               "> - 자석·동전·건전지 같은 물건이면 숨쉬기가 괜찮아도 **바로 병원(응급실)** 으로 가세요. 자석·동전 모양 건전지는 특히 서두르세요.",
                "> - (한국소비자원·공정거래위원회 안전주의보)"])
         box = box + ([""] if box else []) + sw
     if not box:
@@ -756,7 +756,7 @@ def _run_text(tool_name: str, arguments: dict | None, base_url: str | None = Non
             if unk:
                 from . import guide_easy
                 ageless = all(r[0] == 0 and r[1] is None for r in guide_easy.EASY.get(result["topic"], []))
-                ask = "" if ageless or result["topic"] in ("choking", "febrile_seizure", "poison", "burn", "bite", "head") else \
+                ask = "" if ageless or result["topic"] in ("choking", "febrile_seizure", "poison", "burn", "bite", "head", "swallow") else \
                     "- 아이가 몇 개월인지 알려 주시면 그 나이에 맞춰 다시 골라 드려요."   # 응급 상황엔 묻지 않는다
                 md = md.replace("- 개월 수를 모르셔서 모든 시기 내용을 보여 드려요. 몇 개월인지 알려 주시면 그 시기만 골라 드려요.", ask)
                 md = re.sub(r"\n{3,}", "\n\n", md)
@@ -783,10 +783,19 @@ def _run_text(tool_name: str, arguments: dict | None, base_url: str | None = Non
     age = age_only((arguments or {}).get("birth_date"))
     if age:                                          # '15개월'처럼 나이만 들었을 때: 대략 계산했다는 걸 제목 바로 아래에
         shown = f"만 {age[0] // 12}세" if age[1] == "개월" and age[0] >= 24 else f"생후 {age[0]}{age[1]}"
-        note = f"({shown} 기준으로 계산했어요.)"
+        note = f"({shown} 기준이에요.)"
+        # 나이만 들었으면 날짜로 바꾼 '생후 15개월 14일 · 오늘 기준' 줄은 없는 정확도를 보이니 지우고, 이 한 줄만 둔다
+        md = re.sub(r"(?m)^\((생후|만) (?![^\n]*체온)[^\n]*기준[^\n]*\)\n\n?", "", md, count=1)
+        md = re.sub(r"(?m)^\((?:생후|만) [^\n]*기준 · (체온: [^\n)]*)\)$", r"(\1)", md, count=1)
+        md = re.sub(r"(?m)^- 📅 ([^:\n]+): \d{4}-\d\d-\d\d~\d{4}-\d\d-\d\d \([^)]*\)\.",
+                    r"- 📅 이 나이에는 \1 시기예요(정확한 기간은 생년월일을 알려 주시면 계산해 드려요).", md)
         parts = md.split("\n", 1)
         md = parts[0] + "\n\n" + note + ("\n" + parts[1] if len(parts) > 1 else "")
         md = re.sub(r"(?m)^\((\d+개월|\d+일|생후 \d+일) 아(이|기) 기준\)\n\n?", "", md)   # 같은 나이 줄을 두 번 쓰지 않는다
+    _bd = str((arguments or {}).get("birth_date") or "")
+    if not age and (ym := re.fullmatch(r"\s*(\d{4})\s*(?:년|-|\.|/)\s*(\d{1,2})\s*(?:월)?\s*(?:생|에\s*태어났\w*|출생)?\s*", _bd)):
+        md = re.sub(r"(?m)^\((생후|만) [^\n]*기준[^\n]*\)$",
+                    f"({ym.group(1)}년 {int(ym.group(2))}월생 기준이에요. 태어난 날을 알려 주시면 생일이 낀 달까지 정확히 맞춰 드려요.)", md, count=1)
     if result.get("quick_replies") and tool_name == "baby_today":   # 바로가기 안내는 하루 요약에만(기록할 때마다 붙으면 길어진다)
         md = md.rstrip() + "\n\n바로 기록하려면 이렇게만 보내세요: " + " · ".join(f"\"{q}\"" for q in result["quick_replies"][:5]) + "\n"
     if fmt == "text":
