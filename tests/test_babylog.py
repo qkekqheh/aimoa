@@ -597,3 +597,10 @@ def test_vague_time_no_next_dose_and_empty_rows(T):
     assert "'밤새'라고 하셔서" in md and "다음에 또 먹인다면" not in md and "먹인 시각을 알아야" in md
     md = T.baby_today("user-0001", now=NOW)["markdown"]
     assert "기록 없음" in md and "| 0번" not in md and "소변 0 · 대변 0" not in md
+
+
+def test_undo_hint_only_on_first_log(T):
+    T.family_remember("user-0001", birth_date="2026-09-01", consent="예")
+    first = T.baby_log("user-0001", "분유", amount_ml=120, at="07:00", now=NOW)["markdown"]
+    second = T.baby_log("user-0001", "분유", amount_ml=100, at="09:00", now=NOW)["markdown"]
+    assert "방금 거 지워 줘" in first and "방금 거 지워 줘" not in second

@@ -2017,7 +2017,8 @@ def _baby_log(user_key: str, kind: str, at: str | None = None, amount_ml=None, m
         lines += ["- 남아·여아를 알려 주시면 또래와 견준 위치(백분위)도 알려 드려요.", ""]
     n_today = sum(1 for l in kid.get("logs", []) if l["t"][:10] == nw.date().isoformat())
     first_today = n_today <= 1 and not _red          # 새벽 한 손 기록: 안내는 하루 첫 기록에만, 위급할 땐 빼기
-    lines += ["- 잘못 적었으면 \"방금 거 지워 줘\"라고 하세요.", ""]
+    if len(kid.get("logs", [])) <= 1:              # 지우는 법은 맨 처음 기록 한 번만 알려 준다(매번 나오면 거슬림)
+        lines += ["- 잘못 적었으면 \"방금 거 지워 줘\"라고 하세요.", ""]
     if first_today:
         lines += ["### 이어서 물어볼 수 있어요", "- \"오늘 어땠어?\" — 오늘 수유·잠·기저귀를 한눈에 보여 줘요", ""]
     if e["kind"] in ("formula", "breast", "pump", "wake"):
