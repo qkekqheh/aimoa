@@ -760,23 +760,36 @@ def render_local(birth: date, as_of: date, expected: bool, sido: str, sgg: str |
 CLASS_RATIO = {0: 3, 1: 5, 2: 7, 3: 15, 4: 20, 5: 20}   # 보육교사 1명당 영유아 수(영유아보육법 시행규칙 별표 2)
 
 
-def class_room(ag, ca: int) -> tuple[int | None, int | None]:
-    """(어림 반 정원, 어림 빈자리). 반 정보가 없으면 (None, None)."""
+def _num(v) -> int | None:
+    try:
+        return int(str(v).replace(",", ""))
+    except (TypeError, ValueError):
+        return None
+
+
+def class_room(ag, ca: int, total_cap=None, total_cur=None) -> tuple[int | None, int | None]:
+    """(어림 반 정원, 어림 빈자리). 반 정보가 없으면 (None, None).
+    영아혼합반은 여러 나이에 함께 세어지므로, 어린이집 전체 빈자리(정원-현원)보다 많게 말하지 않는다."""
     if not ag or not ag[0]:
         return None, None
     cap = ag[0] * CLASS_RATIO.get(ca, 20)
-    return cap, max(0, cap - (ag[1] or 0))
+    room = max(0, cap - (ag[1] or 0))
+    tc, tu = _num(total_cap), _num(total_cur)
+    if tc is not None and tu is not None:
+        room = min(room, max(0, tc - tu))
+    return cap, room
 
 
-def _age_class_text(ag, ca: int, mixed) -> str:
+def _age_class_text(ag, ca: int, mixed, total_cap=None, total_cur=None) -> str:
     label = f"만{ca}세반"
     if not ag:
         return f"{label}: 정보 없음"
     if not ag[0]:
         return f"{label}: **없음**" + (f" · 이 반 입소대기 {ag[2]}명" if ag[2] else "")
-    cap, room = class_room(ag, ca)
+    cap, room = class_room(ag, ca, total_cap, total_cur)
+    full_total = _num(total_cap) is not None and _num(total_cur) is not None and _num(total_cap) <= _num(total_cur)
     wait = f"이 반 입소대기 {ag[2]}명" if ag[2] is not None else "입소대기 수 미공개"
-    seat = f"자리 약 {room}명" if room else "꽉 참"
+    seat = f"자리 약 {room}명" if room else ("전체 정원이 다 차서 자리 없음" if full_total else "꽉 참")
     return (f"**{label} {ag[0]}개 반 · 정원 약 {cap}명 중 {ag[1] or 0}명 · {seat} · {wait}**"
             + (" (영아혼합반 있음)" if ca <= 2 and mixed else ""))
 
@@ -827,7 +840,7 @@ def render_childcare(birth: date, as_of: date, expected: bool, sido: str, sgg: s
                 if r.get("teachers"):
                     bits.append(f"교사 {r['teachers']}명")
                 if has_age:
-                    bits.insert(0, _age_class_text(ag, ca, r.get("mixed_infant")))
+                    bits.insert(0, _age_class_text(ag, ca, r.get("mixed_infant"), capv, curv))
                 if r.get("bus") == "운영":
                     bits.append("통학차량")
                 link = map_link({**r, "lat": float(r["lat"]), "lon": float(r["lon"])} if _ok_xy(r) else {**r, "lat": None, "lon": None})
@@ -843,9 +856,7 @@ def render_childcare(birth: date, as_of: date, expected: bool, sido: str, sgg: s
                 capv, curv = r.get("capacity", ""), r.get("current", "")
                 cap = (f"{capv}명 중 {curv}명" if capv and curv else f"{capv}명" if capv else "-") + (f" · 교사 {r['teachers']}명" if r.get("teachers") else "")
                 ag = (r.get("by_age") or {}).get(ca)
-                mine = ("-" if not ag else ("반 없음" if not ag[0] else f"{ag[0]}개 반·{ag[1] or 0}명")
-                        + (f" · 대기 {ag[2]}명" if ag and ag[2] is not None else " · 대기 수 미공개")
-                        + (" · 영아혼합반 있음" if ca <= 2 and r.get("mixed_infant") else ""))
+                mine = "-" if not ag else _age_class_text(ag, ca, r.get("mixed_infant"), capv, curv).replace("**", "")
                 cells = [r.get("name", "")] + ([r.get("kind", "") or "-"] if has_kind else []) + [cap] + ([mine] if has_age else []) + ([r.get("bus", "") or "-"] if has_bus else []) \
                     + [r.get("phone", "") or "-", _addr({"address": r.get("address", "")})]
                 lines.append("| " + " | ".join(cells) + " |")

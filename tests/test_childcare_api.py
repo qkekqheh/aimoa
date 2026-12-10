@@ -159,3 +159,10 @@ def test_age_class_room_and_ranking():
     rows = [{"name": "가", "kind": "국공립", "by_age": {1: [1, 5, 9]}}, {"name": "나", "kind": "민간", "by_age": {1: [2, 6, 1]}},
             {"name": "다", "kind": "국공립"}, {"name": "라", "kind": "가정", "by_age": {1: [0, 0, 0]}}]
     assert [r["name"] for r in childcare.rank_for_age(rows, 1)] == ["나", "가", "라", "다"]
+
+
+def test_class_room_never_more_than_center_vacancy():
+    from ttaemachum.render import class_room, _age_class_text
+    assert class_room([4, 8, 3], 1, "20", "20") == (20, 0)
+    assert "전체 정원이 다 차서 자리 없음" in _age_class_text([4, 8, 3], 1, 1, "20", "20")
+    assert class_room([4, 8, 3], 1, "83", "78") == (20, 5)

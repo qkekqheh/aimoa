@@ -346,7 +346,7 @@ def rank_for_age(rows: list[dict], ca: int) -> list[dict]:
     from .render import class_room
     def key(r):
         ag = (r.get("by_age") or {}).get(ca)
-        cap, room = class_room(ag, ca)
+        cap, room = class_room(ag, ca, r.get("capacity"), r.get("current"))
         if cap is None:
             return (2, 0, 0, _type_rank(r.get("kind", "")))
         wait = ag[2] if ag[2] is not None else 999
