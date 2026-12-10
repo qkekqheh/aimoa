@@ -670,9 +670,9 @@ def _clip_summary(text: str, limit: int = 90) -> str:
 
 
 def _service_line(s: dict, short: bool) -> str:
-    if short:
-        return f"- {s['name']}"
-    parts = [f"- **{s['name']}**"]
+    if short:                                   # 이름을 누르면 그 지원의 공식 안내(복지로·정부24) 페이지로 간다
+        return f"- [{s['name']}]({s['link']})" if s.get("link") else f"- {s['name']}"
+    parts = [f"- **[{s['name']}]({s['link']})**" if s.get("link") else f"- **{s['name']}**"]
     if s.get("summary"):
         parts.append(f" — {_clip_summary(s['summary'])}")
     extra = []
@@ -686,8 +686,6 @@ def _service_line(s: dict, short: bool) -> str:
         extra.append(f"문의: {s['dept']}")
     if extra:
         parts.append(f" ({' · '.join(extra)})")
-    if s.get("link"):
-        parts.append(f" [자세히]({s['link']})")
     return "".join(parts)
 
 
@@ -759,6 +757,30 @@ def render_local(birth: date, as_of: date, expected: bool, sido: str, sgg: str |
     return "\n".join(lines)
 
 
+CLASS_RATIO = {0: 3, 1: 5, 2: 7, 3: 15, 4: 20, 5: 20}   # 보육교사 1명당 영유아 수(영유아보육법 시행규칙 별표 2)
+
+
+def class_room(ag, ca: int) -> tuple[int | None, int | None]:
+    """(어림 반 정원, 어림 빈자리). 반 정보가 없으면 (None, None)."""
+    if not ag or not ag[0]:
+        return None, None
+    cap = ag[0] * CLASS_RATIO.get(ca, 20)
+    return cap, max(0, cap - (ag[1] or 0))
+
+
+def _age_class_text(ag, ca: int, mixed) -> str:
+    label = f"만{ca}세반"
+    if not ag:
+        return f"{label}: 정보 없음"
+    if not ag[0]:
+        return f"{label}: **없음**" + (f" · 대기 {ag[2]}명" if ag[2] else "")
+    cap, room = class_room(ag, ca)
+    wait = f"대기 {ag[2]}명" if ag[2] is not None else "대기 수 미공개"
+    seat = f"자리 약 {room}명" if room else "꽉 참"
+    return (f"**{label} {ag[0]}개 반 · 정원 약 {cap}명 중 {ag[1] or 0}명 · {seat} · {wait}**"
+            + (" (영아혼합반 있음)" if ca <= 2 and mixed else ""))
+
+
 def render_childcare(birth: date, as_of: date, expected: bool, sido: str, sgg: str | None, keyword: str | None,
                      kind: str | None, rows: list[dict], data_date: str | None, cards: bool = False) -> str:
     from .childcare import CARD_LIMIT, LIST_LIMIT, WAITLIST_GUIDE
@@ -801,13 +823,11 @@ def render_childcare(birth: date, as_of: date, expected: bool, sido: str, sgg: s
             for r in shown:
                 capv, curv = r.get("capacity", ""), r.get("current", "")
                 ag = (r.get("by_age") or {}).get(ca) if has_age else None
-                bits = [f"{capv}명 중 {curv}명 다녀요" if capv and curv else (f"정원 {capv}명" if capv else "")]
+                bits = [f"전체 {capv}명 중 {curv}명 다녀요" if capv and curv else (f"전체 정원 {capv}명" if capv else "")]
                 if r.get("teachers"):
                     bits.append(f"교사 {r['teachers']}명")
                 if has_age:
-                    bits.append((f"우리 아이 반: " + ("없음" if ag and not ag[0] else f"{ag[0]}개 반·{ag[1] or 0}명" if ag else "정보 없음"))
-                                + (f" · **대기 {ag[2]}명**" if ag and ag[2] is not None else " · 대기 수 미공개")
-                                + (" (영아혼합반 있음)" if ca <= 2 and r.get("mixed_infant") else ""))
+                    bits.insert(0, _age_class_text(ag, ca, r.get("mixed_infant")))
                 if r.get("bus") == "운영":
                     bits.append("통학차량")
                 link = map_link({**r, "lat": float(r["lat"]), "lon": float(r["lon"])} if _ok_xy(r) else {**r, "lat": None, "lon": None})
@@ -815,7 +835,8 @@ def render_childcare(birth: date, as_of: date, expected: bool, sido: str, sgg: s
                           + (f" · [길찾기]({link})" if link else ""),
                           "- " + " · ".join(b for b in bits if b), ""]
             if has_age:
-                lines += [f"- 우리 아이 반은 {ca_label}이에요(태어난 해 기준, 보육사업안내). '대기 수 미공개'인 곳은 전화로 물어보세요.", ""]
+                lines += [f"- 우리 아이 반은 {ca_label}이에요(태어난 해 기준, 보육사업안내). 반·아이·대기 수는 지금 기준이에요(어린이집정보공개포털).",
+                          f"- 반 정원은 교사 1명당 아이 수(만0세 3명, 만1세 5명, 만2세 7명, 만3세 15명, 만4·5세 20명, 영유아보육법 시행규칙)로 어림한 값이라 실제와 조금 다를 수 있어요. 빈자리는 전화로 확인하세요.", ""]
         else:
             lines += ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
             for r in shown:
@@ -830,7 +851,7 @@ def render_childcare(birth: date, as_of: date, expected: bool, sido: str, sgg: s
                 lines.append("| " + " | ".join(cells) + " |")
             lines.append("")
         if len(rows) > len(shown):
-            lines += [f"{len(rows)}곳 가운데 {len(shown)}곳만 보였어요(국공립 먼저). 동 이름(예: \"○○동 어린이집\")을 알려 주시면 좁혀 드리고, "
+            lines += [f"{len(rows)}곳 가운데 {len(shown)}곳만 보였어요(" + ("우리 아이 반 자리가 있는 곳 먼저" if has_age else "국공립 먼저") + "). 동 이름(예: \"○○동 어린이집\")을 알려 주시면 좁혀 드리고, "
                       + ("표로 더 보려면 \"자세히 보여 줘\"라고 하세요." if cards else "어린이집 이름으로도 찾을 수 있어요."), ""]
         if has_age and not cards:
             lines += [f"반 나이는 태어난 해로 정해요(보육사업안내: 같은 해 출생을 한 반으로). '대기'는 그 나이 입소대기 아동 수예요(어린이집정보공개포털). 우리 아이 순번은 아이사랑 로그인 → 어린이집 → 등록대기 → 등록대기 신청현황(앱: 등록대기 신청현황)에서 봐요. 3월 입소는 '신학기 순번'을 보세요.", ""]

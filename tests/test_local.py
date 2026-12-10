@@ -90,7 +90,7 @@ class ToolTest(LocalBase):
 
     def test_short(self):
         r = tools.get_local_benefits("2025-06-15", "중랑구", as_of="2026-12-15", detail="short")
-        self.assertIn("- 중랑 시험 출산지원금\n", r["markdown"])
+        self.assertIn("- [중랑 시험 출산지원금](https://example.test/5)\n", r["markdown"])
         self.assertNotIn("[자세히]", r["markdown"])
 
     def test_same_every_time(self):

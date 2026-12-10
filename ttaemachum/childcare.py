@@ -305,7 +305,7 @@ def _detail_one(code: str, stcode: str, sido: str, sgg: str | None, timeout: flo
     return None
 
 
-def enrich(rows: list[dict], sido: str, sgg: str | None, timeout: float = 2.5) -> list[dict]:
+def enrich(rows: list[dict], sido: str, sgg: str | None, timeout: float = 2.5, limit: int = LIST_LIMIT, budget: float | None = None) -> list[dict]:
     """보여 줄 어린이집만 '어린이집별 기본정보 조회'(cpmsapi030)로 유형·정원·현원·교사 수·반별 인원을 채운다(운영키 필요).
     여러 곳을 동시에 묻고, 전체 DETAIL_BUDGET초가 지나면 받은 것까지만 쓴다(늦게 온 곳은 목록 정보로 보여 준다).
     한 번 받은 상세는 하루 동안 기억한다."""
@@ -313,11 +313,11 @@ def enrich(rows: list[dict], sido: str, sgg: str | None, timeout: float = 2.5) -
     code = sgg_code(sido, sgg)
     if not code or not os.environ.get("CHILDCARE_BASIC_KEY"):
         return rows
-    todo = [r for r in rows[:LIST_LIMIT] if not r.get("_detail") and r.get("code")]
+    todo = [r for r in rows[:limit] if not r.get("_detail") and r.get("code")]
     if todo:
         pool = ThreadPoolExecutor(max_workers=min(8, len(todo)))
         futs = {pool.submit(_detail_one, code, r["code"], sido, sgg, timeout): r for r in todo}
-        done, _ = wait(futs, timeout=DETAIL_BUDGET)
+        done, _ = wait(futs, timeout=budget or DETAIL_BUDGET)
         pool.shutdown(wait=False, cancel_futures=True)
         for f in done:
             r, info = futs[f], f.result()
@@ -336,6 +336,24 @@ def live_data(sido: str, sgg: str | None) -> dict | None:
         return None
     import time
     return {"centers": rows, "data_date": "실시간(어린이집정보공개포털 " + __import__("ttaemachum.dates", fromlist=["x"]).kst_str() + ")"}
+
+
+AGE_LIMIT = 40                                       # 생년월일을 알면 이만큼 상세를 받아 '우리 아이 반 자리'로 다시 줄 세운다
+
+
+def rank_for_age(rows: list[dict], ca: int) -> list[dict]:
+    """상세(반별 인원)를 받은 곳 가운데 우리 아이 반이 있는 곳을 앞으로: 어림 빈자리 많은 순, 대기 적은 순, 국공립 먼저."""
+    from .render import class_room
+    def key(r):
+        ag = (r.get("by_age") or {}).get(ca)
+        cap, room = class_room(ag, ca)
+        if cap is None:
+            return (2, 0, 0, _type_rank(r.get("kind", "")))
+        wait = ag[2] if ag[2] is not None else 999
+        return (0 if room else 1, -room, wait, _type_rank(r.get("kind", "")))
+    known = [r for r in rows if r.get("by_age")]
+    rest = [r for r in rows if not r.get("by_age")]
+    return sorted(known, key=key) + rest
 
 
 def class_age(birth, as_of) -> tuple[int, int, str]:

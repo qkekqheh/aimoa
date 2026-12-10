@@ -125,7 +125,7 @@ def test_mobile_cards_by_default_and_waitlist_note(monkeypatch):
     monkeypatch.setattr(urllib.request, "urlopen", lambda url, timeout=0: _Resp(lst if "cpmsapi021" in str(url) else real.read_bytes()))
     md = tools.get_childcare_list("2025-06-15", "하남시", as_of="2026-12-01")["markdown"]
     assert "| 어린이집 |" not in md and "**숲속에어린이집** (민간)" in md
-    assert "39명 중 24명 다녀요" in md and "우리 아이 반: 1개 반·5명 · 대기 수 미공개" in md and "[길찾기](" in md
+    assert "전체 39명 중 24명 다녀요" in md and "만1세반 1개 반 · 정원 약 5명 중 5명 · 꽉 참 · 대기 수 미공개" in md and "[길찾기](" in md
     full = tools.get_childcare_list("2025-06-15", "하남시", as_of="2026-12-01", detail="full")["markdown"]
     assert "| 어린이집 |" in full
     childcare._live.clear()
@@ -148,3 +148,14 @@ def test_detail_lookup_is_parallel_and_capped(monkeypatch):
     childcare.enrich(rows, "경기도", "하남시")
     assert time.time() - s < childcare.DETAIL_BUDGET + 0.8          # 20곳 × 1초를 차례로 묻지 않는다
     childcare._live.clear(); childcare._detail_cache.clear()
+
+
+def test_age_class_room_and_ranking():
+    from ttaemachum import childcare
+    from ttaemachum.render import class_room, _age_class_text
+    assert class_room([2, 7, 3], 1) == (10, 3)
+    assert "자리 약 3명 · 대기 3명" in _age_class_text([2, 7, 3], 1, 0)
+    assert "꽉 참" in _age_class_text([1, 5, 0], 1, 0)
+    rows = [{"name": "가", "kind": "국공립", "by_age": {1: [1, 5, 9]}}, {"name": "나", "kind": "민간", "by_age": {1: [2, 6, 1]}},
+            {"name": "다", "kind": "국공립"}, {"name": "라", "kind": "가정", "by_age": {1: [0, 0, 0]}}]
+    assert [r["name"] for r in childcare.rank_for_age(rows, 1)] == ["나", "가", "라", "다"]
