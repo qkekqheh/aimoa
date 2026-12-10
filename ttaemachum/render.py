@@ -773,9 +773,9 @@ def _age_class_text(ag, ca: int, mixed) -> str:
     if not ag:
         return f"{label}: 정보 없음"
     if not ag[0]:
-        return f"{label}: **없음**" + (f" · 대기 {ag[2]}명" if ag[2] else "")
+        return f"{label}: **없음**" + (f" · 이 반 입소대기 {ag[2]}명" if ag[2] else "")
     cap, room = class_room(ag, ca)
-    wait = f"대기 {ag[2]}명" if ag[2] is not None else "대기 수 미공개"
+    wait = f"이 반 입소대기 {ag[2]}명" if ag[2] is not None else "입소대기 수 미공개"
     seat = f"자리 약 {room}명" if room else "꽉 참"
     return (f"**{label} {ag[0]}개 반 · 정원 약 {cap}명 중 {ag[1] or 0}명 · {seat} · {wait}**"
             + (" (영아혼합반 있음)" if ca <= 2 and mixed else ""))
@@ -835,7 +835,7 @@ def render_childcare(birth: date, as_of: date, expected: bool, sido: str, sgg: s
                           + (f" · [길찾기]({link})" if link else ""),
                           "- " + " · ".join(b for b in bits if b), ""]
             if has_age:
-                lines += [f"- 우리 아이 반은 {ca_label}이에요(태어난 해 기준, 보육사업안내). 반·아이·대기 수는 지금 기준이에요(어린이집정보공개포털).",
+                lines += [f"- 우리 아이 반은 {ca_label}이에요(태어난 해 기준, 보육사업안내). 반·아이 수와 '이 반 입소대기'(그 나이 반에 들어가려고 기다리는 아이 수)는 지금 기준이에요(어린이집정보공개포털).",
                           f"- 반 정원은 교사 1명당 아이 수(만0세 3명, 만1세 5명, 만2세 7명, 만3세 15명, 만4·5세 20명, 영유아보육법 시행규칙)로 어림한 값이라 실제와 조금 다를 수 있어요. 빈자리는 전화로 확인하세요.", ""]
         else:
             lines += ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
@@ -857,7 +857,7 @@ def render_childcare(birth: date, as_of: date, expected: bool, sido: str, sgg: s
             lines += [f"반 나이는 태어난 해로 정해요(보육사업안내: 같은 해 출생을 한 반으로). '대기'는 그 나이 입소대기 아동 수예요(어린이집정보공개포털). 우리 아이 순번은 아이사랑 로그인 → 어린이집 → 등록대기 → 등록대기 신청현황(앱: 등록대기 신청현황)에서 봐요. 3월 입소는 '신학기 순번'을 보세요.", ""]
         lines += [("현원이 정원보다 적어도 반(나이)별로 자리가 다를 수 있습니다. " if any(r.get("current") for r in shown) else "")
                   + "빈자리는 어린이집에 직접 물어보세요.", ""]
-    lines += ["### 입소 대기", f"- {WAITLIST_GUIDE}", ""]
+    lines += ["- 내 아이가 몇 번째인지(순번)는 아이사랑 로그인 → 어린이집 → 등록대기 → 등록대기 신청현황에서 봐요. 대기 신청은 유보통합포털이나 아이사랑에서 해요.", ""]
     lines += _follow_ups(["childcare_kind", "local", "due"])
     lines += ["**근거**", f"- 전국어린이집표준데이터(한국사회보장정보원, 어린이집정보공개포털), {data_date or '날짜 모름'} 내려받음"]
     return "\n".join(lines)
