@@ -84,3 +84,21 @@ def test_vague_time_logs_now():
     from ttaemachum.tools import _log_time
     now = datetime(2026, 12, 9, 0, 5)
     assert _log_time("밤새", now) == now and _log_time("아까", now) == now
+
+
+def test_month_only_birth_uses_first_day_with_note():
+    from ttaemachum.dispatch import run_text
+    out, err = run_text("get_due_now", {"birth_date": "2025년 6월생", "as_of": "2026-12-11"})
+    assert not err and "2025년 6월 1일생**으로 계산했어요" in out and "며칠생인지 알려 주시면" in out
+    out2, err2 = run_text("family_remember", {"birth_date": "2025년 6월", "consent": "예"})
+    assert "1일생**으로 계산" not in out2          # 아이를 기억할 때는 정확한 날짜를 다시 묻는다
+
+
+def test_local_core_is_one_line():
+    from ttaemachum.render import render_local
+    core = [{"id": "parent_pay_0", "kind": "period", "status": "지금", "title": "부모급여 월 100만원", "start": "2026-12-01", "end": "2027-11-30", "when": ""},
+            {"id": "first_meet", "kind": "deadline", "status": "지금", "title": "첫만남이용권 200만원(첫째) 사용 기한", "end": "2028-11-30", "days": 720}]
+    from datetime import date
+    md = render_local(date(2026, 12, 1), date(2026, 12, 11), False, "서울특별시", "중랑구", [], None,
+                      {"sgg": [], "sido": [], "national": []}, "2026-12-01", short=True, core=core)
+    assert "- 부모급여 월 100만원(지금 받는 중) · 첫만남이용권 200만원(첫째, 2028-11-30까지 사용)" in md

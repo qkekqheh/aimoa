@@ -766,13 +766,20 @@ def render_local(birth: date, as_of: date, expected: bool, sido: str, sgg: str |
                 left = "오늘까지" if c["days"] == 0 else f"{c['days']}일 남음"
                 lines.append(f"- ⚠️ **{c['title']}**: {c['end']}까지({left}). 이날까지 신청해야 태어난 달 치부터 받습니다.")
         core = [c for c in core if c["id"] != "retro_apply"]
+        bits = []                                   # 한 줄로: 지원금 기한 답과 함께 나와도 같은 목록이 두 번 길게 보이지 않게
         for c in core:
-            if c["kind"] == "period" and c["status"] == "지금":       # 읽기 쉽게: 지금 받는지와 언제까지인지만
-                lines.append(f"- **{c['title']}** — 지금 받는 기간 ({c['end'][:7]}까지)")
+            name = c["title"].replace(" 사용 기한", "")
+            if c["kind"] == "period" and c["status"] == "지금":
+                bits.append(f"{name}(지금 받는 중)")
+            elif c["kind"] == "period" and c["status"] == "예정":
+                bits.append(f"{name}({c['start'][:7]}부터)")
             elif c["kind"] == "period":
-                lines.append(f"- **{c['title']}** — {c['start'][:7]}부터 ({c['when']})")
+                continue
             else:
-                lines.append(f"- **{c['title']}** — {c['end']}까지")
+                bits.append(f"{name[:-1]}, {c['end']}까지 사용)" if name.endswith(")") else f"{name}({c['end']}까지 사용)")
+        if bits:
+            lines.append("- " + " · ".join(bits))
+        lines.append("- 기한·금액 자세히는 \"지원금 기한 알려 줘\"")
         newborn = expected or (as_of - birth).days < 60
         lines += ["- 신청: 주민센터 또는 복지로·정부24" + ("('출생신고 어떻게 해?'로 신청 방법을 볼 수 있어요)" if newborn else ""), ""]
     sections = ([(f"📍 {sgg} 지원", groups["sgg"])] if sgg else []) + \

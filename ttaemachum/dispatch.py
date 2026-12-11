@@ -704,12 +704,38 @@ def _care_net(arguments: dict | None, text: str) -> str:
     return "\n".join(l for l in box) + "\n\n" + text
 
 
+_MONTH_ONLY = re.compile(r"\s*(?:(\d{4})|(\d{2}))\s*(?:년|-|\.|/)\s*(\d{1,2})\s*(?:월)?\s*(?:생|에\s*태어났\w*|출생)?\s*")
+_MONTH_ONLY_TOOLS = {"get_due_now", "get_child_schedule", "get_benefit_deadlines", "get_local_benefits", "get_childcare_list",
+                     "get_kindergarten", "get_briefing", "get_parent_pay", "get_how_to", "get_idolbom", "export_calendar"}
+
+
+def _month_only(tool_name: str, arguments) -> tuple[int, int] | None:
+    """기한 도구에 '2025년 6월생'처럼 연·월만 왔으면 (연, 월). 아이를 기억하는 도구(family_remember)는 정확한 날짜를 다시 묻는다."""
+    if tool_name not in _MONTH_ONLY_TOOLS or not isinstance(arguments, dict):
+        return None
+    m = _MONTH_ONLY.fullmatch(str(arguments.get("birth_date") or ""))
+    if not m or not 1 <= int(m.group(3)) <= 12:
+        return None
+    y = int(m.group(1) or ("20" + m.group(2)))
+    return (y, int(m.group(3))) if 1990 <= y <= 2100 else None
+
+
 def run_text(tool_name: str, arguments: dict | None, base_url: str | None = None) -> tuple[str, bool]:
     """도구를 실행해 (글, 오류 여부)를 돌려준다. format 인자에 따라 글의 모양이 달라진다."""
     from .safety_text import clean, clean_input
     if isinstance(arguments, dict):                  # 이용자 입력의 지시처럼 보이는 문구는 도구가 쓰기 전에 지운다
         arguments = {k: clean_input(v) for k, v in arguments.items()}
+    month_only = _month_only(tool_name, arguments)
+    if month_only:                                   # '2025년 6월생': 그 달 1일로 계산하고(기한이 늦게 보이지 않게) 맨 위에 알린다
+        arguments = {**arguments, "birth_date": f"{month_only[0]:04d}-{month_only[1]:02d}-01"}
     text, err = _run_text(tool_name, arguments, base_url)
+    if month_only and not err:
+        y, m = month_only
+        note = (f"> 📅 며칠생인지 몰라 **{y}년 {m}월 1일생**으로 계산했어요. 기한은 실제보다 며칠 이르게 보일 수 있어요(넉넉히 챙기도록). "
+                f"접종은 병원 예진 때 생년월일로 다시 확인해요. 며칠생인지 알려 주시면 정확히 다시 계산해 드려요.")
+        lines = text.split("\n")
+        at = 1 if lines and lines[0].startswith("#") else 0
+        text = "\n".join(lines[:at] + ["", note, ""] + lines[at:]).replace("\n\n\n", "\n\n")
     fmt = str((arguments or {}).get("format") or DEFAULT_FORMAT).lower()
     if fmt in ("json", "ics"):
         return clean(text), err
