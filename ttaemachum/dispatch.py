@@ -731,11 +731,9 @@ def run_text(tool_name: str, arguments: dict | None, base_url: str | None = None
     text, err = _run_text(tool_name, arguments, base_url)
     if month_only and not err:
         y, m = month_only
-        note = (f"> 📅 며칠생인지 몰라 **{y}년 {m}월 1일생**으로 계산했어요. 기한은 실제보다 며칠 이르게 보일 수 있어요(넉넉히 챙기도록). "
+        note = (f"📅 며칠생인지 몰라 **{y}년 {m}월 1일생**으로 계산했어요. 기한은 실제보다 며칠 이르게 보일 수 있고(넉넉히 챙기도록), "
                 f"접종은 병원 예진 때 생년월일로 다시 확인해요. 며칠생인지 알려 주시면 정확히 다시 계산해 드려요.")
-        lines = text.split("\n")
-        at = 1 if lines and lines[0].startswith("#") else 0
-        text = "\n".join(lines[:at] + ["", note, ""] + lines[at:]).replace("\n\n\n", "\n\n")
+        text = note + "\n\n" + text.lstrip("\n")   # 맨 첫 줄에 한 번만(모델이 같은 말을 되풀이하지 않게)
     fmt = str((arguments or {}).get("format") or DEFAULT_FORMAT).lower()
     if fmt in ("json", "ics"):
         return clean(text), err
