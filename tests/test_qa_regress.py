@@ -91,7 +91,7 @@ class QARegress2(unittest.TestCase):
         for line in r["markdown"].splitlines():
             if line.startswith("- **") and "—" in line and "누구나" not in line and "만원" not in line:
                 self.assertIn("출산", line.split("—")[0])
-        self.assertIn("누구나 받는 것", r["markdown"])
+        self.assertIn("누구나 받는 기본 지원", r["markdown"])
 
     def test_holiday_open_clinic_and_closing_soon_last(self):
         r = t.get_night_care(region="하남시", as_of="2026-12-25", at="14:00", detail="full")

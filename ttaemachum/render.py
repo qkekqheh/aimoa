@@ -239,6 +239,51 @@ def _benefit_table(items: list[Item], as_of: date) -> list[str]:
     return out
 
 
+_BENEFIT_GROUPS = (
+    ("📝 해야 할 일 (기한 안에 신청)", ("birth_report", "retro_apply")),
+    ("💰 매달 받는 돈", ("parent_pay_0", "parent_pay_1", "child_allowance")),
+    ("🎫 한 번 받는 것", ("first_meet",)),
+)
+
+
+def _benefit_line(it: Item, as_of: date) -> str:
+    state, days = it.status(as_of)
+    title = "아동수당·부모급여 신청" if it.id == "retro_apply" else it.title.replace(" 사용 기한", "")
+    if it.kind == "deadline":
+        if state == "지남":
+            when = f"{it.end.isoformat()}에 기한 지남"
+        else:
+            verb = "까지 사용" if it.id == "first_meet" else "까지"
+            when = f"{it.end.isoformat()}{verb} ({'오늘까지' if days == 0 else f'{days}일 남음'})"
+        why = {"birth_report": "출생 후 1개월 이내",
+               "retro_apply": "이날까지 신청해야 태어난 달 치부터 받아요"}.get(it.id, it.label or "")
+    else:
+        end = f"{it.end.strftime('%Y-%m')}분까지" if it.id == "child_allowance" else f"{it.end.strftime('%Y-%m')}까지"
+        when = {"지금": f"지금 받는 중 ({end})", "예정": f"{it.start.strftime('%Y-%m')}부터 ({end})",
+                "지남": f"끝남 ({end})"}[state]
+        why = {"parent_pay_0": "0~11개월", "parent_pay_1": "12~23개월"}.get(it.id, "")
+    return f"- **{title}** — {when}" + (f" · {why}" if why else "")
+
+
+def _benefit_groups(items: list[Item], as_of: date) -> list[str]:
+    """표 대신 큰 갈래(해야 할 일 / 매달 받는 돈 / 한 번 받는 것)로 나눈다. 휴대폰에서 표가 깨지지 않게."""
+    if not items:
+        return ["이 생년월일에 해당하는 전국 공통 항목이 없습니다."]
+    out: list[str] = []
+    used: set[str] = set()
+    for head, ids in _BENEFIT_GROUPS:
+        rows = [it for it in items if it.id in ids]
+        if rows:
+            out += [f"### {head}", *[_benefit_line(it, as_of) for it in rows], ""]
+            used |= {it.id for it in rows}
+    rest = [it for it in items if it.id not in used]
+    if rest:
+        out += ["### 그 밖의 기한", *[_benefit_line(it, as_of) for it in rest], ""]
+    while out and out[-1] == "":
+        out.pop()
+    return out
+
+
 def _benefit_footer(birth: date, items: list[Item]) -> list[str]:
     out = [f"- {n}" for n in _collect_notes(items)]
     if not any(i.id == "parent_pay_0" for i in items):
@@ -617,7 +662,9 @@ def render_benefits(birth: date, as_of: date, expected: bool, items: list[Item],
     out: list[str] = ["## 출생신고와 지원금 기한", *_header(birth, as_of, expected),
                       f"- 출생 순위: {order_text}", "",
                       *([f"**⚠️ 지금 바로**: {' '.join(alert)}", ""] if alert else []),
-                      *_benefit_table(items, as_of), "", *_benefit_footer(birth, items), "",
+                      *_benefit_groups(items, as_of), "",
+                      "### 🏢 어디서 신청해요", f"- **어디서**: {rules.WHERE['지원금']}", "",
+                      "### 알아둘 점", *[l.replace("표의 날짜", "위 날짜").replace("이 표에 없습니다", "여기에 없습니다") for l in _benefit_footer(birth, items) if not l.startswith("- 어디서")], "",
                       *_follow_ups(["howto_birth", "local", "calendar"] if (as_of - birth).days < 60 else ["local", "due", "calendar"])]
     src: list[str] = []
     for it in items:
@@ -711,7 +758,7 @@ def render_local(birth: date, as_of: date, expected: bool, sido: str, sgg: str |
     lines.append(f"**한눈에**: {' · '.join(counts)}. 금액과 조건은 서비스마다 달라요. 자세한 내용은 '자세히 보여 줘'나 주민센터에서 확인하세요.")
     lines.append("")
     if core:
-        lines.append("### 누구나 받는 것 (전국 공통, 이 아이 기준)")
+        lines.append("### ✅ 누구나 받는 기본 지원 (전국 공통, 이 아이 기준)")
         for c in [c for c in core if c["id"] == "retro_apply"]:
             if c["status"] == "지남":
                 lines.append(f"- ⚠️ **{c['title']}**: {c['end']}에 지났습니다({c['days']}일 전). 아직 신청하지 않았다면 오늘 바로 신청하세요. 신청한 달 치부터 받습니다.")
@@ -728,12 +775,12 @@ def render_local(birth: date, as_of: date, expected: bool, sido: str, sgg: str |
                 lines.append(f"- **{c['title']}** — {c['end']}까지")
         newborn = expected or (as_of - birth).days < 60
         lines += ["- 신청: 주민센터 또는 복지로·정부24" + ("('출생신고 어떻게 해?'로 신청 방법을 볼 수 있어요)" if newborn else ""), ""]
-    sections = ([(f"{sgg} 지원", groups["sgg"])] if sgg else []) + \
-               [(f"{sido} 지원", groups["sido"]), ("국가 지원", groups["national"])]
+    sections = ([(f"📍 {sgg} 지원", groups["sgg"])] if sgg else []) + \
+               [(f"🏙️ {sido} 지원", groups["sido"]), ("🏛️ 국가 지원", groups["national"])]
     for title, items in sections:
         general = [x for x in items if not _CONDITIONAL.search(x.get("name", ""))]     # 대부분의 가정이 받을 수 있는 것을 먼저
         special = [x for x in items if x not in general]
-        limit = SECTION_LIMIT if (not short or title.startswith(sgg or "\x00")) else 3
+        limit = SECTION_LIMIT if (not short or title.startswith(f"📍 {sgg}" if sgg else "\x00")) else 3
         lines.append(f"### {title} ({len(items)}건)")
         if general:
             lines += [_service_line(s, short) for s in general[:limit]]
@@ -1587,26 +1634,36 @@ def render_night_brief(region, place, rows, data, urgent, see, open_rows, known,
     if (open_rows or night_er) and not urgent:   # 답 먼저: "어디 가요?"에는 문 연 곳부터, 바로 아래 119 신호
         where = " ".join(x for x in (place or ()) if x)
         if open_rows:
-            lines += [f"**지금 문 연 곳** ({where}{', ' + location if location else ''}, {when or ''} 기준)"]
-            lines += [_place_line(r, ("소아과 전문의" if r.get("tier") == 0 else TIERS[r["tier"]].split("(")[0]) if "tier" in r else None) for r in open_rows[:3]]
+            lines += [f"**지금 문 연 곳** ({where}{', ' + location if location else ''}, {when or ''} 기준)", ""]
+            # 큰 갈래로: 의원(가벼운 증상 먼저) → 병원 → 응급실 → 약국
+            clinics = [r for r in open_rows if r.get("tier", 1) <= 1][:2]
+            hosps = [r for r in open_rows if r.get("tier", 1) >= 2][:2]
+            if clinics:
+                lines += ["### 🩺 의원 (소아과·동네 의원, 가벼운 증상은 여기 먼저)",
+                          *[_place_line(r, "소아과 전문의" if r.get("tier") == 0 else "소아 진료") for r in clinics], ""]
+            if hosps:
+                lines += ["### 🏥 병원 (입원·검사가 되는 곳)",
+                          *[_place_line(r, "종합병원" if r.get("tier") == 3 else None) for r in hosps], ""]
         else:
-            lines += [f"**지금 갈 수 있는 곳: 응급실** ({where}{', ' + location if location else ''}, {when or ''} 기준 · 지금 진료하는 소아과·의원은 자료에 없어요)"]
+            lines += [f"**지금 갈 수 있는 곳: 응급실** ({where}{', ' + location if location else ''}, {when or ''} 기준 · 지금 진료하는 소아과·의원은 자료에 없어요)", ""]
         if ers:
-            lines.append(_place_line(ers[0], "응급실"))
+            lines.append("### 🚑 응급실 (밤·휴일, 급할 때)")
+            lines.append(_place_line(ers[0]))
             if night_er and len(ers) > 1:            # 응급실만 갈 수 있을 때는 한 곳 더(전화가 안 되거나 붐빌 때)
-                lines.append(_place_line(ers[1], "응급실"))
+                lines.append(_place_line(ers[1]))
             blocked = lambda e: any(re.search(r"\[소아청소년과\]\s*진료\s*불가|소아\s*(응급)?\s*진료\s*불가", n) for n in (e.get("kid_notices") or []))
             kid_ok = lambda e: (e.get("beds") or {}).get("kids") is not None and e["beds"]["kids"] > 0 and not blocked(e)
             if not kid_ok(ers[0]):                        # 가장 가까운 곳에 소아 병상이 없으면, 소아 병상이 남은 가까운 응급실도
                 alt = next((e for e in ers[1:] if kid_ok(e)), None)
                 if alt:
-                    lines.append(_place_line(alt, "소아 병상을 따로 둔 응급실"))
+                    lines.append(_place_line(alt, "소아 병상 있음"))
             lines.append("- **소아 병상**은 응급실 안에 아이만 따로 보는 자리예요(주로 큰 병원·소아전문응급의료센터). "
                          "소아 병상 정보가 없는 응급실도 일반 병상에서 아이를 보는 곳이 많아요.")
             lines.append("- 가기 전에 전화로 '지금 아이 진료가 되는지' 먼저 물어보세요. 병상보다 아이를 볼 의료진이 있는지가 중요해요.")
+            lines.append("")
         if pharm:
-            lines.append(_place_line(pharm[0], "문 연 약국"))
-        lines.append("")
+            lines += ["### 💊 약국 (지금 문 연 곳)", *[_place_line(p) for p in pharm[:2]], ""]
+        lines += ["### 📌 함께 알아 둘 것"]
         lines += calm119
         calm119 = []
         lines += ["**의사에게 먼저 묻고 싶다면**: 보건복지부 소아전문상담센터 '아이안심톡'에서 소아·응급 전문 의료진이 24시간 1:1로 답해요(12세 이하). "
@@ -1647,6 +1704,8 @@ def render_night_brief(region, place, rows, data, urgent, see, open_rows, known,
     lines += [("- 응급실 실시간 병상은 응급의료포털 E-Gen(https://www.e-gen.or.kr)에서도 볼 수 있어요. 갈지 판단이 어려우면 119 전화 상담(24시간)." if night_er else
                "- 진료 끝나는 시각보다 **접수가 먼저 마감**되는 곳이 많아요. 가기 전에 전화로 접수 마감 시각을 물어보세요. 실시간 확인은 응급의료포털 E-Gen(https://www.e-gen.or.kr), 갈지 판단이 어려우면 119 전화 상담(24시간)."), ""]
     if (open_rows or night_er) and not urgent:
+        if lines and lines[-1] == "":
+            lines.pop()
         lines += ["- 가 보셨다면 \"○○ 문 닫았어\" / \"진료 받았어\"라고 알려 주세요. 다른 부모님 안내에 반영돼요.", ""]
     lines += calm119
     lines += ["### 이어서 물어볼 수 있어요", "- \"자세히 보여 줘\" — 단계별 병원, 응급실 병상, 약국을 모두 보여 줘요",

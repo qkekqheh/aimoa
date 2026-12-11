@@ -75,7 +75,7 @@ def test_benefit_brief_is_short_and_full_keeps_detail():
     from ttaemachum.dispatch import run_text
     out, _ = run_text("get_benefit_deadlines", {"birth_date": "2026-08-20", "as_of": "2026-12-08"})
     full, _ = run_text("get_benefit_deadlines", {"birth_date": "2026-08-20", "as_of": "2026-12-08", "detail": "full"})
-    assert len(out.splitlines()) <= 22 and "자세히 보여 줘" in out and "매월 25일" not in out
+    assert len(out.splitlines()) <= 30 and "자세히 보여 줘" in out and "### 💰 매달 받는 돈" in out and "매월 25일" not in out
     assert "매월 25일" in full
 
 

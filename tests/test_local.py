@@ -63,8 +63,8 @@ class ToolTest(LocalBase):
         names = [i["name"] for i in r["items"]]
         self.assertEqual(names, ["하남 시험 영유아 장난감 대여", "시험 부모급여"])   # 출산·아동 대상은 빠짐
         md = r["markdown"]
-        self.assertIn("### 하남시 지원 (1건)", md)
-        self.assertIn("### 경기도 지원 (0건)", md)
+        self.assertIn("### 📍 하남시 지원 (1건)", md)
+        self.assertIn("### 🏙️ 경기도 지원 (0건)", md)
         self.assertIn("2026-12-01 기준", md)
         self.assertNotIn("‘", md)
 

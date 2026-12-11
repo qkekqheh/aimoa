@@ -92,7 +92,7 @@ def test_split_incheon_gu_shows_places_instead_of_blocking():
 def test_dawn_with_no_open_clinic_still_shows_er():
     # 새벽 3시: 문 연 의원이 없어도 갈 수 있는 응급실을 꼭 보여 준다(아이모아의 핵심 장면)
     out, err = run_text("get_night_care", {"region": "수원시", "temperature_c": 39.5, "at": "03:10", "as_of": A})
-    assert not err and "**지금 갈 수 있는 곳: 응급실**" in out and "(응급실)" in out
+    assert not err and "**지금 갈 수 있는 곳: 응급실**" in out and "### 🚑 응급실" in out
     assert out.index("지금 갈 수 있는 곳") < out.index("그때 119")
     assert "자료에 없어요. 응급의료포털" not in out
 
