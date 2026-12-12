@@ -304,7 +304,13 @@ def tool_params(tool: dict) -> list[tuple[str, str, str, object]]:
         name, key = (p, p) if isinstance(p, str) else p
         kind, description, default = PARAMS[key]
         out.append((name, kind, description, default))
+    if not any(n == "detail" for n, *_ in out) and tool.get("name") not in _NO_DETAIL:
+        kind, description, default = PARAMS["detail"]   # '자세히 보여 줘'를 모든 도구에서 받게(서버는 이미 full을 처리한다)
+        out.append(("detail", kind, description, default))
     return out
+
+
+_NO_DETAIL = {"family_remember", "family_record", "family_briefing", "family_alerts", "family_show", "baby_today", "get_idolbom", "check_recall", "baby_visit_summary", "baby_growth", "get_med_dose", "family_forget", "family_join", "family_share", "place_report", "baby_undo", "baby_edit", "baby_log"}
 
 
 def input_schema(tool: dict) -> dict:

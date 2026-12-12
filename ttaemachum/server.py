@@ -137,6 +137,7 @@ def get_benefit_deadlines(
     as_of: AsOf = None,
     birth_order: BirthOrder = 1,
     format: Format = None,
+    detail: Detail = None,
 ) -> str:
     return run_text("get_benefit_deadlines", locals(), PUBLIC_BASE_URL)[0]
 
@@ -148,6 +149,7 @@ def get_next_dose(
     first_dose_date: FirstDoseDate,
     as_of: AsOf = None,
     format: Format = None,
+    detail: Detail = None,
 ) -> str:
     return run_text("get_next_dose", locals(), PUBLIC_BASE_URL)[0]
 
@@ -162,6 +164,7 @@ def export_calendar(
     rota_doses: RotaDoses = 0,
     birth_order: BirthOrder = 1,
     format: CalendarFormat = None,
+    detail: Detail = None,
 ) -> str:
     return run_text("export_calendar", locals(), PUBLIC_BASE_URL)[0]
 
@@ -199,6 +202,7 @@ def get_kindergarten(
     kind: KindergartenKind = None,
     as_of: AsOf = None,
     format: Format = None,
+    detail: Detail = None,
 ) -> str:
     return run_text("get_kindergarten", locals(), PUBLIC_BASE_URL)[0]
 
@@ -215,6 +219,7 @@ def get_feeding_guide(
     hours_since_wet: HoursSinceWet = None,
     as_of: AsOf = None,
     format: Format = None,
+    detail: Detail = None,
 ) -> str:
     return run_text("get_feeding_guide", locals(), PUBLIC_BASE_URL)[0]
 
@@ -226,6 +231,7 @@ def get_crying_check(
     signs: Signs = None,
     as_of: AsOf = None,
     format: Format = None,
+    detail: Detail = None,
 ) -> str:
     return run_text("get_crying_check", locals(), PUBLIC_BASE_URL)[0]
 
@@ -236,6 +242,7 @@ def get_parenting_guide(
     topic: Topic = None,
     as_of: AsOf = None,
     format: Format = None,
+    detail: Detail = None,
 ) -> str:
     return run_text("get_parenting_guide", locals(), PUBLIC_BASE_URL)[0]
 
@@ -246,6 +253,7 @@ def get_briefing(
     region: RegionBrief = None,
     as_of: AsOf = None,
     format: Format = None,
+    detail: Detail = None,
 ) -> str:
     return run_text("get_briefing", locals(), PUBLIC_BASE_URL)[0]
 
@@ -258,6 +266,7 @@ def get_growth_check(
     weight_kg: GrowthWeightKg = None,
     as_of: AsOf = None,
     format: Format = None,
+    detail: Detail = None,
 ) -> str:
     return run_text("get_growth_check", locals(), PUBLIC_BASE_URL)[0]
 
@@ -273,6 +282,7 @@ def get_parent_pay(
     public_servant: PublicServant = None,
     as_of: AsOf = None,
     format: Format = None,
+    detail: Detail = None,
 ) -> str:
     return run_text("get_parent_pay", locals(), PUBLIC_BASE_URL)[0]
 
@@ -303,6 +313,7 @@ def get_how_to(
     birth_order: BirthOrder = 1,
     as_of: AsOf = None,
     format: Format = None,
+    detail: Detail = None,
 ) -> str:
     return run_text("get_how_to", locals(), PUBLIC_BASE_URL)[0]
 
