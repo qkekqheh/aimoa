@@ -437,7 +437,11 @@ def get_childcare_list(birth_date: str | None = None, region: str | None = None,
             rows = childcare.enrich(rows, sido, sgg, limit=childcare.AGE_LIMIT, budget=childcare.DETAIL_BUDGET + 2.0)
             rows = childcare.rank_for_age(rows, childcare.class_age(birth, ref)[0])
         else:
-            rows = childcare.enrich(rows, sido, sgg)      # 운영키: 보여 줄 곳만 정원·현원·교사 수를 채운다
+            if not expected and birth:                    # 동 이름으로 좁혀도 생년월일을 알면 우리 아이 반 자리 있는 곳부터
+                rows = childcare.enrich(rows, sido, sgg, limit=childcare.AGE_LIMIT, budget=childcare.DETAIL_BUDGET + 2.0)
+                rows = childcare.rank_for_age(rows, childcare.class_age(birth, ref)[0])
+            else:
+                rows = childcare.enrich(rows, sido, sgg)  # 운영키: 보여 줄 곳만 정원·현원·교사 수를 채운다
         if kd:
             rows = [r for r in rows if kd in (r.get("kind") or "")]
     result = _base(birth, ref, expected, bool(as_of))
