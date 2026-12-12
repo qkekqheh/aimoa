@@ -351,9 +351,10 @@ def rank_for_age(rows: list[dict], ca: int) -> list[dict]:
             return (2, 0, 0, _type_rank(r.get("kind", "")))
         wait = ag[2] if ag[2] is not None else 999
         return (0 if room else 1, -room, wait, _type_rank(r.get("kind", "")))
+    work = lambda r: 1 if "직장" in (r.get("kind") or "") else 0   # 직장어린이집은 그 회사 직원 자녀 위주라 뒤로
     known = [r for r in rows if r.get("by_age")]
     rest = [r for r in rows if not r.get("by_age")]
-    return sorted(known, key=key) + rest
+    return sorted(known, key=lambda r: (work(r),) + key(r)) + sorted(rest, key=work)
 
 
 def class_age(birth, as_of) -> tuple[int, int, str]:

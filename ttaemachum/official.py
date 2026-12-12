@@ -34,6 +34,9 @@ SOURCES: dict[str, dict] = {
     # ── 2026-12-07 추가: 다쳤을 때·응급(질병관리청 국가건강정보포털 원문 직접 확인) ──
     "kdca_choking": {"org": "질병관리청 국가건강정보포털", "title": "심폐소생술(이물질에 의한 기도폐쇄의 처치)", "url": _KDCA + "6227",
                      "page_updated": "2026-05-21", "checked": "2026-12-07", "how": "direct", "license": KOGL4},
+    "kdca_cpr2025": {"org": "질병관리청", "title": "2025년 한국 심폐소생술 가이드라인 발표(보도자료, 2026-01-29)",
+                     "url": "https://www.kdca.go.kr/bbs/kdca/42/309906/artclView.do",
+                     "page_updated": "2026-01-29", "checked": "2026-12-12", "how": "direct", "license": "공공누리 제1유형(출처표시)"},
     "kdca_poison": {"org": "질병관리청 국가건강정보포털", "title": "독극물 섭취", "url": _KDCA + "6316",
                     "page_updated": "2026-10-01", "checked": "2026-12-07", "how": "direct", "license": KOGL4},
     "kdca_burn": {"org": "질병관리청 국가건강정보포털", "title": "화상", "url": _KDCA + "6584",

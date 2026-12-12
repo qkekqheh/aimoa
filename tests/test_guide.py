@@ -118,4 +118,4 @@ def test_first_aid_topics_route_and_keep_all_steps():
                  ("기저귀가 젖었어요", None), ("분유 얼마나", None)]:
         assert guide.find_topic(q) == k, q
     out, _ = run_text("get_parenting_guide", {"topic": "목에 걸렸어요", "birth_date": "8개월", "as_of": "2026-12-07"})
-    assert "두 손가락으로 5번 눌러요" in out and "줄인 글" not in out
+    assert "손꿈치" in out and "두 손가락" not in out and "줄인 글" not in out

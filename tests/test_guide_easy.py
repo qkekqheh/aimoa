@@ -43,7 +43,7 @@ def test_age_unknown_choking_shows_both_ages_in_order():
     from ttaemachum.dispatch import run_text
     out, _ = run_text("get_parenting_guide", {"topic": "숨 막혔어요"})
     assert "돌 전 아기" in out and "돌 지난 아이" in out and "배를 5번" in out
-    assert out.index("등을 5번 두드려요") < out.index("두 손가락으로 5번")
+    assert out.index("등을 5번 두드려요") < out.index("손꿈치")
     assert "몇 개월인지" not in out                       # 응급 상황엔 묻지 않는다
 
 
@@ -101,4 +101,4 @@ def test_local_core_is_one_line():
     from datetime import date
     md = render_local(date(2026, 12, 1), date(2026, 12, 11), False, "서울특별시", "중랑구", [], None,
                       {"sgg": [], "sido": [], "national": []}, "2026-12-01", short=True, core=core)
-    assert "- 부모급여 월 100만원(지금 받는 중) · 첫만남이용권 200만원(첫째, 2028-11-30까지 사용)" in md
+    assert "- 부모급여 월 100만원(지금 받을 수 있는 때) · 첫만남이용권 200만원(첫째, 2028-11-30까지 사용)" in md

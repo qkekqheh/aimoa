@@ -259,7 +259,7 @@ def _benefit_line(it: Item, as_of: date) -> str:
                "retro_apply": "이날까지 신청해야 태어난 달 치부터 받아요"}.get(it.id, it.label or "")
     else:
         end = f"{it.end.strftime('%Y-%m')}분까지" if it.id == "child_allowance" else f"{it.end.strftime('%Y-%m')}까지"
-        when = {"지금": f"지금 받는 중 ({end})", "예정": f"{it.start.strftime('%Y-%m')}부터 ({end})",
+        when = {"지금": f"지금 받을 수 있는 때 ({end}) · 신청해야 들어와요", "예정": f"{it.start.strftime('%Y-%m')}부터 ({end})",
                 "지남": f"끝남 ({end})"}[state]
         why = {"parent_pay_0": "0~11개월", "parent_pay_1": "12~23개월"}.get(it.id, "")
     return f"- **{title}** — {when}" + (f" · {why}" if why else "")
@@ -770,7 +770,7 @@ def render_local(birth: date, as_of: date, expected: bool, sido: str, sgg: str |
         for c in core:
             name = c["title"].replace(" 사용 기한", "")
             if c["kind"] == "period" and c["status"] == "지금":
-                bits.append(f"{name}(지금 받는 중)")
+                bits.append(f"{name}(지금 받을 수 있는 때)")
             elif c["kind"] == "period" and c["status"] == "예정":
                 bits.append(f"{name}({c['start'][:7]}부터)")
             elif c["kind"] == "period":
