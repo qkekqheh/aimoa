@@ -788,6 +788,8 @@ def _run_text(tool_name: str, arguments: dict | None, base_url: str | None = Non
             md = due_brief(md)
         if tool_name == "get_benefit_deadlines":
             md = benefit_brief(md)
+            if "출처:" not in md:                       # 짧게 볼 때도 답마다 출처 기관을 남긴다(조문·링크는 '자세히 보여 줘')
+                md = md.rstrip() + '\n\n출처: 국가법령정보센터(가족관계등록법·아동수당법) · 보건복지부 (근거 조문과 링크는 "자세히 보여 줘")'
         md = brief(md, tool_name, arguments)
         if tool_name in ("get_crying_check", "get_night_care"):
             md = _temp_site_note(md, (arguments or {}).get("temperature_c"))
